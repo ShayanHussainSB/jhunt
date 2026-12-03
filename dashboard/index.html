@@ -992,7 +992,7 @@
 </dialog>
 <dialog id="extDlg" class="glass mdl" aria-labelledby="extTitle"><div class="mdl-in">
   <header class="mdl-head"><span class="tile xtile" id="extTile"></span>
-    <div><h2 id="extTitle">Jhunt browser extension</h2><p>Save the job you are reading on LinkedIn, Indeed and other job sites, without leaving the page.</p></div>
+    <div><h2 id="extTitle">Jhunt browser extension</h2><p id="extFor">Save the job you are reading on LinkedIn, Indeed and other job sites, without leaving the page.</p></div>
     <button type="button" class="btn quiet x" data-close aria-label="Close" id="extX"></button></header>
   <div class="mdl-body" id="extBody"></div>
   <footer class="mdl-foot"><p class="say" id="extSay" role="status"></p><button type="button" class="btn" data-extcheck id="extAgain">Check again</button><button type="button" class="btn primary" data-close>Done</button></footer>
@@ -1440,7 +1440,9 @@ function readiness() {
 // whether that picture loads is the answer. Asked on load, and every few seconds while its dialog is open.
 let extOn = false, extTimer, extAuto = '', extManual = false // extAuto: the browser Jhunt opened the extensions page in
 // Which browser this page is open in, as the server's short name for it.
-const extBrowser = () => navigator.brave ? 'brave' : /Edg\//.test(navigator.userAgent) ? 'edge' : getComputedStyle(document.documentElement).getPropertyValue('--arc-palette-title') ? 'arc' : 'chrome'
+const extBrowser = () => { const ua = navigator.userAgent
+  return /Firefox\//.test(ua) ? 'firefox' : navigator.brave ? 'brave' : /Edg\//.test(ua) ? 'edge' : getComputedStyle(document.documentElement).getPropertyValue('--arc-palette-title') ? 'arc' : /Chrome\//.test(ua) ? 'chrome' : 'other' }
+const EXT_NAME = { chrome: 'Chrome', edge: 'Edge', brave: 'Brave', arc: 'Arc', firefox: 'Firefox' }, EXT_PAGE = { firefox: 'about:debugging#/runtime/this-firefox', edge: 'edge://extensions', brave: 'brave://extensions' }
 async function extSetup(btn) {
   btn.disabled = true
   try { extAuto = (await api('/api/extension/setup', { browser: extBrowser() })).browser } catch (err) { extManual = true; toast(err.message) }
@@ -1448,7 +1450,8 @@ async function extSetup(btn) {
 }
 function extProbe() {
   return new Promise((done) => {
-    if (!S.extensionId) return done(false)
+    if (document.documentElement.dataset.jhuntExtension) return done(true) // the extension's own mark on this page: any browser
+    if (!S.extensionId || extBrowser() === 'firefox') return done(false)
     const img = new Image(), end = (ok) => { clearTimeout(t); done(ok) }, t = setTimeout(() => end(false), 1500)
     img.onload = () => end(true); img.onerror = () => end(false)
     img.src = `chrome-extension://${S.extensionId}/icons/16.png?${Date.now()}`
@@ -1465,6 +1468,7 @@ function extDraw() {
   const path = esc(S.extension || 'extension'), step = (n, title, body) => `<li><span class="xn" aria-hidden="true">${n}</span><div><b>${title}</b>${body}</div></li>`
   $('extTile').innerHTML = icon('mark', 24); $('extX').innerHTML = icon('x', 18)
   $('extTile').classList.toggle('on', extOn)
+  $('extFor').textContent = `Save the job you are reading on LinkedIn, Indeed and other job sites, without leaving the page.${EXT_NAME[extBrowser()] ? ` You are in ${EXT_NAME[extBrowser()]}: these are its steps.` : ''}`
   $('extAgain').hidden = extOn
   $('extSay').innerHTML = extOn ? `<span class="xdot on"></span>Connected in this browser` : `<span class="xdot"></span>Waiting for the extension. This turns green by itself.`
   $('extBody').innerHTML = extOn
@@ -1474,24 +1478,30 @@ function extDraw() {
         <li>${icon('target', 18)}<span><b>Save in one press</b>The job lands in Recommended with its full text.</span></li>
         <li>${icon('wand', 18)}<span><b>Tailor from there</b>Start the resume without coming back here.</span></li></ul>
       <p class="meta small" style="margin:0">On a site with no button, press the Jhunt icon in the browser's toolbar. Jhunt must be running for a save to work.</p>`
-    : extAuto
-      ? `<div class="xgo on"><b>${icon('ok', 20)}Two things opened: your extensions page in ${esc(extAuto)}, and a folder window with Jhunt's extension in it.</b></div>
-        <ol class="xsteps">
-          ${step(1, 'Switch on Developer mode', `<p>It is the switch at the top right of the extensions page.</p>`)}
-          ${step(2, 'Drag the folder onto that page', `<p>Drag the highlighted <b>extension</b> folder from the folder window onto the extensions page. Or press <b>Load unpacked</b> there and choose it.</p>`)}
-        </ol>
-        <p class="meta small" style="margin:0">That is all. This window turns green by itself when it is in. <button type="button" class="linkish" data-extauto>Open them again</button> · <button type="button" class="linkish" data-extmanual>Do it by hand</button></p>`
-      : `<div class="xgo"><button type="button" class="btn primary xbig" data-extauto>${icon('wand', 18)}Set it up for me</button>
-          <p>Opens your browser's extensions page and the extension's folder, side by side. You switch on one setting and drag the folder in. About 20 seconds.</p></div>
-        <details class="xalt" ${extManual ? 'open' : ''}><summary>Or do it by hand</summary>
-          <ol class="xsteps" style="margin-top:12px">
-            ${step(1, 'Open your extensions page', `<p>Paste this address into a new tab, then switch on <b>Developer mode</b>, top right.</p>
-              <div class="xaddr"><code>chrome://extensions</code><button type="button" class="btn quiet" data-copytext="chrome://extensions" data-copyname="extensions address">${icon('copy', 15)}Copy</button></div>`)}
-            ${step(2, 'Load it', `<p>Press <b>Load unpacked</b> and choose this folder, which is already on your computer:</p>
-              <div class="xaddr"><code>${path}</code><button type="button" class="btn quiet" data-copytext="${path}" data-copyname="folder path">${icon('copy', 15)}Copy</button></div>
-              <p style="margin:10px 0 0">Setting up another computer? <a href="/extension.zip" download>Download it as a zip</a>.</p>`)}
-          </ol></details>
-        <p class="meta small" style="margin:0">For Chrome, Edge, Brave and Arc. A one-press install with no steps at all is only possible from the Chrome Web Store. The extension reads the job you open on the job sites it knows, and any other page only when you press its icon. What it reads goes to Jhunt on this computer and nowhere else.</p>`
+    : extSteps(path, step)
+}
+// The steps for the browser this page is open in. Chrome, Edge, Brave and Arc load the folder; Firefox loads one file.
+function extSteps(path, step) {
+  const b = extBrowser(), name = EXT_NAME[b], page = EXT_PAGE[b] || 'chrome://extensions', fox = b === 'firefox'
+  const addr = (text, what) => `<div class="xaddr"><code>${esc(text)}</code><button type="button" class="btn quiet" data-copytext="${esc(text)}" data-copyname="${what}">${icon('copy', 15)}Copy</button></div>`
+  const foot = `<p class="meta small" style="margin:0">${fox ? 'Firefox keeps an add-on loaded this way until it restarts, then it has to be loaded again. A lasting install needs Jhunt on Mozilla\'s add-on site.' : 'A one-press install with no steps at all is only possible from the Chrome Web Store.'} The extension reads the job you open on the job sites it knows, and any other page only when you press its icon. What it reads goes to Jhunt on this computer and nowhere else.</p>`
+  if (!name) return `<div class="xgo"><b>This browser cannot run the Jhunt extension.</b><p>It works in Chrome, Edge, Brave, Arc and Firefox. Open Jhunt in one of them, at <b>${esc(location.origin)}</b>, and come back to this window. The Save to Jhunt bookmark on the Jobs page works in every browser.</p></div>`
+  if (extAuto) return `<div class="xgo on"><b>${icon('ok', 20)}Two things opened: ${fox ? 'the add-ons page' : 'your extensions page'} in ${esc(extAuto)}, and a folder window with Jhunt's extension in it.</b></div>
+    <ol class="xsteps">${fox
+      ? step(1, 'Press Load Temporary Add-on', `<p>It is the button at the top of the page that opened.</p>`) + step(2, 'Choose manifest.json', `<p>Pick the highlighted <b>manifest.json</b> file from the folder window.</p>`)
+      : step(1, 'Switch on Developer mode', `<p>It is the switch at the top right of the extensions page.</p>`) + step(2, 'Drag the folder onto that page', `<p>Drag the highlighted <b>extension</b> folder from the folder window onto the extensions page. Or press <b>Load unpacked</b> there and choose it.</p>`)}</ol>
+    <p class="meta small" style="margin:0">That is all. This window turns green by itself when it is in. <button type="button" class="linkish" data-extauto>Open them again</button> · <button type="button" class="linkish" data-extmanual>Do it by hand</button></p>`
+  return `<div class="xgo"><button type="button" class="btn primary xbig" data-extauto>${icon('wand', 18)}Set it up in ${name}</button>
+      <p>Opens ${fox ? "Firefox's add-ons page" : `${name}'s extensions page`} and the extension's folder, side by side. ${fox ? 'You press one button and pick one file.' : 'You switch on one setting and drag the folder in.'} About 20 seconds.</p></div>
+    <details class="xalt" ${extManual ? 'open' : ''}><summary>Or do it by hand</summary>
+      <ol class="xsteps" style="margin-top:12px">${fox
+        ? step(1, 'Download the Firefox build', `<p>One file. Leave it zipped: Firefox loads it as it is.</p><a class="btn" href="/extension.zip?browser=firefox" download>${icon('open', 16)}Download for Firefox</a>`)
+          + step(2, 'Open the add-ons debugging page', `<p>Paste this address into a new tab.</p>${addr(page, 'add-ons address')}`)
+          + step(3, 'Load it', `<p>Press <b>Load Temporary Add-on</b> and choose the file you downloaded.</p>`)
+        : step(1, `Open ${name}'s extensions page`, `<p>Paste this address into a new tab, then switch on <b>Developer mode</b>, top right.</p>${addr(page, 'extensions address')}`)
+          + step(2, 'Load it', `<p>Press <b>Load unpacked</b> and choose the <b>extension</b> folder inside your Jhunt folder:</p>${addr(path, 'folder path')}
+            <p style="margin:10px 0 0">Setting up another computer? <a href="/extension.zip?browser=chrome" download>Download it as a zip</a>.</p>`)}</ol></details>
+    ${foot}`
 }
 function extDialog() {
   extDraw(); $('extDlg').showModal(); extCheck()

@@ -13,6 +13,7 @@ const runner = require('../services/runner.js')
 const linkedin = require('../services/linkedin.js')
 const onboarding = require('../services/onboarding.js')
 const update = require('../services/update.js')
+const extension = require('../services/extension.js')
 
 const ARCHIVE = path.join(ROOT, 'archive') // resumes exported before this dashboard existed, when the folder is there
 const STATUSES = store.jobs.STATUSES
@@ -42,7 +43,7 @@ function state() {
     linkedinNow: linkedin.now(),
     onboarding: onboardingState(),
     update: update.view(),
-    extension: path.join(ROOT, 'extension'), extensionId: 'bopnnpefddchhnhcghjngbnomcjidide', // where the browser extension is, for the page to say where to load it from
+    extension: path.join(ROOT, 'extension'), extensionId: extension.ORIGIN.split('//')[1], // where the browser extension is, for the page to say where to load it from
     categories: store.settings.list('categories').filter((c) => c && typeof c === 'object'),
   }
 }

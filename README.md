@@ -76,13 +76,15 @@ Then open http://127.0.0.1:4747. The dashboard only listens on your own computer
 
 ### The browser extension
 
-Jhunt comes with a browser extension that puts a **Save to Jhunt** button on the job you are reading, on LinkedIn, Indeed, Glassdoor, Wellfound and the common hiring systems. A panel at the right edge reads the posting and shows its fit, the gaps and how many of its keywords your resume already has, before you save anything. Then one press saves the job or starts a tailored resume. It works in Chrome, Edge, Brave and Arc, and is already on your computer, in the `extension` folder:
+Jhunt comes with a browser extension that puts a **Save to Jhunt** button on the job you are reading, on LinkedIn, Indeed, Glassdoor, Wellfound and the common hiring systems. A panel at the right edge reads the posting and shows its fit, the gaps and how many of its keywords your resume already has, before you save anything. Then one press saves the job or starts a tailored resume. It works in Chrome, Edge, Brave, Arc and Firefox. The quickest way in is the **Extension** card in the dashboard's side bar: it sees which browser you are in and shows that browser's steps. By hand, in Chrome, Edge, Brave or Arc, it is already on your computer, in the `extension` folder:
 
 1. Open `chrome://extensions` and switch on **Developer mode** (top right).
 2. Press **Load unpacked** and choose the `extension` folder inside the Jhunt folder. 
 
 Or let Jhunt do most of it: the **Extension** card in the dashboard's side bar has a **Set it up for me** button, which opens your browser's extensions page and the extension folder side by side. You switch on Developer mode and drag the folder in. (No step-free install exists outside the Chrome Web Store.)
 3. Open a job. The Jhunt panel is at the right edge, and folds away to a small tab. On any other page, press the Jhunt icon in the toolbar.
+
+In Firefox, run `npm run extension`, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and choose `dist/firefox/manifest.json`. Firefox keeps an add-on loaded this way until it restarts; a lasting install needs the add-on to be on Mozilla's add-on site. `npm run extension` also writes `dist/jhunt-chrome.zip` and `dist/jhunt-firefox.zip`, the files the two stores take.
 
 Jhunt must be running for it to save anything. The extension reads the job you open on the job sites it lists, and any other page only when you press its icon. What it reads goes to Jhunt on your own computer and nowhere else. Where a site hides the title or company from it, it asks you to type them. If you start Jhunt on another `PORT`, change the address at the top of `extension/background.js` and in `extension/manifest.json`.
 

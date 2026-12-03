@@ -40,7 +40,10 @@
     @media (prefers-reduced-motion: no-preference) { .spin { animation: sp .8s linear infinite; } .card { animation: in .2s ease-out; } @keyframes sp { to { transform: rotate(360deg); } } @keyframes in { from { opacity: 0; transform: translateX(14px); } } }`
 
   const host = document.createElement('div'), root = host.attachShadow({ mode: 'closed' }), sheet = new CSSStyleSheet()
-  sheet.replaceSync(CSS); root.adoptedStyleSheets = [sheet] // a sheet made this way is not stopped by the page's own content rules
+  // A sheet made this way is not stopped by the page's own content rules. Firefox does not let an extension's script
+  // hand one over, so there it is a plain style element inside the panel.
+  let styleTag = ''
+  try { sheet.replaceSync(CSS); root.adoptedStyleSheets = [sheet] } catch { styleTag = `<style>${CSS}</style>` }
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   const STALE = { ok: false, error: 'The Jhunt extension was updated. Reload this page.' }
   const ask = (msg) => new Promise((done) => { try { chrome.runtime.sendMessage(msg, (r) => done(chrome.runtime.lastError || !r ? STALE : r)) } catch { done(STALE) } })
@@ -77,10 +80,11 @@
   }
   function draw() {
     if (!st.on) { root.innerHTML = ''; return }
+    const html = (h) => { root.innerHTML = styleTag + h }
     const fit = st.listed?.fit ?? st.ins?.fit
-    root.innerHTML = st.open
+    html(st.open
       ? `<div class="card" role="complementary" aria-label="Jhunt"><div class="head">${svg(MARK, 20)}<span>Jhunt</span><button data-do="fold" aria-label="Fold Jhunt away">›</button></div><div class="body">${body()}</div></div>`
-      : `<button class="tab" data-do="unfold" aria-label="Open Jhunt${typeof fit === 'number' ? `: fit ${fit} out of 10` : ''}">${svg(MARK, 22)}${typeof fit === 'number' ? `<b>${fit}</b>` : ''}<small>Jhunt</small></button>`
+      : `<button class="tab" data-do="unfold" aria-label="Open Jhunt${typeof fit === 'number' ? `: fit ${fit} out of 10` : ''}">${svg(MARK, 22)}${typeof fit === 'number' ? `<b>${fit}</b>` : ''}<small>Jhunt</small></button>`)
     if (!host.isConnected) document.documentElement.append(host)
   }
   const set = (patch) => { st = { ...st, ...patch }; draw() }

@@ -19,6 +19,7 @@ tools/
   jh.js               how an AI agent reads and saves data
   fetch_jobs.js       the free job fetch (no AI)
   score_jobs.js       the free script check (no AI)
+  build_extension.js  the browser extension built per browser, from extension/, into dist/
   ats.js              ATS keywords read from a posting, and a resume's match against them (no AI)
   github_sync.js      GitHub and npm numbers (no AI)
   resume_pdf.py       markdown resume to PDF

@@ -274,6 +274,14 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.equal(await status(post('/api/profile', { fields: [] }, ext)), 403)
   assert.equal(await status(post('/api/cleanup', { kind: 'history' }, ext)), 403)
   assert.equal(await status(post('/api/lookup', { url: 'https://initech.example/jobs/1' }, { Origin: 'chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' })), 403)
+  // Firefox gives the extension an address nobody can know ahead, so it is known by the pass the dashboard page hands it
+  const fox = { Origin: 'moz-extension://3b1f0c9e-1d2a-4c55-9f00-aa11bb22cc33' }, { token } = await (await fetch(`${base}/api/extension/pair`, { headers: { 'Sec-Fetch-Site': 'same-origin' } })).json()
+  assert.equal(await status(fetch(`${base}/api/extension/pair`, { headers: { 'Sec-Fetch-Site': 'cross-site' } })), 403) // another website cannot ask for the pass
+  assert.equal(await status(post('/api/lookup', { url: 'https://initech.example/jobs/1' }, fox)), 403)
+  assert.equal(await status(post('/api/lookup?ext=wrong', { url: 'https://initech.example/jobs/1' }, fox)), 403)
+  assert.equal((await (await post(`/api/lookup?ext=${token}`, { url: 'https://initech.example/jobs/1' }, fox)).json()).job.id, 'initech-data-analyst')
+  assert.equal(await status(post(`/api/profile?ext=${token}`, { fields: [] }, fox)), 403) // the pass opens the same four things, no more
+  assert.equal(await status(post(`/api/lookup?ext=${token}`, { url: 'https://initech.example/jobs/1' }, { Origin: 'https://evil.example' })), 403) // and only for an extension
 })
 
 test('the LinkedIn export upload takes a ZIP or CSV from this page only', async () => {
@@ -378,6 +386,6 @@ test('your data can be taken out as CSV, JSON, the database or a full backup, ne
   assert.equal(await status(fetch(`${base}/api/export/passwords`)), 404)
   assert.equal(await status(post('/api/extension/setup', { browser: 'chrome' }, { Origin: 'https://evil.example' })), 403) // only this page may have a browser opened
   const zip = await fetch(`${base}/extension.zip`), bytes = Buffer.from(await zip.arrayBuffer()) // the browser extension, as a download
-  assert.deepEqual([zip.status, zip.headers.get('content-disposition'), bytes.subarray(0, 2).toString()], [200, 'attachment; filename="jhunt-extension.zip"', 'PK'])
+  assert.deepEqual([zip.status, zip.headers.get('content-disposition'), bytes.subarray(0, 2).toString()], [200, 'attachment; filename="jhunt-extension-chrome.zip"', 'PK'])
   assert.ok(bytes.includes('manifest.json') && bytes.includes('content.js'))
 })

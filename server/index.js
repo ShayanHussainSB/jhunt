@@ -4,8 +4,8 @@ const express = require('express')
 const store = require('../store')
 
 const PORT = Number(process.env.PORT) || 4747
-const EXTENSION = 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide', EXTENSION_MAY = ['/api/addjob', '/api/lookup', '/api/insight', '/api/run']
-const ROUTES = ['state', 'onboarding', 'jobs', 'applications', 'profile', 'runs', 'linkedin', 'cleanup', 'backup']
+const extension = require('./services/extension.js')
+const ROUTES = ['state', 'onboarding', 'jobs', 'applications', 'profile', 'runs', 'linkedin', 'cleanup', 'backup', 'extension']
 
 function createApp() {
   const app = express()
@@ -17,15 +17,14 @@ function createApp() {
     res.set('X-Content-Type-Options', 'nosniff')
     // The page is one file with its script and styles inside it, so those are allowed inline. Everything else is held
     // to this server: should a posting's text ever get past the page's escaping, it can load nothing and send nothing away.
-    res.set('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${EXTENSION}; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`) // the one picture from the extension is how the page sees that it is installed
+    res.set('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${extension.ORIGIN}; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`) // the one picture from the extension is how the page sees that it is installed
     if (!self.includes(req.headers.host)) return res.status(403).json({ error: 'forbidden' })
     if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ error: 'method not allowed' })
     if (req.method === 'POST' && req.headers.origin) {
       let from = ''
       try { from = new URL(req.headers.origin).host } catch {}
-      // The Jhunt browser extension (the folder extension/, whose address the key in its manifest fixes) may do four
-      // things and no more: save the job you are reading, ask whether a job is listed, have a posting read, and start a tailored resume.
-      const ext = req.headers.origin === EXTENSION && EXTENSION_MAY.includes(req.path)
+      // The Jhunt browser extension may ask for four things and no more (services/extension.js says which, and how it is known).
+      const ext = extension.allowed(req)
       if (!self.includes(from) && !ext) return res.status(403).json({ error: 'forbidden' })
     }
     next()

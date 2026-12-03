@@ -26,3 +26,6 @@ output/
 
 # the design tool's product brief: local working notes
 PRODUCT.md
+
+# the browser extension, built per browser by `npm run extension`
+/dist
