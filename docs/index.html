@@ -63,10 +63,10 @@
     --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --out: cubic-bezier(.16, 1, .3, 1);
-    --wrap: 1160px; --bar: 68px;
+    --wrap: 1160px; --bar: 84px;
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 104px; }
   body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body); }
   ::selection { background: var(--accent); color: var(--accent-ink); }
   img { max-width: 100%; height: auto; display: block; }
@@ -80,16 +80,26 @@
   .skip:focus { left: 8px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* top bar */
-  .top { position: sticky; top: 0; z-index: 20; background: rgba(233, 237, 244, .82); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); border-bottom: 1px solid var(--line); }
-  .top .wrap { display: flex; align-items: center; gap: 28px; min-height: var(--bar); }
-  .brand { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 700 22px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -.02em; }
-  .brand img { width: 36px; height: 36px; border-radius: 10px; }
-  .top nav { display: flex; align-items: center; gap: 26px; margin-left: auto; font-size: 15.5px; font-weight: 500; }
-  .top nav a:not(.btn) { position: relative; color: var(--muted); text-decoration: none; padding: 12px 0; }
-  .top nav a:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--out); }
-  .top nav a:not(.btn):hover, .top nav a[aria-current] { color: var(--ink); }
-  .top nav a[aria-current]::after { transform: scaleX(1); }
+  /* the top bar: one floating piece that knows where you are. In the story it shows the story's five steps;
+     after it, the page's sections. A hairline along its foot says how far down the page you are. */
+  .top { position: fixed; left: 0; right: 0; top: 0; z-index: 20; padding: 12px clamp(12px, 3vw, 32px) 0; pointer-events: none; }
+  .bar { pointer-events: auto; position: relative; max-width: 1080px; height: 60px; margin: 0 auto; padding: 0 9px 0 14px; display: flex; align-items: center; gap: 14px; border-radius: 22px; background: rgba(236, 240, 246, .8); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 6px 8px 20px rgba(160, 172, 196, .42), -4px -4px 12px rgba(255, 255, 255, .8), inset 0 0 0 1px rgba(255, 255, 255, .65); }
+  .bar::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(var(--page, 0)); transform-origin: left; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 700 21px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -.02em; }
+  .brand img { width: 34px; height: 34px; border-radius: 10px; transition: transform .5s var(--out); }
+  .brand:hover img { transform: rotate(-12deg) scale(1.06); }
+  .ways { position: relative; flex: 1; min-width: 0; height: 100%; display: grid; align-items: center; justify-items: center; }
+  .ways > nav { grid-area: 1 / 1; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 15px; background: var(--well); font: 600 14.5px/1 var(--body); transition: opacity .45s var(--out), transform .45s var(--out), visibility .45s; }
+  .bar[data-mode="story"] .links { opacity: 0; visibility: hidden; transform: translateY(12px); }
+  .bar[data-mode="page"] .steps { opacity: 0; visibility: hidden; transform: translateY(-12px); }
+  .ways a { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 11px; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color .25s, background .35s var(--out), box-shadow .35s var(--out); }
+  .ways a:hover { color: var(--ink); }
+  .ways a[aria-current] { color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); }
+  .steps i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 11.5px/1 var(--display); background: rgba(20, 33, 61, .1); color: var(--muted); transition: background .35s var(--out), color .35s; }
+  .steps a.done i { background: var(--ink); color: var(--ground); }
+  .steps a[aria-current] i { background: var(--accent); color: var(--accent-ink); }
+  .steps a[aria-current]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 5px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(var(--f, 0)); transform-origin: left; }
+  .gh { padding: 0 14px; }
 
   .btn { display: inline-flex; align-items: center; gap: 10px; font: 600 16.5px/1 var(--body); text-decoration: none; padding: 15px 22px; min-height: 48px; border-radius: 14px; border: 0; cursor: pointer; color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); transition: box-shadow .25s var(--out), transform .25s var(--out); }
   .btn:hover { transform: translateY(-2px); box-shadow: var(--raised); }
@@ -119,13 +129,6 @@
   .tag.winner { background: var(--ink); color: var(--ground); box-shadow: 3px 4px 10px rgba(20, 33, 61, .25); }
   .tag.reason { color: var(--muted); }
 
-  .rail { position: absolute; z-index: 3; right: clamp(16px, 2.4vw, 36px); top: 42%; transform: translateY(-50%); margin: 0; padding: 8px 12px 8px 16px; background: var(--ground); border-radius: 18px; box-shadow: var(--raised-sm); list-style: none; display: flex; flex-direction: column; font: 600 13px/1 var(--body); }
-  .rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 9px 4px; color: var(--muted); text-decoration: none; transition: color .3s; }
-  .rail a::after { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: background .3s; }
-  .rail a[aria-current] { color: var(--ink); }
-  .rail a[aria-current]::after { width: calc(18px + 18px * var(--f, 1)); background: var(--accent); }
-  .rail a:hover { color: var(--ink); }
-
   /* the counter: what the scene is showing, in numbers, at this point of the scroll */
   .hud { display: none; position: absolute; z-index: 3; right: clamp(16px, 2.4vw, 36px); bottom: clamp(28px, 6vh, 56px); width: min(452px, 40vw); background: var(--ground); border-radius: 22px; box-shadow: var(--raised); padding: 16px 20px 14px; }
   .hud-on .hud { display: block; }
@@ -143,7 +146,6 @@
 
   .chapters { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; }
   .chapter { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--bar) + 24px) 0 64px; }
-  .chapter.first { min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); padding-top: 24px; } /* the top bar is above it, so the first screen ends where the window does */
   .chapter:last-child { min-height: 165vh; min-height: 165svh; } /* the last picture holds for a moment before the page moves on */
   .chapter .wrap { width: 100%; }
   .chapter .say { max-width: 31em; }
@@ -297,7 +299,7 @@
   .wants button.us[aria-selected="true"] { color: var(--accent); }
   .answers { position: sticky; top: calc(var(--bar) + 32px); }
   .answers article { padding: clamp(22px, 3vw, 34px); border-radius: 26px; box-shadow: var(--raised); display: grid; gap: 14px; }
-  .answers h3 { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--muted); font-family: var(--body); }
+  .answers .asked { font-size: 14px; font-weight: 600; color: var(--muted); }
   .answers .look { font: 600 clamp(22px, 2.4vw, 30px)/1.2 var(--display); letter-spacing: -.02em; }
   .answers .look a { text-decoration-thickness: 2px; }
   .answers .differs { color: var(--muted); font-size: 17.5px; }
@@ -331,14 +333,34 @@
   .close h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -.03em; }
   .close p { margin: 18px auto 0; max-width: 32em; color: var(--muted); font-size: 19px; }
   .close .acts { justify-content: center; }
-  footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 15px; color: var(--muted); background: var(--ground); position: relative; z-index: 3; }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
-  footer a { color: var(--muted); display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
-  footer span { margin-right: auto; padding: 10px 0; }
+  /* ---- the foot of the page: the name pressed out of the ground, lit from wherever your pointer is ---- */
+  .foot { position: relative; z-index: 3; background: var(--ground); border-top: 1px solid var(--line); padding: clamp(40px, 6vw, 72px) 0 28px; overflow: hidden; }
+  .foot .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(20px, 3vw, 40px) clamp(28px, 5vw, 72px); align-items: start; }
+  .foot .wrap > div:first-child { display: contents; }
+  .word { --lx: -.7; --ly: -.7; grid-column: 1 / -1; margin: 0 0 0 -.04em; font: 800 clamp(104px, 25vw, 340px)/.8 var(--display); letter-spacing: -.055em; color: var(--ground); user-select: none;
+    text-shadow: calc(var(--lx) * 9px) calc(var(--ly) * 9px) 18px var(--sl), calc(var(--lx) * -9px) calc(var(--ly) * -9px) 18px var(--sd); transition: text-shadow .5s var(--out); }
+  .js.motion .foot:not(.in) .word { text-shadow: 0 0 0 var(--sl), 0 0 0 var(--sd); }
+  .foot-say { font: 600 clamp(18px, 1.7vw, 22px)/1.35 var(--display); max-width: 20em; }
+  .foot-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .foot-cols .col { font: 600 13px/1 var(--body); color: var(--muted); margin-bottom: 8px; }
+  .foot-cols a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 16px; transition: color .25s, transform .35s var(--out); }
+  .foot-cols a:hover { color: var(--accent); transform: translateX(4px); }
+  .foot-base { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: clamp(20px, 3vw, 36px); padding-top: 20px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--muted); }
+  .foot-base p { display: flex; align-items: center; gap: 10px; }
+  .foot-base p::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--strong); box-shadow: 0 0 0 4px rgba(7, 103, 79, .16); flex: none; }
+  .up { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 18px; border-radius: 14px; color: var(--ink); text-decoration: none; font-weight: 600; box-shadow: var(--raised-sm); transition: box-shadow .25s var(--out), transform .25s var(--out); }
+  .up:hover { transform: translateY(-2px); box-shadow: var(--raised); }
+  .up svg { width: 18px; height: 18px; transition: transform .35s var(--out); }
+  .up:hover svg { transform: translateY(-3px); }
 
   @media (max-width: 900px) {
-    .top nav a:not(.btn) { display: none; }
-    .rail, .tag.reason { display: none; }
+    .ways > nav.links, .steps a:not([aria-current]), .tag.reason { display: none; }
+    .ways { justify-items: start; }
+    .ways > nav.steps { background: none; padding: 0; }
+    .steps a[aria-current] { height: 44px; }
+    .gh { width: 44px; padding: 0; justify-content: center; }
+    .gh span { display: none; }
+    .foot .wrap { grid-template-columns: minmax(0, 1fr); }
     .stage::before { background: linear-gradient(180deg, rgba(233, 237, 244, 0) 0%, rgba(233, 237, 244, 0) 46%, rgba(233, 237, 244, .92) 66%); }
     .stage .poster { right: -20%; top: 30%; width: 120vw; }
     .hud { left: 12px; right: 12px; top: calc(var(--bar) + 10px); bottom: auto; width: auto; padding: 10px 14px; border-radius: 18px; box-shadow: var(--raised-sm); }
@@ -381,17 +403,26 @@
 <a class="skip" href="#main">Skip to the page</a>
 
 <header class="top">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="Jhunt, top of page"><img src="images/logo.svg" alt="" width="36" height="36">Jhunt</a>
-    <nav aria-label="On this page" id="nav">
-      <a href="#score">How it scores</a>
-      <a href="#dashboard">The dashboard</a>
-      <a href="#promises">What it will not do</a>
-      <a href="#start">Quick start</a>
-      <a href="#questions">Questions</a>
-      <a class="btn small" href="https://github.com/ShayanHussainSB/jhunt">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>GitHub</a>
-    </nav>
+  <div class="bar" id="bar" data-mode="page">
+    <a class="brand" href="#top" aria-label="Jhunt, top of page"><img src="images/logo.svg" alt="" width="34" height="34">Jhunt</a>
+    <div class="ways">
+      <nav class="steps" id="steps" aria-label="Chapters of the story">
+        <a href="#c0" aria-current="step"><i>1</i>Fetch</a>
+        <a href="#c1"><i>2</i>Filter</a>
+        <a href="#c2"><i>3</i>Score</a>
+        <a href="#c3"><i>4</i>Tailor</a>
+        <a href="#c4"><i>5</i>Apply</a>
+      </nav>
+      <nav class="links" id="nav" aria-label="On this page">
+        <a href="#score">How it scores</a>
+        <a href="#dashboard">The dashboard</a>
+        <a href="#promises">What it will not do</a>
+        <a href="#start">Quick start</a>
+        <a href="#questions">Questions</a>
+      </nav>
+    </div>
+    <a class="btn small gh" href="https://github.com/ShayanHussainSB/jhunt" aria-label="Jhunt on GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><span>GitHub</span></a>
   </div>
 </header>
 
@@ -401,13 +432,6 @@
       <svg class="poster" viewBox="0 0 600 600" fill="none" aria-hidden="true"><g stroke="#D3DAE7" stroke-width="22"><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="168"/><circle cx="300" cy="300" r="88"/></g><circle cx="300" cy="300" r="34" fill="#2447F9"/><path class="landed" d="M560 40 318 282m0 0h86m-86 0v-86" stroke="#2447F9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <canvas id="scene" aria-hidden="true"></canvas>
       <div class="tags" id="labels" aria-hidden="true"></div>
-      <ol class="rail" id="rail" aria-label="Chapters of the story">
-        <li><a href="#c0" aria-current="step">Fetch</a></li>
-        <li><a href="#c1">Filter</a></li>
-        <li><a href="#c2">Score</a></li>
-        <li><a href="#c3">Tailor</a></li>
-        <li><a href="#c4">Apply</a></li>
-      </ol>
       <div class="hud" id="hud" data-ch="0" aria-hidden="true">
         <ol class="reads"><li>Keyword guess</li><li>Script check</li><li>Full read</li></ol>
         <dl><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div></dl>
@@ -631,12 +655,12 @@
         <div class="chooser" data-rise>
           <div class="wants" id="wants" role="tablist" aria-label="What you want" aria-orientation="vertical"></div>
           <div class="answers" id="answers">
-            <article class="on"><h3>A bot that applies to hundreds of jobs while you sleep</h3><p class="look">Look at <a href="https://github.com/feder-cr/Jobs_Applier_AI_Agent">AIHawk</a>.</p><p class="differs"><b>How Jhunt differs:</b> it never applies for you. It helps you send fewer, better applications, each one by your own hand.</p></article>
-            <article><h3>An agent toolkit you drive from the terminal</h3><p class="look">Look at <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> or <a href="https://github.com/ai-job-search-dev/ai-job-search">ai-job-search</a>.</p><p class="differs"><b>How Jhunt differs:</b> both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its fetch and first score use no AI at all.</p></article>
-            <article><h3>A self-hosted app you run with Docker</h3><p class="look">Look at <a href="https://github.com/AienTech/dossier">Dossier</a>, <a href="https://github.com/DaKheera47/job-ops">JobOps</a> or <a href="https://github.com/Gsync/jobsync">JobSync</a>.</p><p class="differs"><b>How Jhunt differs:</b> it needs no containers and no database server. Node, Python, and one folder of data.</p></article>
-            <article><h3>Only a resume builder</h3><p class="look">Look at <a href="https://github.com/reactive-resume/reactive-resume">Reactive Resume</a> or <a href="https://github.com/srbhr/Resume-Matcher">Resume Matcher</a>.</p><p class="differs"><b>How Jhunt differs:</b> its editor is simpler, and it sits inside the whole search: finding, scoring, tailoring and tracking.</p></article>
-            <article><h3>A hosted tracker with a company behind it</h3><p class="look">Look at Teal or Huntr.</p><p class="differs"><b>How Jhunt differs:</b> those keep your data on their servers and charge for the full product. Jhunt is free, and your data stays with you.</p></article>
-            <article data-us><h3>One calm place for the whole search, on your own machine</h3><p class="look">That is Jhunt.</p><p class="differs">Finding, scoring, tailoring and tracking in one dashboard, with an AI that is not allowed to make things up about you. <a href="#start">Start with the demo.</a></p></article>
+            <article class="on"><p class="asked">A bot that applies to hundreds of jobs while you sleep</p><p class="look">Look at <a href="https://github.com/feder-cr/Jobs_Applier_AI_Agent">AIHawk</a>.</p><p class="differs"><b>How Jhunt differs:</b> it never applies for you. It helps you send fewer, better applications, each one by your own hand.</p></article>
+            <article><p class="asked">An agent toolkit you drive from the terminal</p><p class="look">Look at <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> or <a href="https://github.com/ai-job-search-dev/ai-job-search">ai-job-search</a>.</p><p class="differs"><b>How Jhunt differs:</b> both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its fetch and first score use no AI at all.</p></article>
+            <article><p class="asked">A self-hosted app you run with Docker</p><p class="look">Look at <a href="https://github.com/AienTech/dossier">Dossier</a>, <a href="https://github.com/DaKheera47/job-ops">JobOps</a> or <a href="https://github.com/Gsync/jobsync">JobSync</a>.</p><p class="differs"><b>How Jhunt differs:</b> it needs no containers and no database server. Node, Python, and one folder of data.</p></article>
+            <article><p class="asked">Only a resume builder</p><p class="look">Look at <a href="https://github.com/reactive-resume/reactive-resume">Reactive Resume</a> or <a href="https://github.com/srbhr/Resume-Matcher">Resume Matcher</a>.</p><p class="differs"><b>How Jhunt differs:</b> its editor is simpler, and it sits inside the whole search: finding, scoring, tailoring and tracking.</p></article>
+            <article><p class="asked">A hosted tracker with a company behind it</p><p class="look">Look at Teal or Huntr.</p><p class="differs"><b>How Jhunt differs:</b> those keep your data on their servers and charge for the full product. Jhunt is free, and your data stays with you.</p></article>
+            <article data-us><p class="asked">One calm place for the whole search, on your own machine</p><p class="look">That is Jhunt.</p><p class="differs">Finding, scoring, tailoring and tracking in one dashboard, with an AI that is not allowed to make things up about you. <a href="#start">Start with the demo.</a></p></article>
           </div>
         </div>
       </div>
@@ -671,13 +695,39 @@
   </div>
 </main>
 
-<footer>
+<footer class="foot" id="foot">
   <div class="wrap">
-    <span>Jhunt is open source under the MIT license.</span>
-    <a href="https://github.com/ShayanHussainSB/jhunt#readme">Guide</a>
-    <a href="https://github.com/ShayanHussainSB/jhunt/discussions">Discussions</a>
-    <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/CONTRIBUTING.md">Contributing</a>
-    <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/SECURITY.md">Security</a>
+    <div>
+      <p class="word" id="word" aria-hidden="true">Jhunt</p>
+      <p class="foot-say">An honest job search, run from your own computer.</p>
+    </div>
+    <nav class="foot-cols" aria-label="More">
+      <div>
+        <p class="col">The project</p>
+        <a href="https://github.com/ShayanHussainSB/jhunt">GitHub</a>
+        <a href="https://github.com/ShayanHussainSB/jhunt/releases">Releases</a>
+        <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/LICENSE">MIT license</a>
+      </div>
+      <div>
+        <p class="col">Help</p>
+        <a href="https://github.com/ShayanHussainSB/jhunt#readme">Guide</a>
+        <a href="https://github.com/ShayanHussainSB/jhunt/discussions">Discussions</a>
+        <a href="https://github.com/ShayanHussainSB/jhunt/issues/new/choose">Report a bug</a>
+        <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/SECURITY.md">Security</a>
+      </div>
+      <div>
+        <p class="col">This page</p>
+        <a href="#top">The story</a>
+        <a href="#score">How it scores</a>
+        <a href="#dashboard">The dashboard</a>
+        <a href="#start">Quick start</a>
+      </div>
+    </nav>
+    <div class="foot-base">
+      <p id="proof">This page loads nothing from anyone else's server.</p>
+      <a class="up" href="#top">Back to the top<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
+    </div>
   </div>
 </footer>
 
@@ -691,7 +741,7 @@
   all('[data-rise]').forEach((el) => seen(el, () => el.classList.add('in'), .12))
 
   // ---- the story: where the scroll is, and everything on the page that counts with it
-  const story = document.querySelector('.story'), stage = $('stage'), hud = $('hud'), chapters = all('.chapter'), rail = all('#rail a')
+  const story = document.querySelector('.story'), stage = $('stage'), hud = $('hud'), chapters = all('.chapter'), rail = all('#steps a'), bar = $('bar')
   function progress() { // 0 at the top of the first chapter, 5 at the bottom of the last
     const mid = innerHeight * .5
     for (let i = chapters.length - 1; i >= 0; i--) { const r = chapters[i].getBoundingClientRect(); if (r.top <= mid || i === 0) return Math.max(0, Math.min(chapters.length - .001, i + (mid - r.top) / r.height)) }
@@ -714,15 +764,18 @@
   function paint(p) {
     const t = tally(p), now = Math.min(chapters.length - 1, Math.floor(p))
     if (now !== ch) {
-      rail.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))
+      rail.forEach((a, i) => { i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'); a.classList.toggle('done', i < now) })
       if (ch < 0 || calm) label(now); else { hud.classList.add('swap'); setTimeout(() => { label(now); paint(lastP); hud.classList.remove('swap') }, 200) }
       ch = now
     }
     if (Number(hud.dataset.ch) === now) SLOTS[now].forEach(([key], i) => put(cells[i].firstElementChild, typeof key === 'number' ? key : t[key]))
     reads.forEach((li, i) => li.classList.toggle('on', t.read === i + 1))
     reasons.forEach((li, k) => { const f = smooth(at('wave', p, k)); li.style.setProperty('--f', f.toFixed(3)); li.classList.toggle('on', f > 0); put(li.lastElementChild, t.reasons[k]) })
-    $('rail').style.setProperty('--f', (p - now).toFixed(2))
+    $('steps').style.setProperty('--f', (p - now).toFixed(2))
   }
+  // the bar shows the story's steps while the story is on screen, the page's sections after it, and how far down you are
+  const where = () => { bar.dataset.mode = story.getBoundingClientRect().bottom > innerHeight * .6 ? 'story' : 'page'; bar.style.setProperty('--page', (scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4)) }
+  addEventListener('scroll', where, { passive: true }); where()
   let lastP = 0, live = false
   const tell = (p) => { lastP = p; paint(p) }
   if (!calm) {
@@ -839,6 +892,15 @@
     b.addEventListener('click', () => pick(i))
     b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + picks.length) % picks.length; picks[to].focus(); pick(to) })
   })
+
+  // ---- the foot of the page: the name rises out of the ground, lit from your pointer, and the page proves its own claim
+  const foot = $('foot'), word = $('word')
+  seen(foot, () => {
+    foot.classList.add('in')
+    const files = performance.getEntriesByType('resource'), away = files.filter((f) => new URL(f.name).origin !== location.origin)
+    if (!away.length) $('proof').textContent = `This page loaded ${files.length + 1} files, all from this site. None came from anyone else's server.`
+  }, .25)
+  if (fine && !calm) foot.addEventListener('pointermove', (e) => { const r = word.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1; word.style.setProperty('--lx', (dx / d).toFixed(2)); word.style.setProperty('--ly', (dy / d).toFixed(2)) })
 
   // ---- the top bar says which section you are in
   const links = all('#nav a[href^="#"]'), spots = links.map((a) => $(a.hash.slice(1)))
