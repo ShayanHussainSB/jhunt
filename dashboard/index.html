@@ -12,6 +12,8 @@
     --raised: 5px 5px 12px var(--sd), -5px -5px 12px var(--sl);
     --raised-sm: 3px 3px 7px var(--sd), -3px -3px 7px var(--sl);
     --inset: inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
+    /* a box you type or tick in: the well, and an edge that can be seen against the page by anyone (3.3:1) */
+    --edge: #75819A; --field: var(--inset), inset 0 0 0 1px var(--edge);
     --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
@@ -30,7 +32,7 @@
 
   .glass { background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 8px 28px rgba(0, 0, 0, .08); }
   .card { background: var(--ground); border-radius: 18px; box-shadow: var(--raised); }
-  input, select, textarea { background: var(--ground); border: 0; border-radius: 11px; padding: 9px 13px; box-shadow: var(--inset); min-width: 0; width: 100%; }
+  input, select, textarea { background: var(--ground); border: 0; border-radius: 11px; padding: 9px 13px; box-shadow: var(--field); min-width: 0; width: 100%; }
   select { width: auto; }
   textarea { resize: vertical; display: block; }
   ::placeholder { color: var(--muted); opacity: 1; }
@@ -527,10 +529,10 @@
   .src:hover { box-shadow: var(--raised); }
   .src input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .src:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .src .sw { width: 44px; height: 26px; border-radius: 13px; box-shadow: var(--inset); position: relative; margin-top: 2px; transition: background .2s; }
+  .src .sw { width: 44px; height: 26px; border-radius: 13px; box-shadow: var(--field); position: relative; margin-top: 2px; transition: background .2s; }
   .src .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ground); box-shadow: var(--raised-sm); transition: transform .2s; }
   .src:has(:checked) .sw { background: var(--accent); box-shadow: none; } .src:has(:checked) .sw::after { transform: translateX(18px); background: #fff; }
-  .src:not(:has(:checked)) .sbody { opacity: .62; }
+  .src:not(:has(:checked)) .sbody { opacity: .85; } /* a source that is off is still readable: its switch says it is off */
   .sbody b { font: 600 16px/1.3 var(--display); margin-right: 6px; }
   .sbody > span { display: block; font-size: 13.5px; margin-top: 5px; }
   .sbody .what { color: var(--ink); } .sbody .costnote, .sbody .nums { color: var(--muted); }
@@ -646,7 +648,7 @@
   h2.sec { display: flex; align-items: center; gap: 9px; } h2.sec > svg { color: var(--accent); flex: none; }
   /* ---- checkboxes in the dashboard's style: an inset well that fills blue with a white tick */
   input[type=checkbox]:not(.src input) { -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 6px; background: var(--ground);
-    box-shadow: var(--inset); display: inline-grid; place-items: center; vertical-align: -5px; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+    box-shadow: var(--field); display: inline-grid; place-items: center; vertical-align: -5px; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
   input[type=checkbox]:not(.src input)::after { content: ""; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(45deg) scale(.4); opacity: 0; transition: transform .18s cubic-bezier(.16, 1, .3, 1), opacity .12s; }
   input[type=checkbox]:not(.src input):checked { background: var(--accent); box-shadow: none; }
   input[type=checkbox]:not(.src input):checked::after { opacity: 1; transform: translateY(-1px) rotate(45deg) scale(1); }
@@ -728,7 +730,7 @@
   .mdl-sec h3 { margin: 0 0 3px; font: 600 16px/1.3 var(--display); }
   .mdl-sec > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 62ch; }
   .mdl-sec .sub { display: block; margin: 16px 0 8px; font-size: 14px; font-weight: 500; }
-  .chipin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; border-radius: 15px; background: var(--ground); box-shadow: var(--inset); cursor: text; }
+  .chipin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; border-radius: 15px; background: var(--ground); box-shadow: var(--field); cursor: text; }
   .chipin:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chipin input { flex: 1 1 150px; width: auto; min-height: 34px; padding: 5px 8px; background: none; box-shadow: none; } .chipin input:focus-visible { outline: none; }
   .tagchip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 7px 5px 13px; border: 0; border-radius: 999px; background: #F6F8FC; box-shadow: var(--raised-sm); color: var(--ink); font-size: 14px; cursor: pointer; }
