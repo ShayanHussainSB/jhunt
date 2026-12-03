@@ -66,6 +66,7 @@
     --wrap: 1160px; --bar: 84px;
   }
   *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: 104px; }
   body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--body); }
   ::selection { background: var(--accent); color: var(--accent-ink); }
@@ -185,110 +186,182 @@
   .js.motion [data-rise] { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--out), transform .8s var(--out); transition-delay: calc(var(--i, 0) * 90ms); }
   .js.motion [data-rise].in { opacity: 1; transform: none; }
 
-  /* ---- a score that shows its working: one posting, read at three depths ---- */
-  .working .wrap { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
-  .working .head { margin-bottom: 0; position: sticky; top: calc(var(--bar) + 32px); }
-  .depths { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: d; }
-  .depths button { counter-increment: d; width: 100%; text-align: left; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; border: 0; border-radius: 18px; background: none; cursor: pointer; color: var(--muted); transition: box-shadow .35s var(--out), color .3s; }
-  .depths button::before { content: counter(d); grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font: 700 15px var(--display); background: var(--well); color: var(--muted); transition: background .35s var(--out), color .35s var(--out); }
-  .depths b { font: 600 18px/1.3 var(--display); color: var(--ink); }
-  .depths span { grid-column: 2; font-size: 15.5px; line-height: 1.5; }
-  .depths button:hover { box-shadow: var(--raised-sm); }
-  .depths button[aria-checked="true"] { box-shadow: var(--inset); color: var(--ink); }
-  .depths button[aria-checked="true"]::before { background: var(--accent); color: var(--accent-ink); }
+  /* ---- a small Jhunt you can operate: four steps on made-up data, with the real rules ---- */
+  .ask { border: 0; background: none; padding: 0; cursor: pointer; color: var(--accent); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .pop { margin: auto; max-width: 30em; padding: 22px 24px; border: 0; border-radius: 20px; background: var(--ground); color: var(--ink); font-size: 16px; line-height: 1.55; box-shadow: 14px 18px 40px rgba(20, 33, 61, .26), -6px -6px 16px rgba(255, 255, 255, .7); opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .3s var(--out), transform .3s var(--out), overlay .3s allow-discrete, display .3s allow-discrete; }
+  .pop:popover-open { opacity: 1; transform: none; }
+  @starting-style { .pop:popover-open { opacity: 0; transform: translateY(10px) scale(.98); } }
+  .pop::backdrop { background: rgba(20, 33, 61, .18); }
 
-  .read { background: var(--ground); border-radius: 28px; box-shadow: var(--raised); padding: clamp(20px, 2.6vw, 32px); display: grid; gap: 22px; --tone: var(--try); }
-  .read[data-read="0"] { --tone: var(--guess); } .read[data-read="1"] { --tone: var(--strong); }
-  .job { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
-  .ring { width: 96px; text-align: center; color: var(--tone); transition: color .5s var(--out); }
-  .ring svg { width: 96px; height: 96px; display: block; }
-  .ring .track { stroke: var(--sd); }
-  .ring .arc { stroke: currentColor; transition: stroke-dashoffset 1s var(--out); }
-  .ring text { font: 700 32px var(--display); fill: currentColor; }
-  .ring b { display: block; margin-top: 6px; font-size: 13.5px; }
-  .ring.tick text { animation: tick .5s var(--out); }
-  @keyframes tick { 0% { opacity: 0; transform: translateY(-9px); } 100% { opacity: 1; transform: none; } }
-  .job h3 { font-size: clamp(20px, 2vw, 25px); line-height: 1.2; }
-  .job .co { margin-top: 2px; color: var(--muted); font-size: 15.5px; }
-  .job .co b { color: var(--ink); }
-  .trail { margin: 12px 0 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 8px; font: 700 15px var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .trail li { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; opacity: .45; transition: opacity .4s, box-shadow .4s var(--out), color .4s; }
-  .trail li.seen { opacity: 1; }
-  .trail li.now { opacity: 1; color: var(--tone); box-shadow: var(--inset); }
-  .trail i { width: 14px; height: 2px; background: var(--sd); border-radius: 2px; }
-  .reqs { margin: 0; padding: 0; list-style: none; display: grid; }
-  .reqs li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
-  .reqs i { width: 18px; height: 18px; align-self: center; border-radius: 50%; display: grid; place-items: center; background: var(--strong); transition: transform .5s var(--out), opacity .3s; transition-delay: calc(var(--i) * 70ms); }
-  .reqs li[data-ok="0"] i { background: var(--weak); }
-  .reqs i svg { width: 12px; height: 12px; color: #fff; }
-  .reqs mark { background: none; color: inherit; border-radius: 5px; padding: 1px 4px; margin: 0 -4px; transition: background .4s var(--out), box-shadow .4s var(--out); transition-delay: calc(var(--i) * 60ms); }
-  .reqs em { font-style: normal; font-size: 14px; color: var(--muted); text-align: right; transition: opacity .4s var(--out); transition-delay: calc(var(--i) * 70ms + 80ms); }
-  .reqs li[data-ok="0"] em { color: var(--weak); font-weight: 600; }
-  .read[data-read="0"] .reqs i { transform: scale(0); opacity: 0; transition-delay: 0s; }
-  .read[data-read="0"] .reqs em { opacity: 0; transition-delay: 0s; }
-  .read[data-read="0"] .reqs mark { background: rgba(36, 71, 249, .14); box-shadow: 0 0 0 1px rgba(36, 71, 249, .22); }
-  .reqs .must { display: none; }
-  .read[data-read="2"] .reqs .must { display: inline; }
-  .verdict { font-size: 16.5px; line-height: 1.55; min-height: 6.2em; transition: opacity .25s var(--out); }
-  .verdict.out { opacity: 0; }
-  .read small { font-size: 13.5px; color: var(--muted); }
+  .rig { border-radius: 30px; background: var(--ground); box-shadow: var(--raised); overflow: hidden; }
+  .rig-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; background: var(--well); }
+  .rig-tabs button { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 0; border-radius: 16px; background: none; cursor: pointer; font: 600 17px/1 var(--display); color: var(--muted); transition: color .25s, background .35s var(--out), box-shadow .35s var(--out); }
+  .rig-tabs i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 13px/1 var(--display); font-style: normal; background: rgba(20, 33, 61, .1); transition: background .35s var(--out), color .35s; }
+  .rig-tabs button:hover { color: var(--ink); }
+  .rig-tabs button[aria-selected="true"] { color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); }
+  .rig-tabs button[aria-selected="true"] i { background: var(--accent); color: var(--accent-ink); }
+  .rig-tabs button.done i { background: var(--strong); color: #fff; }
+  .rig-body { padding: clamp(18px, 2.6vw, 34px); min-height: 560px; }
+  .panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(22px, 3.4vw, 52px); align-items: start; }
+  .panel[hidden] { display: none; }
+  .panel.on { animation: turn .45s var(--out); }
+  .side h3 { font-size: clamp(21px, 2.1vw, 27px); line-height: 1.15; }
+  .side > p { margin-top: 12px; color: var(--muted); font-size: 16px; }
+  .side .note { font-size: 14px; }
+  .side .btn { margin-top: 20px; }
+  .side .btn:disabled { opacity: .72; cursor: default; transform: none; }
+  .rule { margin: 20px 0 0; padding: 0; border: 0; min-width: 0; }
+  .rule legend { padding: 0; margin-bottom: 9px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .sw, .chipset label { position: relative; display: inline-flex; cursor: pointer; }
+  .sw input, .chipset input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .sw span, .chipset span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 13px; font-size: 15px; font-weight: 600; color: var(--muted); background: var(--ground); box-shadow: var(--raised-sm); transition: box-shadow .3s var(--out), color .25s, background .3s; }
+  .sw input:checked + span, .chipset input:checked + span { color: var(--accent-ink); background: var(--accent); box-shadow: 3px 4px 10px rgba(36, 71, 249, .3); }
+  .sw input:focus-visible + span, .chipset input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .chipset { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rule input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .rule output { display: block; font: 700 20px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+  .count { font-size: 15px; font-weight: 600; color: var(--muted); min-height: 1.6em; }
+  .count b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .main .count { margin-bottom: 12px; }
+  .side .count { margin-top: 16px; }
 
-  /* ---- the dashboard itself: three real screens you can turn over and point at ---- */
-  .show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: clamp(20px, 3vw, 44px); align-items: start; }
-  .tabs { grid-column: 1 / -1; display: inline-grid; grid-auto-flow: column; justify-self: start; gap: 4px; padding: 5px; background: var(--well); border-radius: 16px; }
-  .tabs button { border: 0; background: none; cursor: pointer; padding: 12px 20px; min-height: 44px; border-radius: 12px; font: 600 15.5px var(--body); color: var(--muted); transition: color .2s, box-shadow .35s var(--out), background .35s var(--out); }
-  .tabs button[aria-selected="true"] { color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); }
-  .tilt { perspective: 1400px; }
-  .frame { position: relative; margin: 0; border-radius: 22px; box-shadow: var(--raised), 0 0 0 1px var(--line); background: var(--ground); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--out); transform-style: preserve-3d; }
-  .frame.held { transition-duration: .12s; }
-  .frame img { border-radius: 22px; transition: opacity .35s var(--out), transform .5s var(--out); }
-  .frame.swap img { opacity: 0; transform: scale(.985); }
-  .dots { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-  .dots button { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; transform: translateZ(26px); }
-  .dots button span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 5px rgba(36, 71, 249, .22), 3px 5px 12px rgba(20, 33, 61, .3); transition: transform .35s var(--out), box-shadow .35s var(--out); }
-  .dots button.on span, .dots button:hover span { transform: scale(1.22); box-shadow: 0 0 0 9px rgba(36, 71, 249, .2), 3px 5px 12px rgba(20, 33, 61, .3); }
-  .frame.swap .dots { opacity: 0; }
-  .notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: n; }
-  .notes li { counter-increment: n; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 14px; padding: 14px 16px; border-radius: 16px; color: var(--muted); font-size: 15.5px; line-height: 1.5; transition: box-shadow .35s var(--out), color .3s; }
-  .notes li::before { content: counter(n); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); background: var(--well); color: var(--muted); transition: background .35s var(--out), color .35s var(--out); }
-  .notes b { color: var(--ink); font: 600 17px/1.3 var(--display); }
-  .notes span { grid-column: 2; }
-  .notes li.on { box-shadow: var(--inset); color: var(--ink); }
-  .notes li.on::before { background: var(--accent); color: var(--accent-ink); }
-  .full { grid-column: 1 / -1; font-size: 15px; color: var(--muted); }
+  .jobs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .jobs li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--ground); box-shadow: var(--raised-sm); }
+  .jobs li.out { box-shadow: none; background: none; padding-block: 7px; color: var(--muted); }
+  .jobs li.head { display: block; padding: 10px 4px 0; background: none; box-shadow: none; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  .jobs .n { grid-row: span 2; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font: 700 19px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--tone, var(--muted)); box-shadow: inset 0 0 0 4px var(--tone, var(--sd)); transition: color .4s, box-shadow .4s; }
+  .jobs li.out .n { width: 30px; height: 30px; margin: 0 8px; box-shadow: inset 0 0 0 2px var(--sd); font-size: 13px; }
+  .jobs .t { font: 600 16.5px/1.25 var(--display); }
+  .jobs li.out .t { font-weight: 500; font-size: 15px; text-decoration: line-through; text-decoration-color: var(--sd); }
+  .jobs .m { grid-column: 2; font-size: 14px; color: var(--muted); }
+  .jobs li.out .m { color: var(--weak); font-weight: 600; }
+  .jobs .v { grid-column: 2; font-size: 14px; color: var(--ink); }
+  .jobs li.pick { box-shadow: var(--raised-sm), inset 0 0 0 2px var(--accent); }
 
-  /* ---- the promises: the one place the accent owns the whole field, and it follows your hand ---- */
+  .depth { margin-top: 20px; display: grid; gap: 8px; counter-reset: d; }
+  .depth button { counter-increment: d; width: 100%; text-align: left; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 12px; padding: 13px 15px; border: 0; border-radius: 16px; background: none; cursor: pointer; color: var(--muted); transition: box-shadow .35s var(--out), color .3s; }
+  .depth button::before { content: counter(d); grid-row: span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font: 700 14px var(--display); background: var(--well); transition: background .35s var(--out), color .35s; }
+  .depth b { font: 600 17px/1.3 var(--display); color: var(--ink); }
+  .depth span { grid-column: 2; font-size: 14.5px; line-height: 1.45; }
+  .depth button:hover { box-shadow: var(--raised-sm); }
+  .depth button[aria-checked="true"] { box-shadow: var(--inset); color: var(--ink); }
+  .depth button[aria-checked="true"]::before { background: var(--accent); color: var(--accent-ink); }
+
+  .cv { background: #fff; color: #14213D; outline: 1px solid var(--line); padding: clamp(20px, 2.6vw, 34px); }
+  .cv header { display: grid; gap: 2px; text-align: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 2px solid #14213D; }
+  .cv header b { font: 700 22px/1.1 var(--display); }
+  .cv header span { font-size: 14px; color: #4A566F; }
+  .cv ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; }
+  .cv li { position: relative; padding: 8px 12px 8px 22px; border-radius: 8px; transition: background .5s var(--out), box-shadow .5s var(--out); }
+  .cv li::before { content: ""; position: absolute; left: 8px; top: 17px; width: 5px; height: 5px; border-radius: 50%; background: #14213D; }
+  .cv li.new { background: rgba(36, 71, 249, .1); box-shadow: inset 3px 0 0 var(--accent); }
+  .cv li.flag { background: rgba(196, 134, 28, .16); box-shadow: inset 3px 0 0 #B67A12; }
+  .cv .why { display: block; margin-top: 6px; font-size: 13.5px; line-height: 1.45; color: #2447F9; font-weight: 500; }
+  .cv li.flag .why { color: #815304; }
+  .cv .fix { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cv .fix button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 11px; font: 600 14px var(--body); cursor: pointer; color: #14213D; background: #EEF1F7; }
+  .cv .fix button:first-child { background: #14213D; color: #fff; }
+
+  .week { margin-top: 20px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; }
+  .week b { font: 700 44px/1 var(--display); font-variant-numeric: tabular-nums; }
+  .week span { color: var(--muted); font-size: 15px; }
+  .week i { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: linear-gradient(var(--accent), var(--accent)) no-repeat left / var(--w, 0%) 100%, var(--well); transition: background-size .6s var(--out); }
+  .lanes { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .lanes > li { min-height: 300px; padding: 10px; border-radius: 18px; background: var(--well); display: flex; flex-direction: column; gap: 8px; }
+  .lanes h4 { margin: 2px 4px 4px; font: 600 13.5px/1.2 var(--body); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .card { padding: 12px; border-radius: 13px; background: var(--ground); box-shadow: var(--raised-sm); display: grid; gap: 8px; font-size: 14px; }
+  .card b { font: 600 15px/1.25 var(--display); }
+  .card small { color: var(--muted); font-size: 13px; }
+  .card button { min-height: 44px; border: 0; border-radius: 10px; font: 600 14px var(--body); cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+  .card .kit { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+  .card .kit li::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 8px 2px 1px; border-radius: 50%; background: var(--strong); }
+  .rig-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px clamp(18px, 2.6vw, 34px); border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .rig-foot span { margin-right: auto; }
+  .link { border: 0; background: none; cursor: pointer; min-height: 44px; padding: 0 6px; color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: var(--out); }
+
+  .real { margin-top: clamp(40px, 6vw, 72px); }
+  .real h3 { font-size: clamp(22px, 2.4vw, 30px); }
+  .real > p { margin-top: 8px; color: var(--muted); }
+  .thumbs { margin-top: 22px; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: clamp(12px, 2vw, 24px); }
+  .thumbs button { padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; display: grid; gap: 12px; color: var(--muted); font-size: 15px; }
+  .thumbs img { border-radius: 16px; box-shadow: var(--raised-sm), 0 0 0 1px var(--line); transition: transform .5s var(--out), box-shadow .5s var(--out); }
+  .thumbs button:hover img { transform: translateY(-4px) scale(1.012); box-shadow: var(--raised), 0 0 0 1px var(--line); }
+  .thumbs b { display: block; color: var(--ink); font: 600 17px/1.3 var(--display); }
+  .lightbox { width: min(1200px, 94vw); max-height: 92vh; padding: 14px; border: 0; border-radius: 22px; background: var(--ground); box-shadow: 20px 26px 60px rgba(20, 33, 61, .4); opacity: 0; transform: scale(.97); transition: opacity .3s var(--out), transform .3s var(--out), overlay .3s allow-discrete, display .3s allow-discrete; }
+  .lightbox[open] { opacity: 1; transform: none; }
+  @starting-style { .lightbox[open] { opacity: 0; transform: scale(.97); } }
+  .lightbox::backdrop { background: rgba(20, 33, 61, .5); }
+  .lightbox form { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+  .lightbox img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(92vh - 140px); margin: 0 auto; border-radius: 12px; }
+  .lightbox p { margin-top: 10px; color: var(--muted); font-size: 15px; }
+
+  /* ---- the promises: ask it to cross a line, and it says no ---- */
   .wont { position: relative; background: radial-gradient(560px circle at var(--mx, 82%) var(--my, 10%), #4D6BFF 0%, rgba(77, 107, 255, 0) 62%), var(--accent); color: var(--accent-ink); padding: 104px 0; }
   .wont ::selection { background: var(--accent-ink); color: var(--accent); }
   .wont .head p { color: #DCE3FF; }
-  .wont ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
-  .wont li { border-top: 2px solid rgba(255, 255, 255, .5); padding-top: 22px; }
+  .asks { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
+  .asks > li { border-top: 2px solid rgba(255, 255, 255, .5); padding-top: 22px; display: flex; flex-direction: column; gap: 16px; }
   .wont h3 { font-size: clamp(26px, 3vw, 38px); line-height: 1.08; font-weight: 700; }
   .wont h3 span { position: relative; display: inline-block; }
-  .wont h3 span::after { content: ""; position: absolute; left: -4px; right: -4px; top: 56%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .82); transform-origin: left; transition: transform .7s var(--out); transition-delay: calc(var(--i, 0) * 160ms + 500ms); }
-  .js.motion .wont:not(.in) h3 span::after { transform: scaleX(0); }
-  .wont li p { margin-top: 14px; color: #E6EBFF; font-size: 17px; }
-  .wont .how { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .28); font-size: 15px; color: #DCE3FF; }
-  .wont .how b { display: block; color: #fff; font-size: 12.5px; letter-spacing: .02em; margin-bottom: 4px; }
+  .wont h3 span::after { content: ""; position: absolute; left: -4px; right: -4px; top: 56%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .82); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--out); }
+  .asks li.said h3 span::after, html:not(.js) .wont h3 span::after { transform: scaleX(1); }
+  .try { align-self: flex-start; min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; font: 600 16px var(--body); cursor: pointer; color: var(--accent); background: #fff; box-shadow: 4px 6px 16px rgba(10, 24, 110, .35); transition: transform .25s var(--out), box-shadow .25s var(--out), opacity .3s; }
+  .try:hover { transform: translateY(-2px); }
+  .try:focus-visible { outline-color: #fff; }
+  .asks li.said .try { animation: nope .5s var(--out); opacity: .62; cursor: default; box-shadow: none; }
+  @keyframes nope { 0%, 100% { transform: none; } 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-4px); } }
+  .no { font: 600 18px/1.45 var(--display); color: #fff; min-height: 6.6em; }
+  html:not(.js) .no::before { content: attr(data-say); }
+  .wont .how { padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .28); font-size: 15px; color: #DCE3FF; margin-top: auto; }
+  .wont .how b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 4px; }
 
-  /* ---- quick start: a terminal that runs it for you once ---- */
-  .start .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  /* ---- quick start: three steps, and the part of the terminal each one is ---- */
+  .start .wrap { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
   .start .head { margin-bottom: 0; }
-  .needs { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); }
-  .needs li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; }
-  .needs svg { width: 16px; height: 16px; margin-top: 5px; color: var(--strong); }
+  .route { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: r; }
+  .route button { counter-increment: r; width: 100%; text-align: left; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; padding: 15px 17px; border: 0; border-radius: 18px; background: none; cursor: pointer; color: var(--muted); transition: box-shadow .35s var(--out), color .3s; }
+  .route button::before { content: counter(r); grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font: 700 15px var(--display); background: var(--well); transition: background .35s var(--out), color .35s; }
+  .route b { font: 600 18px/1.3 var(--display); color: var(--ink); }
+  .route span { grid-column: 2; font-size: 15px; line-height: 1.5; }
+  .route button:hover { box-shadow: var(--raised-sm); }
+  .route button[aria-pressed="true"] { box-shadow: var(--inset); color: var(--ink); }
+  .route button[aria-pressed="true"]::before { background: var(--accent); color: var(--accent-ink); }
   .term { background: var(--ink); color: #E6EBF7; border-radius: 20px; box-shadow: 10px 14px 30px rgba(20, 33, 61, .28); overflow: hidden; }
   .term header { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 20px; border-bottom: 1px solid rgba(255, 255, 255, .12); font-size: 14px; color: #A9B4CF; }
   .term header span { margin-right: auto; }
   .term button { font: 600 13.5px var(--body); color: var(--ink); background: #E6EBF7; border: 0; border-radius: 10px; padding: 0 14px; min-height: 44px; min-width: 64px; cursor: pointer; }
   .term button.ghost { background: none; color: #C9D2E8; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .term button:focus-visible { outline-color: #E6EBF7; }
-  .term pre { margin: 0; padding: 20px; min-height: 17.5em; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.75 var(--mono); }
-  .term .c { color: #8E9BBB; } .term .o { color: #7FE0C3; } .term .d { color: #8E9BBB; user-select: none; }
+  .term pre { margin: 0; padding: 20px; min-height: 23em; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.75 var(--mono); }
+  .term .l { padding: 3px 0; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .4s var(--out), box-shadow .4s var(--out); }
+  .term[data-part="get"] .l.get, .term[data-part="demo"] .l.demo, .term[data-part="own"] .l.own { background: rgba(255, 255, 255, .1); box-shadow: -8px 0 0 rgba(255, 255, 255, .1), 8px 0 0 rgba(255, 255, 255, .1); }
+  .term .c { color: #A9B4CF; } .term .o { color: #7FE0C3; } .term .d { color: #A9B4CF; user-select: none; }
   .term .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: text-bottom; background: #E6EBF7; animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .start .then { margin-top: 18px; color: var(--muted); font-size: 16px; }
   code { font: .92em var(--mono); background: var(--panel); padding: 2px 7px; border-radius: 6px; }
+
+  /* ---- the first screen: what it does in four words, and the whole story played in fifteen seconds ---- */
+  .does { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; counter-reset: does; font: 600 15px/1 var(--body); }
+  .does li { counter-increment: does; display: flex; align-items: center; gap: 9px; padding: 9px 14px 9px 9px; border-radius: 999px; box-shadow: var(--raised-sm); background: var(--ground); }
+  .does li::before { content: counter(does); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12.5px/1 var(--display); background: var(--ink); color: var(--ground); }
+  .tour { position: absolute; z-index: 4; left: max(clamp(20px, 5vw, 48px), calc((100% - var(--wrap)) / 2 + clamp(20px, 5vw, 48px))); top: 50%; transform: translateY(-50%); width: min(30em, 80vw); display: grid; gap: 18px; justify-items: start; }
+  .tour[hidden] { display: none; }
+  .tour-say { font: 700 clamp(28px, 3.4vw, 46px)/1.1 var(--display); letter-spacing: -.03em; text-wrap: balance; min-height: 3.3em; }
+  .tour-bar { width: 100%; height: 6px; border-radius: 6px; background: var(--well); overflow: hidden; }
+  .tour-bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transform: scaleX(var(--k, 0)); transform-origin: left; }
+  .tour-end { display: none; flex-wrap: wrap; gap: 12px; }
+  .tour.ended .tour-end { display: flex; }
+  .story.touring .chapter.first .say { opacity: 0; visibility: hidden; }
+  .chapter.first .say { transition: opacity .5s var(--out), visibility .5s; }
+  .btn svg.play { width: 16px; height: 16px; }
+  .faq-find { max-width: 46em; margin-bottom: 18px; display: grid; gap: 8px; }
+  .faq-find label { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .faq-find input { width: 100%; min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--ground); box-shadow: var(--inset); font: 17px var(--body); color: var(--ink); }
+  .faq-find input::placeholder { color: var(--muted); }
+  .faq-find input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #faqNone { color: var(--muted); }
 
   /* ---- is it for you: pick what you want, get an honest answer ---- */
   .chooser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
@@ -371,7 +444,6 @@
     .chapter.first .say { background: none; box-shadow: none; padding: 0 2px; }
     .chapter:last-child .wrap { position: sticky; bottom: 16px; } /* the last words stay on screen while the arrow lands */
     .chapter.first h1 { font-size: clamp(34px, 9.4vw, 52px); }
-    .chapter.first .facts { display: none; }
     .chapter .lede { font-size: 16px; margin-top: 12px; }
     .chapter h2 { font-size: clamp(25px, 6.8vw, 38px); }
     .hud-on .reasons, .hud-on .madeup { display: none; }
@@ -379,8 +451,19 @@
     .tally dd { font-size: 30px; } .tally dt { font-size: 13px; }
     .cue { margin-top: 20px; }
     .acts { gap: 10px; margin-top: 22px; }
-    .working .wrap, .start .wrap, .show, .chooser { grid-template-columns: minmax(0, 1fr); }
-    .working .head, .answers { position: static; }
+    .start .wrap, .chooser, .panel { grid-template-columns: minmax(0, 1fr); }
+    .answers { position: static; }
+    .rig-tabs button { gap: 7px; font-size: 15px; }
+    .rig-body { min-height: 0; }
+    .lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lanes > li { min-height: 150px; }
+    .thumbs { grid-template-columns: minmax(0, 1fr); }
+    .asks { grid-template-columns: minmax(0, 1fr); }
+    .no { min-height: 0; }
+    .does li { padding: 7px 12px 7px 7px; font-size: 14px; }
+    .tour { top: auto; bottom: 20px; transform: none; left: 20px; right: 20px; width: auto; padding: 18px 20px; border-radius: 22px; background: var(--ground); box-shadow: var(--raised); }
+    .tour-say { font-size: 22px; min-height: 3.4em; }
+    .lede .more { display: none; }
     .wont ol { grid-template-columns: minmax(0, 1fr); }
     .wont { padding: 68px 0; }
     .tabs { justify-self: stretch; grid-auto-columns: 1fr; }
@@ -414,10 +497,10 @@
         <a href="#c4"><i>5</i>Apply</a>
       </nav>
       <nav class="links" id="nav" aria-label="On this page">
-        <a href="#score">How it scores</a>
-        <a href="#dashboard">The dashboard</a>
+        <a href="#try">Try it</a>
         <a href="#promises">What it will not do</a>
-        <a href="#start">Quick start</a>
+        <a href="#start">Install</a>
+        <a href="#fit">Is it for you</a>
         <a href="#questions">Questions</a>
       </nav>
     </div>
@@ -432,6 +515,15 @@
       <svg class="poster" viewBox="0 0 600 600" fill="none" aria-hidden="true"><g stroke="#D3DAE7" stroke-width="22"><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="168"/><circle cx="300" cy="300" r="88"/></g><circle cx="300" cy="300" r="34" fill="#2447F9"/><path class="landed" d="M560 40 318 282m0 0h86m-86 0v-86" stroke="#2447F9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <canvas id="scene" aria-hidden="true"></canvas>
       <div class="tags" id="labels" aria-hidden="true"></div>
+      <div class="tour" id="tour" hidden>
+        <p class="tour-say" id="tourSay" aria-live="polite"></p>
+        <div class="tour-bar"><i></i></div>
+        <div class="tour-end">
+          <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get it on GitHub</a>
+          <a class="btn" href="#try" id="tourTry">Try a small one</a>
+        </div>
+        <button type="button" class="link" id="tourStop">Stop the tour</button>
+      </div>
       <div class="hud" id="hud" data-ch="0" aria-hidden="true">
         <ol class="reads"><li>Keyword guess</li><li>Script check</li><li>Full read</li></ol>
         <dl><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div></dl>
@@ -443,13 +535,20 @@
       <div class="chapter first" id="c0">
         <div class="wrap"><div class="say">
           <h1>An honest job search, run from your own computer.</h1>
-          <p class="lede">Jhunt is a free, open-source dashboard. It finds jobs, tells you how well you really fit each one, tailors your resume without inventing anything, and tracks every application. It never applies for you.</p>
+          <p class="lede">Jhunt is a free, open-source dashboard for your job search. <span class="more">It runs on your own computer, uses the AI agent you already have, and never applies for you.</span></p>
+          <ol class="does" aria-label="What it does, in order">
+            <li>Finds jobs</li>
+            <li>Scores your fit, honestly</li>
+            <li>Tailors your resume</li>
+            <li>Tracks every application</li>
+          </ol>
           <div class="acts">
             <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get it on GitHub
               <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-            <a class="btn" href="#start">Try the demo</a>
+            <a class="btn" href="#try" id="tryLink">Try a small one</a>
+            <button type="button" class="btn" id="tourGo" hidden><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Watch it in 15 seconds</button>
           </div>
-          <ul class="facts" aria-label="At a glance">
+          <ul class="facts" aria-label="At a glance" hidden>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>MIT licensed</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>No account</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>No API key</li>
@@ -518,75 +617,116 @@
   </div>
 
   <div class="after">
-    <section class="working" id="score">
+    <section class="model" id="try">
       <div class="wrap">
         <div class="head" data-rise>
-          <h2>A score that shows its working</h2>
-          <p>One of the thirteen postings that came out "worth a try", read at three depths. Step through them and watch the number fall.</p>
-          <ol class="depths" role="radiogroup" aria-label="How closely the posting has been read" id="depths">
-            <li><button type="button" role="radio" aria-checked="false" data-read="0"><b>Keyword guess</b><span>Counts the skills you list that the posting mentions. Shown in grey, because nothing has been read.</span></button></li>
-            <li><button type="button" role="radio" aria-checked="false" data-read="1"><b>Script check</b><span>Free, and no AI. Reads the posting and checks each stated requirement against your work.</span></button></li>
-            <li><button type="button" role="radio" aria-checked="true" data-read="2"><b>Full read</b><span>Your AI agent reads the whole posting and scores it 1 to 10, with what you bring and what is missing.</span></button></li>
-          </ol>
+          <h2>Try a small Jhunt, right here</h2>
+          <p>Four steps, eight made-up postings, one made-up person. It works the way the real one does, and nothing you do here leaves this page. <button type="button" class="ask" popovertarget="isreal">Is this the real thing?</button></p>
+          <div class="pop" id="isreal" popover>This is a small model written for this page, so you can feel how Jhunt works before you install it. The real one runs on your computer, reads real job boards and uses your own AI agent. The rules it shows here are the real rules.</div>
         </div>
-        <div class="read" id="read" data-read="2" data-rise style="--i: 1">
-          <div class="job">
-            <div class="ring" id="ring">
-              <svg viewBox="0 0 96 96" role="img" aria-labelledby="ringLabel"><circle class="track" cx="48" cy="48" r="40" fill="none" stroke-width="8"/><circle class="arc" id="arc" cx="48" cy="48" r="40" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="100.5" transform="rotate(-90 48 48)"/><text id="scoreN" x="48" y="59" text-anchor="middle">6</text></svg>
-              <b id="ringLabel">Worth a try</b>
-            </div>
-            <div>
-              <h3>Staff Engineer, Data Platform</h3>
-              <p class="co"><b>Wingtip</b>, Worldwide, remote</p>
-              <ol class="trail" id="trail" aria-label="The score at each depth"><li class="seen">8</li><i></i><li class="seen">7</li><i></i><li class="now">6</li></ol>
-            </div>
-          </div>
-          <ol class="reqs" aria-label="What the posting asks for, checked against your work">
-            <li data-ok="1" style="--i: 0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Streaming at scale with <mark>Kafka</mark></span><em>40 million events a day</em></li>
-            <li data-ok="1" style="--i: 1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span><mark>PostgreSQL</mark> in production</span><em>billing, and an API for 300 clinics</em></li>
-            <li data-ok="1" style="--i: 2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Has led a team</span><em>a team of four</em></li>
-            <li data-ok="1" style="--i: 3"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Services in <mark>TypeScript</mark> or <mark>Go</mark></span><em>seven years of both</em></li>
-            <li data-ok="1" style="--i: 4"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Tracing and on-call</span><em>OpenTelemetry, the on-call guide</em></li>
-            <li data-ok="1" style="--i: 5"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span><mark>AWS</mark>, with <mark>Terraform</mark></span><em>listed in your skills</em></li>
-            <li data-ok="1" style="--i: 6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span><mark>Docker</mark> and <mark>Kubernetes</mark></span><em>listed in your skills</em></li>
-            <li data-ok="0" style="--i: 7"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></i><span>Spark in production</span><em>not in your profile<span class="must">, and required</span></em></li>
-            <li data-ok="0" style="--i: 8"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></i><span>Airflow pipelines</span><em>not in your profile<span class="must">, and required</span></em></li>
-          </ol>
-          <p class="verdict" id="verdict" aria-live="polite">You match the streaming and team-lead side of this role. Spark and Airflow are listed as required, not as nice to have, and neither is in your profile. Name that in your cover letter instead of stretching a bullet.</p>
-          <small>A made-up posting and a made-up person, from the demo.</small>
-        </div>
-      </div>
-    </section>
 
-    <section class="screens" id="dashboard" style="padding-top: 0">
-      <div class="wrap">
-        <div class="head" data-rise>
-          <h2>The dashboard itself</h2>
-          <p>One calm place for the whole search. These are the real screens, running on made-up data. Pick one and point at it.</p>
-        </div>
-        <div class="show" data-rise>
-          <div class="tabs" role="tablist" aria-label="Screens" id="tabs">
-            <button type="button" role="tab" aria-selected="true" data-screen="0">Overview</button>
-            <button type="button" role="tab" aria-selected="false" data-screen="1">Jobs</button>
-            <button type="button" role="tab" aria-selected="false" data-screen="2">Resume editor</button>
+        <div class="rig" id="rig" data-rise style="--i: 1">
+          <div class="rig-tabs" role="tablist" aria-label="The four steps" id="rigTabs">
+            <button type="button" role="tab" aria-selected="true" aria-controls="p-find" id="t-find"><i>1</i><span>Find</span></button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="p-score" id="t-score" tabindex="-1"><i>2</i><span>Score</span></button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="p-tailor" id="t-tailor" tabindex="-1"><i>3</i><span>Tailor</span></button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="p-track" id="t-track" tabindex="-1"><i>4</i><span>Track</span></button>
           </div>
-          <div class="tilt">
-            <figure class="frame" id="frame">
-              <img id="shot" src="images/overview-1600.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The Overview page: what needs you today, the pipeline from recommended to offer, and this week's applications.">
-              <ol class="dots" id="dots" aria-label="Points on this screen">
-                <li><button type="button" style="--x: 36%; --y: 16.5%" data-note="0" aria-label="Point 1: what needs you today"><span>1</span></button></li>
-                <li><button type="button" style="--x: 31.5%; --y: 60%" data-note="1" aria-label="Point 2: your pipeline"><span>2</span></button></li>
-                <li><button type="button" style="--x: 78%; --y: 60%" data-note="2" aria-label="Point 3: this week"><span>3</span></button></li>
-              </ol>
-            </figure>
+
+          <div class="rig-body">
+            <div class="panel on" role="tabpanel" id="p-find" aria-labelledby="t-find">
+              <div class="side">
+                <h3>Say what you are looking for</h3>
+                <p>The free fetch keeps what fits these rules and sets the rest aside with the reason. No AI is used for this.</p>
+                <fieldset class="rule"><legend>Work type</legend>
+                  <label class="sw"><input type="checkbox" id="fRemote" checked><span>Remote only</span></label>
+                </fieldset>
+                <fieldset class="rule"><legend>Levels to keep</legend>
+                  <div class="chipset" id="fLevels">
+                    <label><input type="checkbox" value="junior"><span>Junior</span></label>
+                    <label><input type="checkbox" value="mid" checked><span>Mid</span></label>
+                    <label><input type="checkbox" value="senior" checked><span>Senior</span></label>
+                    <label><input type="checkbox" value="staff" checked><span>Staff</span></label>
+                    <label><input type="checkbox" value="lead"><span>Lead</span></label>
+                  </div>
+                </fieldset>
+                <fieldset class="rule"><legend><label for="fPay">Lowest pay to keep</label></legend>
+                  <input type="range" id="fPay" min="0" max="150" step="10" value="0" aria-describedby="fPayOut">
+                  <output id="fPayOut" for="fPay">Any pay</output>
+                </fieldset>
+                <p class="note">A posting that states no pay is always kept: most of them do not say.</p>
+              </div>
+              <div class="main">
+                <p class="count" id="findCount" aria-live="polite"></p>
+                <ol class="jobs" id="findList"></ol>
+              </div>
+            </div>
+
+            <div class="panel" role="tabpanel" id="p-score" aria-labelledby="t-score" hidden>
+              <div class="side">
+                <h3>Read them more closely</h3>
+                <p>The same postings, at three depths. Watch the order change as the guesses give way to what the postings really ask for.</p>
+                <div class="depth" role="radiogroup" aria-label="How closely the postings have been read" id="depth">
+                  <button type="button" role="radio" aria-checked="true" data-d="0"><b>Keyword guess</b><span>Counts skills you list that the posting mentions. Free, instant, and shown in grey.</span></button>
+                  <button type="button" role="radio" aria-checked="false" data-d="1" tabindex="-1"><b>Script check</b><span>Free, no AI. Checks each stated requirement against your work.</span></button>
+                  <button type="button" role="radio" aria-checked="false" data-d="2" tabindex="-1"><b>Full read</b><span>Your AI agent reads the whole posting, scores it 1 to 10 and names the gaps.</span></button>
+                </div>
+              </div>
+              <div class="main">
+                <p class="count" id="scoreCount" aria-live="polite"></p>
+                <ol class="jobs scored" id="scoreList"></ol>
+              </div>
+            </div>
+
+            <div class="panel" role="tabpanel" id="p-tailor" aria-labelledby="t-tailor" hidden>
+              <div class="side">
+                <h3>Tailor the resume for the best one</h3>
+                <p>It starts as a copy of your master resume and uses only facts from your profile. Every change comes with its reason, and anything worded more strongly than your profile waits for you.</p>
+                <button type="button" class="btn primary" id="tailorGo">Tailor for Fabrikam</button>
+                <p class="count" id="tailorCount" aria-live="polite">Nothing changed yet. This is your master resume.</p>
+              </div>
+              <div class="main">
+                <article class="cv" id="cv" aria-label="The resume">
+                  <header><b>Ada Example</b><span>Senior Backend Engineer</span></header>
+                  <ol id="cvLines"></ol>
+                </article>
+              </div>
+            </div>
+
+            <div class="panel" role="tabpanel" id="p-track" aria-labelledby="t-track" hidden>
+              <div class="side">
+                <h3>Apply yourself, and keep track</h3>
+                <p>Jhunt puts the posting, your PDF, the cover letter and your saved answers on one page, and stops. You apply on the company's site, then tell it what happened.</p>
+                <div class="week"><b id="weekN">0</b><span>of 5 sent this week</span><i id="weekBar"></i></div>
+                <p class="count" id="trackSay" aria-live="polite">One application is ready to send.</p>
+              </div>
+              <div class="main">
+                <ol class="lanes" id="lanes"></ol>
+              </div>
+            </div>
           </div>
-          <ol class="notes" id="notes">
-            <li><b>What needs you today</b><span>An interview to prepare for, an application to send, a company to follow up with.</span></li>
-            <li><b>Your pipeline</b><span>Every job you track, counted from recommended to offer.</span></li>
-            <li><b>This week</b><span>A goal you set, and how many applications you have sent toward it.</span></li>
-          </ol>
-          <p class="full"><a id="full" href="images/overview.png">Open this screen at full size</a></p>
+
+          <div class="rig-foot">
+            <span>Made-up data. This model runs in your browser; the real one runs on your computer.</span>
+            <button type="button" class="link" id="rigReset">Start over</button>
+            <button type="button" class="btn primary small" id="rigNext">Next: score them<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
         </div>
+
+        <div class="real" id="dashboard" data-rise>
+          <h3>And this is the real one</h3>
+          <p>Three screens of the actual dashboard, running on made-up data. Open one to look closely.</p>
+          <div class="thumbs">
+            <button type="button" data-shot="0"><img src="images/overview-1600.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The Overview page: what needs you today, the pipeline from recommended to offer, and this week's applications."><span><b>Overview</b>What needs you today, and your pipeline.</span></button>
+            <button type="button" data-shot="1"><img src="images/jobs-1600.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The Jobs page: postings ranked by fit, each with a score, who can apply, pay and work type, and filters above."><span><b>Jobs</b>Ranked by fit, with the reason for each score.</span></button>
+            <button type="button" data-shot="2"><img src="images/resume-1600.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The resume editor: sections to edit on the left, a live A4 preview of the resume on the right, with a changed line highlighted."><span><b>Resume editor</b>A live A4 page, in ten templates.</span></button>
+          </div>
+        </div>
+        <dialog class="lightbox" id="look" aria-label="A screen of the dashboard, at full size">
+          <form method="dialog"><button class="btn small" aria-label="Close">Close</button></form>
+          <img id="lookImg" src="images/overview.png" alt="" width="2880" height="1800" loading="lazy">
+          <p id="lookSay"></p>
+        </dialog>
       </div>
     </section>
 
@@ -594,23 +734,26 @@
       <div class="wrap">
         <div class="head" data-rise>
           <h2>Three things it will not do</h2>
-          <p>Most job tools compete on how much they do for you. Jhunt is built around the lines it will not cross.</p>
+          <p>Most job tools compete on how much they do for you. Jhunt is built around the lines it will not cross. Go on, ask it.</p>
         </div>
-        <ol>
+        <ol class="asks">
           <li data-rise style="--i: 0">
             <h3><span>Apply for you.</span></h3>
-            <p>It prepares the resume, the letter and your answers. You press submit, on the company's own site. Fewer, better applications, each one sent by a person.</p>
-            <p class="how"><b>How that is held</b>Nothing in Jhunt submits anything. The page ends at Mark applied, a button you press after you have applied yourself.</p>
+            <button type="button" class="try" data-no="0">Apply to all 38 for me</button>
+            <p class="no" aria-live="polite" data-say="No. Nothing in Jhunt can submit an application. It stops at the page with your PDF, your letter and your answers, and you press send on the company's own site."></p>
+            <p class="how"><b>How that is held</b>The page ends at Mark applied, a button you press after you have applied yourself.</p>
           </li>
           <li data-rise style="--i: 1">
             <h3><span>Make things up.</span></h3>
-            <p>It writes only from your profile. A skill you have only nearby experience in is listed as a gap. No number, employer or date is invented.</p>
-            <p class="how"><b>How that is held</b>Every change to a resume is listed with its reason, and anything worded more strongly than your profile waits under Confirm before sending.</p>
+            <button type="button" class="try" data-no="1">Add "Spark expert" to my resume</button>
+            <p class="no" aria-live="polite" data-say="No. Spark is not in your profile, so it goes under gaps, where you can decide what to say about it. No skill, number, employer or date is invented."></p>
+            <p class="how"><b>How that is held</b>Every change is listed with its reason, and anything worded more strongly than your profile waits under Confirm before sending.</p>
           </li>
           <li data-rise style="--i: 2">
             <h3><span>Hold your data.</span></h3>
-            <p>There is no account and no server of ours. When you ask for AI work, the agent you chose sends what it reads to its own provider, and nowhere else.</p>
-            <p class="how"><b>How that is held</b>The dashboard listens on 127.0.0.1 only, and everything you give it is one folder that git ignores. Delete the folder and it is gone.</p>
+            <button type="button" class="try" data-no="2">Sync my data to your cloud</button>
+            <p class="no" aria-live="polite" data-say="No. There is no cloud and no account. Your data is one folder on your computer. When you ask for AI work, the agent you chose sends what it reads to its own provider, and nowhere else."></p>
+            <p class="how"><b>How that is held</b>The dashboard listens on 127.0.0.1 only, and git ignores the folder. Delete it and it is gone.</p>
           </li>
         </ol>
       </div>
@@ -620,28 +763,32 @@
       <div class="wrap">
         <div class="head" data-rise>
           <h2>Running in a minute</h2>
-          <p>The demo opens the dashboard with a made-up person and ten made-up jobs. It needs no resume and no AI agent.</p>
-          <ul class="needs">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Node.js 22.13 or newer, and Python 3, on macOS or Linux</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>It installs one npm package (Express) and two Python packages (reportlab and pypdf, for the PDFs)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>For the AI steps later: Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use it</li>
-          </ul>
+          <p>Three steps. Pick one to see its part of the terminal.</p>
+          <ol class="route" id="route">
+            <li><button type="button" data-part="get" aria-pressed="true"><b>Get it</b><span>Node.js 22.13 or newer and Python 3, on macOS or Linux. It installs one npm package (Express) and two Python packages for the PDFs.</span></button></li>
+            <li><button type="button" data-part="demo" aria-pressed="false"><b>Look around on made-up data</b><span>The demo opens the real dashboard with a made-up person and ten made-up jobs. No resume and no AI agent needed.</span></button></li>
+            <li><button type="button" data-part="own" aria-pressed="false"><b>Use your own resume</b><span>Setup is three screens: add your resume, watch your profile being built, check it and go. This part needs Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use it.</span></button></li>
+          </ol>
         </div>
         <div data-rise style="--i: 1">
-          <div class="term" id="term">
+          <div class="term" id="term" data-part="get">
             <header><span>Terminal</span><button type="button" class="ghost" id="replay" hidden>Replay</button><button type="button" id="copy">Copy</button></header>
-<pre id="cmds"><span class="c"># get it</span>
-<span class="d">$ </span>git clone https://github.com/ShayanHussainSB/jhunt.git
-<span class="d">$ </span>cd jhunt
-<span class="d">$ </span>npm install
-<span class="d">$ </span>pip3 install -r requirements.txt
+<pre id="cmds"><span class="l get"><span class="c"># get it</span></span>
+<span class="l get"><span class="d">$ </span>git clone https://github.com/ShayanHussainSB/jhunt.git</span>
+<span class="l get"><span class="d">$ </span>cd jhunt</span>
+<span class="l get"><span class="d">$ </span>npm install</span>
+<span class="l get"><span class="d">$ </span>pip3 install -r requirements.txt</span>
 
-<span class="c"># look around on made-up data</span>
-<span class="d">$ </span>npm run demo
-<span class="o">Demo data added.</span>
-<span class="o">Jhunt: http://127.0.0.1:4748</span></pre>
+<span class="l demo"><span class="c"># look around on made-up data</span></span>
+<span class="l demo"><span class="d">$ </span>npm run demo</span>
+<span class="l demo"><span class="o">Demo data added.</span></span>
+<span class="l demo"><span class="o">Jhunt: http://127.0.0.1:4748</span></span>
+
+<span class="l own"><span class="c"># later, with your own resume</span></span>
+<span class="l own"><span class="d">$ </span>npm start</span>
+<span class="l own"><span class="o">Jhunt: http://127.0.0.1:4747</span></span></pre>
           </div>
-          <p class="then">Then open <code>http://127.0.0.1:4748</code> in your browser. When you are ready to use your own resume, run <code>npm start</code>: setup is three screens, and it starts from the resume you give it.</p>
+          <p class="then">Open the address it prints in your browser. The dashboard only listens on your own computer.</p>
         </div>
       </div>
     </section>
@@ -669,13 +816,15 @@
     <section class="faq" id="questions" style="padding-top: 0">
       <div class="wrap">
         <div class="head" data-rise><h2>Questions people ask</h2></div>
+        <div class="faq-find" data-rise><label for="faqFind">Find your question</label><input type="search" id="faqFind" placeholder="Type a word, such as free, API key or resume" autocomplete="off"></div>
+        <p id="faqNone" hidden>No question matches that. Ask it in <a href="https://github.com/ShayanHussainSB/jhunt/discussions">Discussions</a>.</p>
         <div class="list" data-rise>
-          <details open><summary>Is it really free?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. The code is MIT licensed and there is nothing to buy. The AI work runs through an agent program on your own plan, and the job fetch and the first score use no AI.</p></details>
-          <details><summary>Does it apply to jobs for me?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No, and it never will. It prepares the resume, the cover letter and your answers; you apply on the company's site.</p></details>
-          <details><summary>Does my resume leave my computer?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Nothing is sent to us, because there is no "us" to send it to. When you ask for AI work, the agent you chose sends what it reads to its own provider, as it does for everything else you use it for.</p></details>
-          <details><summary>Do I need an API key?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. It uses Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use them. A key is optional, for quicker text answers.</p></details>
-          <details><summary>What works without any AI?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.</p></details>
-          <details><summary>Is it only for software jobs?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark.</p></details>
+          <details open name="faq"><summary>Is it really free?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. The code is MIT licensed and there is nothing to buy. The AI work runs through an agent program on your own plan, and the job fetch and the first score use no AI.</p></details>
+          <details name="faq"><summary>Does it apply to jobs for me?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No, and it never will. It prepares the resume, the cover letter and your answers; you apply on the company's site.</p></details>
+          <details name="faq"><summary>Does my resume leave my computer?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Nothing is sent to us, because there is no "us" to send it to. When you ask for AI work, the agent you chose sends what it reads to its own provider, as it does for everything else you use it for.</p></details>
+          <details name="faq"><summary>Do I need an API key?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. It uses Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use them. A key is optional, for quicker text answers.</p></details>
+          <details name="faq"><summary>What works without any AI?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.</p></details>
+          <details name="faq"><summary>Is it only for software jobs?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark.</p></details>
         </div>
       </div>
     </section>
@@ -719,9 +868,9 @@
       <div>
         <p class="col">This page</p>
         <a href="#top">The story</a>
-        <a href="#score">How it scores</a>
-        <a href="#dashboard">The dashboard</a>
-        <a href="#start">Quick start</a>
+        <a href="#try">Try it</a>
+        <a href="#start">Install</a>
+        <a href="#questions">Questions</a>
       </div>
     </nav>
     <div class="foot-base">
@@ -742,7 +891,9 @@
 
   // ---- the story: where the scroll is, and everything on the page that counts with it
   const story = document.querySelector('.story'), stage = $('stage'), hud = $('hud'), chapters = all('.chapter'), rail = all('#steps a'), bar = $('bar')
+  let tourP = null // while the tour plays, it says where the story is, not the scroll
   function progress() { // 0 at the top of the first chapter, 5 at the bottom of the last
+    if (tourP !== null) return tourP
     const mid = innerHeight * .5
     for (let i = chapters.length - 1; i >= 0; i--) { const r = chapters[i].getBoundingClientRect(); if (r.top <= mid || i === 0) return Math.max(0, Math.min(chapters.length - .001, i + (mid - r.top) / r.height)) }
     return 0
@@ -782,106 +933,144 @@
     story.classList.add('hud-on')
     addEventListener('scroll', () => { if (!live) tell(progress()) }, { passive: true }); tell(progress())
     // the scene: fetched only once the page is readable. Without WebGL the still picture stays and the counters still run.
-    const start = () => import('./scene.js').then((m) => m.start({ canvas: $('scene'), stage, story, labels: $('labels'), progress, onFrame: (p) => { live = true; tell(p) } })).catch(() => { live = false })
+    const start = () => import('./scene.js').then((m) => m.start({ canvas: $('scene'), stage, story, labels: $('labels'), progress, onFrame: (p) => { if (!live) { live = true; $('tourGo').hidden = false; $('tryLink').hidden = true }; tell(p) } })).catch(() => { live = false })
     'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300)
   } else addEventListener('scroll', () => { const now = Math.floor(progress()); rail.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')) }, { passive: true })
 
-  // ---- the score: one posting at the three depths Jhunt reads it
-  const READS = [
-    { n: 8, label: 'Keyword guess', verdict: 'Eight of the skills you list appear in this posting. Nothing has been read yet, so this number is only a guess, and the dashboard shows it in grey.' },
-    { n: 7, label: 'Strong fit', verdict: 'A free script has read the posting and checked each stated requirement against your work. You meet 7 of 9.' },
-    { n: 6, label: 'Worth a try', verdict: $('verdict').textContent },
+  // ---- a small Jhunt: eight made-up postings, one made-up person, and the real rules
+  const morph = (fn) => { if (calm || !document.startViewTransition) return fn(); const t = document.startViewTransition(fn); for (const k of ["ready", "finished", "updateCallbackDone"]) t[k].catch(() => {}) } // rows glide to their new places where the browser can do it
+  const JOBS = [
+    { id: 'fabrikam', t: 'Senior Backend Engineer, Payments', c: 'Fabrikam', place: 'Worldwide', type: 'Remote', level: 'senior', pay: 145, s: [10, 9, 9], v: 'Strong match: event-driven payment services in TypeScript, which is your last three years.' },
+    { id: 'tailspin', t: 'Platform Engineer', c: 'Tailspin', place: 'Europe', type: 'Remote', level: 'mid', pay: 95, s: [9, 8, 8], v: 'Good match on Kubernetes and Terraform. They want more Go than your profile shows.' },
+    { id: 'wingtip', t: 'Staff Engineer, Data Platform', c: 'Wingtip', place: 'Worldwide', type: 'Remote', level: 'staff', pay: 0, s: [8, 7, 6], v: 'You meet 7 of 9 stated requirements. Spark and Airflow are required, and neither is in your profile.' },
+    { id: 'proseware', t: 'Backend Engineer, API', c: 'Proseware', place: 'EMEA', type: 'Remote', level: 'mid', pay: 105, s: [7, 6, 6], v: 'Node.js and PostgreSQL match. GraphQL federation is a gap.' },
+    { id: 'blueyonder', t: 'Senior Backend Engineer', c: 'Blue Yonder Freight', place: 'New York', type: 'Hybrid', level: 'senior', pay: 170, s: [9, 8, 2], v: 'Three days a week in the New York office, and it hires in the United States only. Not open to you.' },
+    { id: 'lucerne', t: 'Junior Backend Developer', c: 'Lucerne', place: 'Worldwide', type: 'Remote', level: 'junior', pay: 55, s: [6, 4, 4], v: 'Well below your level. Little of your recent work is asked for.' },
+    { id: 'litware', t: 'Engineering Manager', c: 'Litware', place: 'United States only', type: 'Remote', level: 'lead', pay: 180, s: [5, 3, 3], v: 'It hires in the United States only. Not open to you.' },
+    { id: 'coho', t: 'Backend Engineer', c: 'Coho Winery', place: 'Worldwide', type: 'Remote', level: 'mid', pay: 70, s: [7, 6, 5], v: 'A fair match. More frontend work than your profile shows.' },
   ]
-  const card = $('read'), depths = all('#depths button'), trail = all('#trail li')
-  let touched = false
-  function read(k) {
-    const r = READS[k]
-    card.dataset.read = k
-    depths.forEach((b, i) => b.setAttribute('aria-checked', i === k))
-    trail.forEach((li, i) => { li.classList.toggle('seen', i < k); li.classList.toggle('now', i === k) })
-    $('scoreN').textContent = r.n; $('ringLabel').textContent = r.label; $('arc').style.strokeDashoffset = (251.3 * (1 - r.n / 10)).toFixed(1)
-    $('ring').classList.remove('tick'); void $('ring').offsetWidth; $('ring').classList.add('tick')
-    const v = $('verdict')
-    if (calm) v.textContent = r.verdict; else { v.classList.add('out'); setTimeout(() => { v.textContent = r.verdict; v.classList.remove('out') }, 220) }
+  const CV = [
+    { m: 'Backend engineer with 7 years building payment and data services in TypeScript and Go.', t: 'Backend engineer with 7 years building payment services, and the data behind them, in TypeScript and Go.', why: 'Payment work is moved first, because the posting is about payments. Nothing is added.' },
+    { m: 'Led a team of 4 that split the billing monolith into 6 event-driven services on Kafka and PostgreSQL.', t: 'Led a team of 4 that rebuilt billing as 6 event-driven payment services on Kafka and PostgreSQL.', why: 'Said in the posting\'s own words. Billing is payments, and your profile says so.' },
+    { m: 'Cut invoice latency from 9 seconds to 400 ms by moving totals to a read model.' },
+    { m: 'Built the appointment API in Node.js and PostgreSQL, used by 300 clinics.', t: 'Built a payments-grade appointment API in Node.js and PostgreSQL, used by 300 clinics.', why: '"Payments-grade" is stronger than your profile says. Confirm it is true, or put it back.', flag: true },
+    { m: 'Wrote the on-call guide the whole backend group now uses.' },
+  ]
+  const fresh = () => ({ step: 0, depth: 0, tailored: false, flag: 'open', where: { tailspin: 0, proseware: 0, fabrikam: 1 } })
+  let M = fresh()
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  const tone = (n) => n >= 7 ? 'var(--strong)' : n >= 5 ? 'var(--try)' : 'var(--weak)'
+  const about = (j) => `${j.c}, ${j.place}, ${j.type.toLowerCase()}, ${j.pay ? `$${j.pay}k a year` : 'pay not stated'}`
+  function why(j) { // the fetch's own reasons, in its own order
+    const levels = new Set(all('#fLevels input:checked').map((i) => i.value)), floor = Number($('fPay').value)
+    if (j.place === 'United States only') return 'The location excludes you'
+    if ($('fRemote').checked && j.type !== 'Remote') return 'Office or hybrid work, and you search for remote work'
+    if (!levels.has(j.level)) return 'A level you did not ask for'
+    if (floor && j.pay && j.pay < floor) return 'Pays less than you asked for'
+    return ''
   }
-  depths.forEach((b, i) => {
-    b.addEventListener('click', () => { touched = true; read(i) })
-    b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + 3) % 3; touched = true; depths[to].focus(); read(to) })
+  const row = (j, cls, n, style, lines) => `<li class="${cls}" style="view-transition-name: j-${j.id}"><span class="n"${style ? ` style="--tone: ${style}"` : ''}>${n}</span><span class="t">${esc(j.t)}</span>${lines.map(([c, x]) => `<span class="${c}">${esc(x)}</span>`).join('')}</li>`
+  function find() {
+    const kept = JOBS.filter((j) => !why(j)), out = JOBS.filter(why), floor = Number($('fPay').value)
+    $('fPayOut').textContent = floor ? `$${floor}k a year and up` : 'Any pay'
+    $('findCount').innerHTML = `<b>${kept.length}</b> kept, <b>${out.length}</b> set aside. No AI was used.`
+    $('findList').innerHTML = kept.map((j) => row(j, '', '', '', [['m', about(j)]])).join('') + (out.length ? '<li class="head">Set aside, each with its reason</li>' : '') + out.map((j) => row(j, 'out', '', '', [['m', why(j)]])).join('')
+  }
+  function score() {
+    const d = M.depth, kept = JOBS.filter((j) => !why(j)).sort((a, b) => b.s[d] - a.s[d]), fit = d === 2 ? kept.filter((j) => j.s[2] > 3) : kept, no = d === 2 ? kept.filter((j) => j.s[2] <= 3) : []
+    const count = (lo, hi) => fit.filter((j) => j.s[2] >= lo && j.s[2] <= hi).length
+    $('scoreCount').innerHTML = !kept.length ? 'Nothing was kept. Go back to Find and loosen a rule.' : d === 0 ? 'Guesses only, in grey. Nothing has been read yet.' : d === 1 ? 'Each stated requirement checked against your work. Still free.' : `Read in full: <b>${count(7, 10)}</b> strong, <b>${count(5, 6)}</b> worth a try, <b>${count(0, 4)}</b> weak${no.length ? `, <b>${no.length}</b> not a fit` : ''}.`
+    $('scoreList').innerHTML = fit.map((j, i) => row(j, d === 2 && i === 0 ? 'pick' : '', j.s[d], d === 0 ? 'var(--guess)' : tone(j.s[d]), [['m', `${j.c}, ${j.place}`], ...(d === 2 ? [['v', j.v]] : [])])).join('')
+      + (no.length ? '<li class="head">Not a fit, set aside with the reason</li>' : '') + no.map((j) => row(j, 'out', j.s[2], '', [['m', j.v]])).join('')
+    all('#depth button').forEach((b, i) => { b.setAttribute('aria-checked', i === d); b.tabIndex = i === d ? 0 : -1 })
+  }
+  function tailor() {
+    const lines = CV.map((l) => !M.tailored || !l.t ? { text: l.m } : l.flag ? (M.flag === 'back' ? { text: l.m } : { text: l.t, cls: M.flag === 'open' ? 'flag' : 'new', why: M.flag === 'open' ? l.why : 'You confirmed this is true.', ask: M.flag === 'open' }) : { text: l.t, cls: 'new', why: l.why })
+    $('cvLines').innerHTML = lines.map((l) => `<li class="${l.cls || ''}">${esc(l.text)}${l.why ? `<span class="why">${esc(l.why)}</span>` : ''}${l.ask ? '<span class="fix"><button type="button" data-flag="ok">Confirm it is true</button><button type="button" data-flag="back">Put it back</button></span>' : ''}</li>`).join('')
+    const changed = lines.filter((l) => l.cls).length
+    $('tailorCount').innerHTML = !M.tailored ? 'Nothing changed yet. This is your master resume.' : `<b>${changed}</b> lines changed, each with its reason. ${M.flag === 'open' ? '<b>1</b> waits for your yes.' : M.flag === 'ok' ? 'Nothing waits.' : 'The line you put back reads as your profile has it.'}`
+    $('tailorGo').textContent = M.tailored ? 'Tailored for Fabrikam' : 'Tailor for Fabrikam'; $('tailorGo').disabled = M.tailored
+  }
+  const LANES = ['Recommended', 'Ready to send', 'Applied', 'Interview']
+  function track() {
+    const sent = M.where.fabrikam >= 2 ? 1 : 0
+    $('weekN').textContent = sent; $('weekBar').style.setProperty('--w', sent * 20 + '%')
+    $('trackSay').textContent = ['', 'One application is ready to send.', 'Marked applied. You sent it. Jhunt only wrote it down.', 'Interview prep is ready for Fabrikam: likely questions, your real stories for each, and an honest way to talk about your gaps.'][M.where.fabrikam]
+    $('lanes').innerHTML = LANES.map((name, k) => { const here = JOBS.filter((j) => M.where[j.id] === k)
+      return `<li><h4>${name}<span>${here.length}</span></h4>${here.map((j) => `<div class="card" style="view-transition-name: c-${j.id}"><b>${esc(j.t)}</b><small>${esc(j.c)}</small>${j.id !== 'fabrikam' ? '' : k === 1 ? '<ul class="kit"><li>Tailored resume, as a PDF</li><li>Cover letter</li><li>Your saved answers</li></ul><button type="button" data-move="2">I applied on their site</button>' : k === 2 ? '<button type="button" data-move="3">I got an interview</button>' : '<small>Interview prep is ready</small>'}</div>`).join('')}</li>` }).join('')
+  }
+  const STEPS = ['find', 'score', 'tailor', 'track'], NEXT = ['Next: score them', 'Next: tailor a resume', 'Next: apply and track', 'Get the real one'], rigTabs = all('#rigTabs button')
+  function step(k, focus) {
+    M.step = k
+    rigTabs.forEach((b, i) => { b.setAttribute('aria-selected', i === k); b.tabIndex = i === k ? 0 : -1; b.classList.toggle('done', i < k) })
+    STEPS.forEach((s, i) => { const p = $('p-' + s); p.hidden = i !== k; p.classList.toggle('on', i === k) })
+    $('rigNext').firstChild.textContent = NEXT[k]
+    ;[find, score, tailor, track][k]()
+    if (focus) rigTabs[k].focus()
+  }
+  rigTabs.forEach((b, i) => {
+    b.addEventListener('click', () => step(i))
+    b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step((i + d + 4) % 4, true) } })
   })
-  const tabstops = () => depths.forEach((b) => { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1 })
-  new MutationObserver(tabstops).observe($('depths'), { attributes: true, subtree: true, attributeFilter: ['aria-checked'] }); tabstops()
-  if (!calm) seen(card, () => { // played once, for whoever has not touched it yet
-    if (touched) return
-    read(0); setTimeout(() => touched || read(1), 1700); setTimeout(() => touched || read(2), 3600)
-  }, .55)
+  $('rigNext').addEventListener('click', () => M.step < 3 ? step(M.step + 1) : $('start').scrollIntoView())
+  $('rigReset').addEventListener('click', () => { M = fresh(); $('fRemote').checked = true; $('fPay').value = 0; all('#fLevels input').forEach((i) => { i.checked = ['mid', 'senior', 'staff'].includes(i.value) }); step(0) })
+  $('p-find').addEventListener('input', () => morph(find))
+  all('#depth button').forEach((b, i) => {
+    b.addEventListener('click', () => { M.depth = i; morph(score) })
+    b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); M.depth = (i + d + 3) % 3; morph(score); all('#depth button')[M.depth].focus() })
+  })
+  $('tailorGo').addEventListener('click', () => { const b = $('tailorGo'); b.disabled = true; b.textContent = 'Your agent is writing (pretend)'; setTimeout(() => { M.tailored = true; morph(tailor) }, calm ? 0 : 1100) })
+  $('cvLines').addEventListener('click', (e) => { const f = e.target.dataset.flag; if (f) { M.flag = f; morph(tailor) } })
+  $('lanes').addEventListener('click', (e) => { const to = e.target.dataset.move; if (to) { M.where.fabrikam = Number(to); morph(track) } })
+  step(0)
 
-  // ---- the dashboard: three screens, each with three things worth pointing at
-  const SCREENS = [
-    { src: 'images/overview-1600.jpg', full: 'images/overview.png', alt: $('shot').alt, notes: all('#notes li').map((li, i) => [all('#dots button')[i].style.getPropertyValue('--x'), all('#dots button')[i].style.getPropertyValue('--y'), li.firstElementChild.textContent, li.lastElementChild.textContent]) },
-    { src: 'images/jobs-1600.jpg', full: 'images/jobs.png', alt: 'The Jobs page: postings ranked by fit, each with a score, who can apply, pay and work type, and filters above.',
-      notes: [['20.5%', '48.5%', 'A fit score, with its label', 'Grey while it is a keyword guess. Green, amber or red once the posting has been read.'], ['61.5%', '52.5%', 'Who can apply, pay and work type', 'Read from the posting itself, so you can filter on them.'], ['25.5%', '62.5%', 'Tailor resume', 'Starts your AI agent on this one posting.']] },
-    { src: 'images/resume-1600.jpg', full: 'images/resume.png', alt: 'The resume editor: sections to edit on the left, a live A4 preview of the resume on the right, with a changed line highlighted.',
-      notes: [['20.5%', '53.5%', 'Edit by section', 'Each part of the resume is its own box.'], ['61%', '66%', 'A live A4 page', 'What the PDF will look like, as you type, in ten templates.'], ['54.7%', '34.5%', 'Ask AI for one change', 'It changes that one thing, highlights it on the page, and you can undo it.']] },
-  ]
-  const frame = $('frame'), shot = $('shot'), tabs = all('#tabs button')
-  const point = (i) => { all('#dots button').forEach((b, k) => b.classList.toggle('on', k === i)); all('#notes li').forEach((li, k) => li.classList.toggle('on', k === i)) }
-  function wire() {
-    all('#dots button').forEach((b, i) => { for (const ev of ['mouseenter', 'focus', 'click']) b.addEventListener(ev, () => point(i)) })
-    all('#notes li').forEach((li, i) => li.addEventListener('mouseenter', () => point(i)))
-  }
-  function screen(k) {
-    const s = SCREENS[k]
-    tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === k); b.tabIndex = i === k ? 0 : -1 })
-    frame.classList.add('swap')
-    setTimeout(() => {
-      shot.alt = s.alt; shot.src = s.src; $('full').href = s.full
-      $('dots').innerHTML = s.notes.map(([x, y, title], i) => `<li><button type="button" style="--x: ${x}; --y: ${y}" aria-label="Point ${i + 1}: ${title.toLowerCase()}"><span>${i + 1}</span></button></li>`).join('')
-      $('notes').innerHTML = s.notes.map(([, , title, text]) => `<li><b>${title}</b><span>${text}</span></li>`).join('')
-      wire(); point(0)
-      const done = () => frame.classList.remove('swap'); shot.complete ? done() : shot.addEventListener('load', done, { once: true })
-    }, calm ? 0 : 260)
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => screen(i))
-    b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + 3) % 3; tabs[to].focus(); screen(to) })
-  })
-  wire(); point(0); tabs.forEach((b, i) => { b.tabIndex = i ? -1 : 0 })
-  if (fine && !calm) { // the screen leans toward your pointer, a few degrees
-    const tilt = frame.parentElement
-    tilt.addEventListener('pointermove', (e) => { const r = tilt.getBoundingClientRect(); frame.classList.add('held'); frame.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 5 + 'deg'); frame.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 4 + 'deg') })
-    tilt.addEventListener('pointerleave', () => { frame.classList.remove('held'); frame.style.setProperty('--ry', '0deg'); frame.style.setProperty('--rx', '0deg') })
-    const band = $('promises') // and the blue field is lit from where your pointer is
-    band.addEventListener('pointermove', (e) => { const r = band.getBoundingClientRect(); band.style.setProperty('--mx', (e.clientX - r.left) + 'px'); band.style.setProperty('--my', (e.clientY - r.top) + 'px') })
-  }
-  seen($('promises'), (el) => el.classList.add('in'), .3)
+  // the real screens, opened large in the page's own dialog
+  const SHOTS = [['images/overview.png', 'Overview: what needs you today, your pipeline, and this week.'], ['images/jobs.png', 'Jobs: ranked by fit, with who can apply, pay and work type.'], ['images/resume.png', 'The resume editor: sections on the left, a live A4 page on the right.']]
+  const look = $('look')
+  all('.thumbs button').forEach((b) => b.addEventListener('click', () => { const [src, say] = SHOTS[b.dataset.shot]; $('lookImg').src = src; $('lookImg').alt = b.querySelector('img').alt; $('lookSay').textContent = say; look.showModal() }))
+  look.addEventListener('click', (e) => { if (e.target === look) look.close() }) // a click on the dimmed page closes it
+
+  // ---- the promises: ask it to cross a line, and it answers
+  all('.try').forEach((b) => b.addEventListener('click', () => {
+    const li = b.closest('li'), no = li.querySelector('.no'), say = no.dataset.say
+    if (li.classList.contains('said')) return
+    li.classList.add('said'); b.setAttribute('aria-disabled', 'true')
+    if (calm) { no.textContent = say; return }
+    let i = 0; const type = () => { i = Math.min(say.length, i + 2); no.textContent = say.slice(0, i); if (i < say.length) setTimeout(type, 14) }; type()
+  }))
+  if (fine && !calm) { const band = $('promises'); band.addEventListener('pointermove', (e) => { const r = band.getBoundingClientRect(); band.style.setProperty('--mx', (e.clientX - r.left) + 'px'); band.style.setProperty('--my', (e.clientY - r.top) + 'px') }) }
   seen($('close'), (el) => el.classList.add('in'), .4)
 
-  // ---- quick start: the terminal types the commands once, then shows what you will see
-  const pre = $('cmds'), whole = pre.innerHTML, commands = () => all('.d', pre).map((d) => d.nextSibling.textContent.trim()).join('\n')
-  const script = commands() // read before any typing empties the block
+  // ---- quick start: three steps, the part of the terminal each one is, and one typed run
+  const pre = $('cmds'), whole = pre.innerHTML, term = $('term')
+  const script = all('.l.get .d, .l.demo .d', pre).map((d) => d.nextSibling.textContent.trim()).join('\n') // read before any typing empties the block
   async function copy(b, say) {
     try { await navigator.clipboard.writeText(script); b.textContent = 'Copied' } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected: press copy' }
     setTimeout(() => { b.textContent = say }, 2200)
   }
   $('copy').addEventListener('click', () => copy($('copy'), 'Copy'))
   $('copy2').addEventListener('click', () => copy($('copy2'), 'Copy the demo commands'))
+  all('#route button').forEach((b) => b.addEventListener('click', () => { term.dataset.part = b.dataset.part; all('#route button').forEach((x) => x.setAttribute('aria-pressed', x === b)) }))
   let typing = 0
   function type() {
-    const run = ++typing, lines = whole.split('\n'), out = []
+    const run = ++typing, lines = whole.split('\n'), out = [], plain = (html) => html.replace(/<[^>]+>/g, '')
     let li = 0, ci = 0
-    const plain = (html) => html.replace(/<[^>]+>/g, '')
-    const step = () => {
+    const tick = () => {
       if (run !== typing) return
       if (li >= lines.length) { pre.innerHTML = whole; return }
       const line = lines[li], isCmd = line.includes('class="d"'), text = plain(line)
-      if (!isCmd || ci >= text.length) { out.push(line); li++; ci = 0; pre.innerHTML = out.join('\n') + '<span class="caret"></span>'; setTimeout(step, line.includes('class="o"') ? 420 : isCmd ? 260 : 120); return }
+      if (!isCmd || ci >= text.length) { out.push(line); li++; ci = 0; pre.innerHTML = out.join('\n') + '<span class="caret"></span>'; setTimeout(tick, line.includes('class="o"') ? 420 : isCmd ? 240 : 110); return }
       ci = Math.min(text.length, ci + 2)
       pre.innerHTML = out.concat('<span class="d">$ </span>' + text.slice(2, ci)).join('\n') + '<span class="caret"></span>'
-      setTimeout(step, 22)
+      setTimeout(tick, 20)
     }
-    step()
+    tick()
   }
-  if (!calm) { seen($('term'), type, .6); $('replay').hidden = false; $('replay').addEventListener('click', type) }
+  if (!calm) { seen(term, type, .6); $('replay').hidden = false; $('replay').addEventListener('click', type) }
+
+  // ---- questions: type a word to find yours
+  const faqs = all('#questions details'), none = $('faqNone')
+  $('faqFind').addEventListener('input', (e) => { const q = e.target.value.trim().toLowerCase(); let shown = 0; faqs.forEach((d) => { const hit = !q || d.textContent.toLowerCase().includes(q); d.hidden = !hit; if (hit) shown++ }); none.hidden = shown > 0 })
 
   // ---- is it for you: say what you want, read the answer
   const answers = all('#answers article'), wants = $('wants')
@@ -892,6 +1081,25 @@
     b.addEventListener('click', () => pick(i))
     b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + picks.length) % picks.length; picks[to].focus(); pick(to) })
   })
+
+  // ---- the fifteen-second tour: the whole story played for you, with one line of words for each beat
+  const LINES = [[0, '412 postings come in from nine public job boards.'], [1.05, 'Most are not for you. Each is set aside, with its reason.'], [2.05, 'The rest are scored honestly, and move outward as they are read.'], [3.05, 'For the best one, a resume is tailored from your own facts.'], [4.05, 'You press send. Jhunt never applies for you.']]
+  const tourEl = $('tour'), halt = ['wheel', 'touchmove', 'keydown']
+  let tourRaf = 0
+  function tourStop() { cancelAnimationFrame(tourRaf); tourP = null; story.classList.remove('touring'); tourEl.hidden = true; halt.forEach((ev) => removeEventListener(ev, tourStop)); tell(progress()) }
+  function tour() {
+    scrollTo({ top: 0, behavior: 'instant' }); story.classList.add('touring'); tourEl.hidden = false; tourEl.classList.remove('ended'); $('tourStop').textContent = 'Stop the tour'
+    const t0 = performance.now(), from = .42, to = 4.66
+    const beat = (now) => {
+      const k = Math.min(1, (now - t0) / 15000); tourP = from + (to - from) * k
+      const line = [...LINES].reverse().find(([at]) => tourP >= at)[1]; if ($('tourSay').textContent !== line) $('tourSay').textContent = line
+      tourEl.style.setProperty('--k', k.toFixed(4))
+      if (k < 1) tourRaf = requestAnimationFrame(beat); else { tourEl.classList.add('ended'); $('tourStop').textContent = 'Close' }
+    }
+    tourRaf = requestAnimationFrame(beat)
+    setTimeout(() => halt.forEach((ev) => addEventListener(ev, tourStop, { passive: true })), 300) // scrolling or a key takes the page back at once
+  }
+  $('tourGo').addEventListener('click', tour); $('tourStop').addEventListener('click', tourStop); $('tourTry').addEventListener('click', tourStop)
 
   // ---- the foot of the page: the name rises out of the ground, lit from your pointer, and the page proves its own claim
   const foot = $('foot'), word = $('word')
