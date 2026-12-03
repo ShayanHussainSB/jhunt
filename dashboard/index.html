@@ -248,7 +248,7 @@
   .li-cp { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
   .li-cp:hover { background: #EEF2FF; color: var(--accent); }
   .li-text { white-space: pre-line; font-size: 14.5px; line-height: 1.55; border-radius: 8px; padding: 2px 4px; margin: 0 -4px; outline: none; }
-  .li-text:hover { background: #F7F9FC; } .li-text:focus { background: #F7F9FC; box-shadow: 0 0 0 2px #C9D5FF; }
+  .li-text:hover { background: #F7F9FC; } .li-text:focus { background: #F7F9FC; box-shadow: 0 0 0 2px var(--accent); }
   .li-text.clamp:not(:focus) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
   .li-more { border: 0; background: none; color: var(--muted); font-weight: 600; cursor: pointer; padding: 2px 0; }
   .li-more:hover { color: var(--accent); text-decoration: underline; }
@@ -761,6 +761,10 @@
     .mdl-head { padding: 18px 16px 14px; } .mdl-body { padding: 4px 16px 20px; gap: 22px; } .mdl-foot { padding: 12px 16px; } .mdl-foot .btn { flex: 1; }
     .srcpick { grid-template-columns: minmax(0, 1fr); }
   }
+  .notice { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; }
+  .notice > svg { color: var(--accent); flex: none; } .notice > span:first-of-type { flex: 1 1 320px; } .notice.warn { color: var(--weak); font-weight: 500; }
+  .notice code { background: rgba(20, 30, 60, .07); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  #title:focus { outline: none; } label.btn:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink); padding: 11px 18px; border-radius: 14px; font-weight: 500; z-index: 5; max-width: 92vw; }
 
   @media (min-width: 1001px) { [data-atab=preview] { display: none; } }
@@ -893,9 +897,11 @@
 
   <div>
     <header class="top">
-      <h1 id="title"></h1>
+      <h1 id="title" tabindex="-1"></h1>
       <button class="btn primary" id="fetchBtn"></button>
     </header>
+    <div class="notice glass warn" id="offline" role="alert" hidden><span id="offlineText"></span></div>
+    <div class="notice glass" id="update" role="status" hidden></div>
     <section class="run glass" id="run" hidden>
       <div class="runline"><span class="spin" id="spin"></span>
         <div class="runtext"><strong id="runTitle" aria-live="polite"></strong><span id="runStep"></span></div>
@@ -966,7 +972,7 @@ const P = {
   trophy: '<path d="M8 4.5h8v5a4 4 0 0 1-8 0z"/><path d="M8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.4M12 13.5v3M8.5 19.5h7"/>',
   chat: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/>',
   filter: '<path d="M4 5.5h16l-6 7.5v5l-4 1.5v-6.5z"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', chev: '<path d="m9.5 6 6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', chevR: '<path d="m9.5 6 6 6-6 6"/>',
   dot: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
   send: '<path d="M20.5 3.5 3.5 10.5l6.5 2.5m10.5-9.5L13 20.5 10 13m10.5-9.5L10 13"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>',
@@ -1002,7 +1008,9 @@ const DOCS = {
   original: ['Original resume text', 'Your first resume, kept as a source of facts for the agents. Your master resume is on the Resumes page.'],
 }
 let S = { jobs: [], run: { log: [] }, agents: {}, statuses: [], profile: {}, docs: {}, history: [], archive: [], clean: {} }
-let hidden = false, timer, drawn = '', editing = '', dirty = false, lastHash = location.hash
+let hidden = false, timer, drawn = '', editing = '', dirty = false, coverDirty = false, lastHash = location.hash
+let stateSig = '', drawnSig = '', loaded = false, redrawDue = false // what the page was last drawn from; whether the server has answered; a redraw waiting for you to stop typing
+const unsaved = () => dirty || coverDirty
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined)
@@ -1011,8 +1019,15 @@ async function api(path, body) {
   if (!r.ok) throw new Error(data.error || 'Request failed')
   return data
 }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(t.t); t.t = setTimeout(() => t.hidden = true, 3500) }
-const route = () => { const [p, sub] = location.hash.slice(1).split('/'); return [p === 'apply' || p === 'master' || PAGES.some(([k]) => k === p) ? p : 'overview', sub || 'all'] }
+function toast(msg) {
+  const t = $('toast'), home = document.querySelector('dialog[open]') || document.body
+  if (t.parentNode !== home) home.append(t) // an open dialog covers the rest of the page, and hides it from screen readers
+  t.textContent = msg; t.hidden = false
+  clearTimeout(t.t); t.t = setTimeout(() => t.hidden = true, Math.max(3500, msg.length * 75)) // a long message stays long enough to read
+}
+// Writes html into el only when it changed, so a background refresh does not take the keyboard focus out of it.
+const put = (el, html) => { if (el._html !== html) { el.innerHTML = html; el._html = html } }
+const route = () => { const [p, sub] = location.hash.slice(1).split('/'); return [p === 'apply' || p === 'master' || PAGES.some(([k]) => k === p) ? p : 'overview', sub || (p === 'jobs' ? 'recommended' : 'all')] } // Jobs opens on the ones to act on
 // A job set aside automatically (a read found you cannot apply, the posting closed, or AI scored it 3 or less) carries
 // the reason in notFit. Those live in their own list, out of All and Closed.
 const inTab = (j, t) => t === 'notfit' ? !!j.notFit : !j.notFit && (t === 'all' || (t === 'closed' ? CLOSED.includes(j.status) : j.status === t))
@@ -1189,7 +1204,7 @@ function itemHtml(key, row, open) {
   if (ROWS[key]) return `<div class="item ${ROWS[key]}">${fields.map((f, i) => i === 0 && key === 'skills' ? `<div class="kvl">${fieldHtml(f, row, true)}<span class="kvn">${plural((row.items || []).length, 'skill')}</span></div>` : fieldHtml(f, row, true)).join('')}<button type="button" class="btn quiet sq" data-remove aria-label="Remove ${esc(String(row[fields[0][0]] || ADD[key]).slice(0, 40))}" title="Remove">${icon('x', 16)}</button></div>`
   const body = `<div class="fgrid">${fields.map((f) => fieldHtml(f, row)).join('')}</div>`
   if (single) return `<div class="item">${body}</div>`
-  return `<details class="item entry" data-key="${key}" ${open ? 'open' : ''}><summary>${icon('chev', 18, 'chev')}<span>${entryHead(key, row)}</span>${key === 'experience' ? bulletsChip(row) : ''}</summary>${body}
+  return `<details class="item entry" data-key="${key}" ${open ? 'open' : ''}><summary>${icon('chevR', 18, 'chev')}<span>${entryHead(key, row)}</span>${key === 'experience' ? bulletsChip(row) : ''}</summary>${body}
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn quiet" data-remove>${icon('x', 14)}Remove</button></div></details>`
 }
 // ---- GitHub tab: the snapshot tools/github_sync.js saves
@@ -1252,11 +1267,11 @@ function linkedinDiff(L, N) {
   return out.sort((a, b) => a.ok - b.ok)
 }
 function linkedinNowHtml(L) {
-  const N = S.linkedinNow, upload = `<label class="btn ${N ? '' : 'primary'}" style="cursor:pointer"><input type="file" accept=".zip,.csv" hidden data-liupload>${icon('plus', 16)}${N ? 'Add a newer export' : 'Add your LinkedIn export'}</label>`
+  const N = S.linkedinNow, upload = `<label class="btn ${N ? '' : 'primary'}" style="cursor:pointer"><input type="file" accept=".zip,.csv" class="sr" data-liupload>${icon('plus', 16)}${N ? 'Add a newer export' : 'Add your LinkedIn export'}</label>`
   if (!N) return `<section class="li-card"><header class="li-head"><h2>Compare with your LinkedIn now</h2></header><div><ol style="margin:0 0 14px;padding-left:20px;line-height:1.7">
       <li>On LinkedIn: Me, then Settings and Privacy, then Data privacy, then Get a copy of your data.</li>
       <li>Choose "Want something in particular?" and tick Profile, Positions, Skills, Projects and Education. LinkedIn emails a link, usually within ten minutes.</li>
-      <li>Download the ZIP and add it here. It stays on this Mac.</li></ol>${upload}</div></section>`
+      <li>Download the ZIP and add it here. It stays on this computer.</li></ol>${upload}</div></section>`
   const diff = linkedinDiff(L, N), todo = diff.filter((x) => !x.ok).length
   return `<section class="li-card"><header class="li-head"><h2>Compared with your LinkedIn now</h2>${upload}</header><p class="hint">From the export you added ${day(N.readAt)}. ${todo ? `${plural(todo, 'thing')} to change, most visible first.` : 'Your LinkedIn matches the kit.'}</p>
     <div><ul class="todo">${diff.map((x) => `<li><span class="row" style="gap:10px;align-items:flex-start;padding:9px 0;flex-wrap:nowrap">${icon(x.ok ? 'ok' : 'warn', 18, x.ok ? 'strong' : 'try')}<span><b class="small">${esc(x.where)}</b><br>${esc(x.text)}</span></span></li>`).join('')}</ul></div></section>`
@@ -1294,7 +1309,7 @@ function linkedinHtml() {
       <div class="li-who">
         <h2>${esc(name)}</h2>
         <div class="li-hl"><p id="li-h">${esc(h)}</p>${liCopy('li-h', 'headline')}</div>
-        <div class="row small meta" style="gap:8px;margin-top:4px">${heads.length > 1 ? `<button type="button" class="li-step" data-lih="-1" aria-label="Previous headline">${icon('chev', 16, 'flip')}</button><span>Headline ${((liH % heads.length) + heads.length) % heads.length + 1} of ${heads.length}</span><button type="button" class="li-step" data-lih="1" aria-label="Next headline">${icon('chev', 16)}</button><span>·</span>` : ''}<span>${h.length} of 220 characters</span></div>
+        <div class="row small meta" style="gap:8px;margin-top:4px">${heads.length > 1 ? `<button type="button" class="li-step" data-lih="-1" aria-label="Previous headline">${icon('chevR', 16, 'flip')}</button><span>Headline ${((liH % heads.length) + heads.length) % heads.length + 1} of ${heads.length}</span><button type="button" class="li-step" data-lih="1" aria-label="Next headline">${icon('chevR', 16)}</button><span>·</span>` : ''}<span>${h.length} of 220 characters</span></div>
         <p class="meta small" style="margin:8px 0 0">${esc(L.current?.location || val(/location/i))}${L.current?.openTo ? ` · <span class="li-otw">${esc(L.current.openTo.split('·')[0].trim())}</span>` : ''}</p>
         <p class="meta small" style="margin:4px 0 0">Written ${day(L.writtenAt)} from your profile and GitHub. Click any text to edit it before you copy.</p>
       </div>
@@ -1626,6 +1641,7 @@ function applyPage(id) {
   const back = isJob ? '<p style="margin:0 0 14px"><a href="#jobs/all">Back to jobs</a></p>' : '<p style="margin:0 0 14px"><a href="#resumes">Back to resumes</a></p>'
   if (!j) return back + empty('That job is not in your list', 'It may have been removed.')
   if (!APP || APP.id !== id) { loadApp(id); return '<p class="hint">Loading…</p>' }
+  if (APP.error) return back + empty('This could not be opened', `${esc(APP.error)}<div class="row" style="margin-top:12px"><button class="btn" data-reload>Try again</button></div>`)
   const tailoring = S.run.running && S.run.action === 'apply' && S.run.arg === id, waiting = qstate('apply', id)
   if (tailoring || !APP.resume) {
     const left = waiting && waiting !== 'now' ? `<div class="card pad"><h2 class="sec">In the queue at #${waiting}</h2><p class="hint" style="margin:0">Your resume for ${esc(j.company)} is waiting its turn. It starts by itself when the runs before it finish; you can leave this page.</p></div>`
@@ -2576,26 +2592,28 @@ function render(force) {
   const aj = page === 'apply' && S.jobs.find((j) => j.id === sub)
   const heading = page === 'master' ? 'Master resume' : page === 'apply' ? (aj ? aj.company : 'Application') : PAGES.find(([k]) => k === page)[1]
   ensureTemplates()
-  $('brand').innerHTML = `${icon('mark', 26)}<span>Jhunt</span>`
-  $('nav').innerHTML = sideNav(page)
-  $('title').innerHTML = `${esc(heading)}<small>${page === 'master' ? 'Your base resume. Every tailored resume starts from a copy of it.' : page === 'apply' ? esc(aj?.title || '') : subtitle[page]}</small>`
+  put($('brand'), `${icon('mark', 26)}<span>Jhunt</span>`)
+  let navHtml = sideNav(page) + profileCard(page === 'profile') // Profile sits at the foot of the side bar, as a card
+  let titleHtml = `${esc(heading)}<small>${page === 'master' ? 'Your base resume. Every tailored resume starts from a copy of it.' : page === 'apply' ? esc(aj?.title || '') : subtitle[page]}</small>`
   document.title = `${heading} - Jhunt`
-  $('nav').insertAdjacentHTML('beforeend', profileCard(page === 'profile')) // Profile sits at the foot of the side bar, as a card
   // Until your profile is ready the page is the setup. While you check the profile, its two editors are open too.
   const setup = inSetup(), editing = setup && S.onboarding.built && ['profile', 'master'].includes(page)
-  if (setup) $('nav').innerHTML = setupNav() + (editing ? `<a href="#overview">${icon('first', 18)}<span>Back to setup</span></a>` : '')
-  if (setup && !editing) { $('title').innerHTML = 'Set up<small>A few steps, then your dashboard. You can stop and come back: your place is kept.</small>'; document.title = 'Set up - Jhunt' }
+  if (setup) navHtml = setupNav() + (editing ? `<a href="#overview">${icon('first', 18)}<span>Back to setup</span></a>` : '')
+  if (setup && !editing) { titleHtml = 'Set up<small>A few steps, then your dashboard. You can stop and come back: your place is kept.</small>'; document.title = 'Set up - Jhunt' }
+  put($('nav'), navHtml); put($('title'), titleHtml)
   $('fetchBtn').hidden = setup
+  drawNotices()
 
   $('fetchBtn').disabled = !!qstate('fetch')
-  $('fetchBtn').innerHTML = qstate('fetch') === 'now' ? `<span class="spin"></span>Fetching…` : qstate('fetch') ? `${icon('history', 18)}Fetch queued #${qstate('fetch')}` : `${icon('search', 18)}Fetch new jobs`
+  put($('fetchBtn'), qstate('fetch') === 'now' ? `<span class="spin"></span>Fetching…` : qstate('fetch') ? `${icon('history', 18)}Fetch queued #${qstate('fetch')}` : `${icon('search', 18)}Fetch new jobs`)
   $('run').hidden = (hidden || !r.action) && !(S.queue || []).length
   $('spin').hidden = $('stopBtn').hidden = !r.running
   $('hideBtn').hidden = r.running
   $('runTitle').textContent = runLabel(r.action, r.arg, r.auto) + (r.running ? '…' : r.code ? ': stopped' : ': finished')
   drawQueue()
   $('runStep').textContent = stepText(r)
-  $('runLog').textContent = (r.log || []).join('\n')
+  const logText = (r.log || []).join('\n')
+  if ($('runLog').textContent !== logText) $('runLog').textContent = logText
   drawTime()
   if (r.startedAt !== shownRun) { if (shownRun !== 'unset' && r.running) slideIn($('run').firstElementChild); shownRun = r.startedAt }
 
@@ -2611,30 +2629,57 @@ function render(force) {
     return
   }
   // Background refreshes must not wipe what is being typed: the profile form, the resume editor, or a focused note.
-  const key = page + '/' + sub, typing = $('page').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
-  if (!force && key === drawn && (['profile', 'apply', 'master'].includes(page) || typing || csOpen)) return
+  // Nor redraw a page nothing has changed on: that would close what you opened and take the focus from what you are on.
+  const key = page + '/' + sub
+  if (!force && key === drawn && (stateSig === drawnSig || ['profile', 'apply', 'master'].includes(page) || typing() || csOpen)) return
   closeCs()
+  const kept = key === drawn ? KEEP.map((id) => [id, $(id)?.value]) : [] // what you had typed in the page's own boxes outlives a redraw
   $('page').innerHTML = pages[page](sub)
-  drawn = key
+  for (const [id, v] of kept) if (v && $(id) && !$(id).value) { $(id).value = v; if (id === 'histFilter') $(id).dispatchEvent(new Event('input', { bubbles: true })) }
+  drawn = key; drawnSig = stateSig; redrawDue = false
   if (page === 'profile') showPtab()
   if (['apply', 'master'].includes(page) && $('sheet')) showAtab()
 }
 
+const KEEP = ['askQ', 'reviseText', 'focus', 'addUrl', 'histFilter']
+const typing = () => { const a = document.activeElement; return !!a && $('page').contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) }
+// The bars under the page title: the server cannot be reached, and a newer Jhunt is out.
+function drawNotices() {
+  const u = S.update || {}, seen = (() => { try { return localStorage.getItem('updateSeen') } catch { return '' } })()
+  $('offline').hidden = !down
+  $('update').hidden = !u.latest || seen === u.latest || inSetup()
+  if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. To update, stop Jhunt, run <code>git pull</code> and <code>npm install</code> in its folder, then start it again. Your data stays as it is.</span>
+    <span class="row"><a class="btn" href="${esc(safeUrl(u.notes))}" target="_blank" rel="noopener">See what is new</a><button type="button" class="btn quiet" data-updateseen="${esc(u.latest)}">Not now</button></span>`)
+}
+let down = false
 async function refresh(force) {
-  try { S = await api('/api/state') } catch { return toast('The dashboard server is not running. Start it with: npm start') }
+  let next
+  try { next = await api('/api/state') } catch (e) {
+    // Keep asking: the page picks up by itself when the server is back, and never stays frozen on what it last knew.
+    down = true; clearTimeout(timer); timer = setTimeout(refresh, 5000)
+    $('offlineText').textContent = /older code/.test(e.message) ? e.message : 'Cannot reach the Jhunt server. In the Jhunt folder, start it with: npm start. This page picks up by itself when it is back.'
+    if (!loaded) put($('title'), 'Jhunt<small>Waiting for the server.</small>')
+    $('offline').hidden = false; $('fetchBtn').hidden = !loaded
+    return
+  }
+  S = next; down = false; loaded = true
+  stateSig = JSON.stringify({ ...S, run: { ...S.run, log: (S.run.log || []).length && 1 } }) // the run's own log is drawn apart from the page
   const list = S.finished || [], fresh = seenDone === null ? [] : list.filter((f) => f.at > seenDone)
   seenDone = Math.max(seenDone || 0, ...list.map((f) => f.at))
   const done = fresh.length > 0
   if (done) {
-    hidden = false; if (!dirty) APP = null; toast(doneText(fresh[0]))
+    hidden = false; if (!unsaved()) APP = null; toast(doneText(fresh[0]))
     // A tailored resume is what you were waiting for: open it, unless you are in the middle of something else.
     const f = fresh[0], made = f.action === 'apply' && !f.code && S.jobs.find((j) => j.id === f.arg && hasResume(j))
-    if (made && !dirty && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) location.hash = `#apply/${made.id}`
+    if (made && !unsaved() && !document.querySelector('dialog[open]') && !typing()) location.hash = `#apply/${made.id}`
   }
-  render(force || (done && !dirty))
-  clearTimeout(timer)
-  if (S.run.running || (S.queue || []).length) timer = setTimeout(refresh, 2000)
+  // A finished run redraws the page it worked on, but never while you are typing in it: that waits until you leave the box.
+  const redraw = done && !unsaved()
+  if (redraw && !force && typing()) redrawDue = true
+  try { render(force || (redraw && !typing())) }
+  finally { clearTimeout(timer); if (S.run.running || (S.queue || []).length) timer = setTimeout(refresh, 2000) } // whatever a draw does, the next check is booked
 }
+document.addEventListener('focusout', () => setTimeout(() => { if (loaded && !typing()) render(redrawDue && !unsaved()) }, 0))
 let seenDone = null // newest finished run already announced
 function doneText(f) {
   const co = S.jobs.find((j) => j.id === f.arg)?.company, job = S.jobs.find((j) => j.id === f.arg)
@@ -2846,14 +2891,16 @@ $('fetchForm').addEventListener('submit', async (e) => {
 
 window.onhashchange = () => {
   if (takeSave()) { render(true); return }
-  if (dirty) {
+  if (unsaved()) {
     if (location.hash === lastHash) return // came back after cancelling: keep the page as typed
     if (!confirm('Leave without saving your changes?')) { location.hash = lastHash; return }
-    dirty = false
+    dirty = coverDirty = false
   }
+  const from = lastHash.slice(1).split('/')[0]
   lastHash = location.hash; render(true); window.scrollTo(0, 0)
+  if (route()[0] !== (from || 'overview')) $('title').focus({ preventScroll: true }) // a new page: keyboard and screen reader start at its title
 }
-window.onbeforeunload = (e) => { if (dirty) e.preventDefault() }
+window.onbeforeunload = (e) => { if (unsaved()) e.preventDefault() }
 window.onresize = () => { if (['apply', 'master'].includes(route()[0]) && $('sheet')) showAtab() }
 document.addEventListener('input', (e) => {
   const t = e.target
@@ -2862,14 +2909,14 @@ document.addEventListener('input', (e) => {
   if (t.closest('#profileForm')) { setDirty(true); const en = t.closest('.entry'); if (en) en.querySelector('summary > span').innerHTML = entryHead(en.dataset.key, rowOf(en)) }
   if (t.closest('.editpane [data-pane=edit]') && t.id !== 'reviseText') {
     setDirty(true); liveUpdate()
-    if (t.classList.contains('st')) t.closest('.seccard').querySelector('summary').textContent = t.value || 'New section'
+    if (t.classList.contains('st')) t.closest('.seccard').querySelector('summary > span').textContent = t.value || 'New section'
   }
-  if (t.id === 'coverText') dirty = true
+  if (t.id === 'coverText') coverDirty = true
   if (t.id === 'histFilter') { const q = t.value.trim().toLowerCase(); document.querySelectorAll('.hday').forEach((g) => { let any = false; g.querySelectorAll('.hrow').forEach((r) => { r.hidden = !r.dataset.text.includes(q); any ||= !r.hidden }); g.hidden = !any }) }
   if (t.id === 'jobFilter') { jf.q = t.value.trim(); saveJf(); drawJobs() }
 })
 $('fetchBtn').onclick = () => fetchDialog()
-$('stopBtn').onclick = () => api('/api/stop', {}).then(() => refresh())
+$('stopBtn').onclick = () => api('/api/stop', {}).then(() => refresh(), (err) => toast(err.message))
 $('hideBtn').onclick = () => { hidden = true; render() }
 $('logBtn').onclick = () => { const p = $('runLog'); p.hidden = !p.hidden; $('logBtn').setAttribute('aria-expanded', !p.hidden); $('logBtn').textContent = p.hidden ? 'Details' : 'Hide details' }
 $('edSave').onclick = async () => {
@@ -2877,17 +2924,21 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
+  if ('reload' in d) { APP = null; return render(true) }
+  if (d.updateseen) { try { localStorage.setItem('updateSeen', d.updateseen) } catch {} $('update').hidden = true; return } // asked again only when a newer one is out
   if ('clean' in d) return cleanDialog()
+  if (d.cleanup === 'history' && !confirm('Clear the whole history? This cannot be undone.')) return
   if (d.cleanup === 'files' && !confirm(`Move the tailored files of ${plural(S.clean.files, 'closed job')} to the Trash?`)) return
-  if (d.cleanup) return api('/api/cleanup', d.cleanup === 'jobs' ? { kinds: [...cleanPick] } : { kind: d.cleanup }).then(async (r) => { toast(d.cleanup === 'undo' ? 'Clean-up undone' : d.cleanup === 'history' ? 'History cleared' : d.cleanup === 'files' ? `Deleted the files of ${plural(r.removed, 'job')}` : `Removed ${plural(r.removed, 'job')}`); await refresh(true); cleanDialog() }, (err) => toast(err.message))
+  if (d.cleanup) return api('/api/cleanup', d.cleanup === 'jobs' ? { kinds: [...cleanPick] } : { kind: d.cleanup }).then(async (r) => { toast(d.cleanup === 'undo' ? 'Clean-up undone' : d.cleanup === 'history' ? 'History cleared' : d.cleanup === 'files' ? `Moved the files of ${plural(r.removed, 'job')} to the Trash` : `Removed ${plural(r.removed, 'job')}`); await refresh(true); cleanDialog() }, (err) => toast(err.message))
   if (d.atab) { atab = d.atab; return showAtab() }
   if (d.pview) { pview = d.pview; return showAtab() }
   if (d.ptab) { ptab = d.ptab; return showPtab() }
-  if (d.prev) return api('/api/appfile', { id: APP.id, name: d.prev }).then(() => { dirty = false; toast(d.prev === 'undo' ? 'Change undone' : 'Change kept'); return loadApp(APP.id) }, (err) => toast(err.message))
+  if (d.prev && unsaved() && !confirm('Your own unsaved edits on this page will be lost. Go on?')) return
+  if (d.prev) return api('/api/appfile', { id: APP.id, name: d.prev }).then(() => { dirty = coverDirty = false; toast(d.prev === 'undo' ? 'Change undone' : 'Change kept'); return loadApp(APP.id) }, (err) => toast(err.message))
   if (d.move) { const card = t.closest('.seccard'), other = d.move < 0 ? card.previousElementSibling : card.nextElementSibling; if (other) { d.move < 0 ? other.before(card) : other.after(card); setDirty(true); liveUpdate() } return }
   if ('rmsec' in d) { if (confirm('Remove this section from the resume?')) { t.closest('.seccard').remove(); setDirty(true); liveUpdate() } return }
   if ('addsec' in d) { $('secs').insertAdjacentHTML('beforeend', secCard({ title: '', body: '' })); const c = $('secs').lastElementChild; c.open = true; c.querySelector('.st').focus(); return setDirty(true) }
@@ -2902,7 +2953,7 @@ document.addEventListener('click', (e) => {
       toast(!r.pages ? 'Saved, but the PDF could not be built' : r.pages > 2 ? `Saved. The PDF is ${r.pages} pages: cut it to 2 before you send it.` : 'Saved and PDF rebuilt'); refresh()
     }, (err) => toast(err.message))
   }
-  if (d.savecover) return api('/api/appfile', { id: d.savecover, name: 'cover-letter.md', text: $('coverText').value }).then(() => { APP.cover = $('coverText').value; dirty = false; toast('Cover letter saved') }, (err) => toast(err.message))
+  if (d.savecover) return api('/api/appfile', { id: d.savecover, name: 'cover-letter.md', text: $('coverText').value }).then(() => { APP.cover = $('coverText').value; coverDirty = false; toast('Cover letter saved') }, (err) => toast(err.message))
   if (d.copytext) return navigator.clipboard.writeText(d.copytext).then(() => { t.classList.add('done'); toast(`Copied your ${d.copyname}`) }, () => toast('Could not copy. Select the text and copy it by hand.'))
   if ('copyall' in d) return navigator.clipboard.writeText(details().map((x) => `${x.label}: ${x.full}`).join('\n')).then(() => { document.querySelectorAll('.chip').forEach((c) => c.classList.add('done')); toast('Copied all your details') }, () => toast('Could not copy.'))
   if (d.ask) return ask(d.ask)
@@ -2914,15 +2965,15 @@ document.addEventListener('click', (e) => {
     const box = $('coverText'), before = box.value
     t.disabled = true; t.innerHTML = '<span class="spin"></span>Rewriting, about 30 seconds'
     return api('/api/answer', { id: APP.id, mode: 'cover', text: before })
-      .then((r) => { APP.coverPrev = before; box.value = r.text; dirty = true; document.querySelector('[data-coverundo]').hidden = false; toast('Rewritten in your voice. Read it, then save it.') }, (err) => toast(err.message))
+      .then((r) => { APP.coverPrev = before; box.value = r.text; coverDirty = true; document.querySelector('[data-coverundo]').hidden = false; toast('Rewritten in your voice. Read it, then save it.') }, (err) => toast(err.message))
       .finally(() => { t.disabled = false; t.innerHTML = `${icon('wand', 16)}Make it sound like me` })
   }
   if ('coverundo' in d) { $('coverText').value = APP.coverPrev; t.hidden = true; return toast('Back to the letter you had') }
   if (d.applied) {
     const j = S.jobs.find((x) => x.id === d.applied), open = (j.claims || []).filter((c) => !c.ok).length
-    if (dirty && !confirm('You have unsaved changes on this page. Mark applied anyway?')) return
+    if (unsaved() && !confirm('You have unsaved changes on this page. Mark applied anyway?')) return
     if (open && !confirm(`${open} flagged ${open === 1 ? 'claim is' : 'claims are'} not confirmed. Mark applied anyway?`)) return
-    return api('/api/job', { id: d.applied, status: 'applied' }).then(() => { dirty = false; toast('Marked applied'); if (route()[0] === 'apply') location.hash = '#jobs/applied'; refresh(true) }, (err) => toast(err.message))
+    return api('/api/job', { id: d.applied, status: 'applied' }).then(() => { dirty = coverDirty = false; toast('Marked applied'); if (route()[0] === 'apply') location.hash = '#jobs/applied'; refresh(true) }, (err) => toast(err.message))
   }
   if (d.score) return start('score', d.score)
   if (d.scoremany) return start('score', d.scoremany)
@@ -2965,7 +3016,7 @@ document.addEventListener('click', (e) => {
     return api('/api/delete-resume', { id: d.delres }).then(() => { toast(`Resume for ${j?.company || 'the job'} moved to the Trash`); refresh(true) }, (err) => toast(err.message))
   }
   if ('delarchive' in d) {
-    if (!confirm(`Move all ${plural(S.archive.length, 'older resume')} to the Trash? You can put them back from Finder until you empty it.`)) return
+    if (!confirm(`Move all ${plural(S.archive.length, 'older resume')} to the Trash? You can put them back from there until you empty it.`)) return
     return api('/api/delete-archive', {}).then((r) => { toast(`${plural(r.removed, 'older resume')} moved to the Trash`); refresh(true) }, (err) => toast(err.message))
   }
   if (d.unqueue) { // the card drops away first, then the rest close the gap
@@ -3096,8 +3147,7 @@ document.addEventListener('submit', async (e) => {
   if (id === 'addForm') { if (await start('apply', $('addUrl').value.trim())) $('addUrl').value = ''; return }
   if (id === 'reviseForm') {
     if (dirty && !confirm('Your own unsaved edits will be lost. Send the request anyway?')) return
-    dirty = false
-    if (await start('revise', `${APP.id} :: ${$('reviseText').value.trim()}`)) $('reviseText').value = ''
+    if (await start('revise', `${APP.id} :: ${$('reviseText').value.trim()}`)) { $('reviseText').value = ''; dirty = false } // your edits count as given up only once the request is really on its way
     return
   }
   if (id !== 'profileForm') return
@@ -3111,7 +3161,7 @@ $('page').addEventListener('change', async (e) => {
   if (e.target.id === 'tplSel') return setTemplate(e.target.value)
   if (d.claim) {
     const j = S.jobs.find((x) => x.id === route()[1]); j.claims[d.claim].ok = e.target.checked
-    return api('/api/job', { id: j.id, claims: j.claims }).then(liveUpdate, (err) => toast(err.message))
+    return api('/api/job', { id: j.id, claims: j.claims }).then(liveUpdate, (err) => { j.claims[d.claim].ok = e.target.checked = !e.target.checked; toast(err.message) }) // not saved: the box goes back
   }
   if (!d.status && !d.notes) return
   try {
@@ -3120,10 +3170,7 @@ $('page').addEventListener('change', async (e) => {
     e.target.blur(); refresh(true)
   } catch (err) { toast(err.message) }
 })
-setInterval(() => {
-  if (S.run.running) return
-  api('/api/state').then((s) => { if (s.run.running || s.history[0]?.at !== S.history[0]?.at) refresh() }, () => {})
-}, 60000)
+setInterval(() => { if (!S.run.running && !down && !document.hidden) refresh() }, 60000) // a quiet page still notices what the server did by itself
 // ---- Themed drop-downs. Every <select> gets a button and a menu drawn in the dashboard's style; the select stays,
 // hidden, as the source of truth, so each page's own change handlers keep working untouched.
 // Keyboard: arrows or Enter or Space opens; arrows, Home and End move; Enter or Space picks; Escape closes; a letter jumps.

@@ -4,6 +4,19 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 ## Unreleased
 
+- The dashboard tells you when a newer Jhunt is out, with how to update and a link to what changed. It reads one public file on GitHub once a day and installs nothing; `UPDATE_CHECK=0` turns it off.
+- Jobs opens on Recommended, the jobs to act on, not on All.
+- Fixed: the server stopped when a resume change waiting in the queue had lost its resume. A run that cannot start is now noted in History and the next one starts.
+- Fixed: the dashboard froze on a run's last known state after one failed check. It now keeps asking, and says so in a bar while the server cannot be reached, also on first load.
+- Fixed: what you were typing (a note, a form question, a LinkedIn edit) was wiped when a run finished, and the page took the keyboard focus every two seconds during a run. The page is now redrawn only when something on it changed, and never while you type in it.
+- Fixed: saving the cover letter forgot unsaved resume edits; asking for an AI change forgot them before the request was accepted.
+- Fixed: messages shown while a dialog was open were hidden behind it, and long ones vanished before they could be read.
+- Fixed: titles from job feeds lost characters ("R&D" became "R D", "Men's" became "Men s").
+- Fixed: clearing the history started a fetch. A resume that fails to load now says so. The Stop button and the claim checkboxes report a failed save. Two arrow icons pointed the wrong way.
+- Clearing the history asks first. A run still going after an hour is stopped, and Stop ends a run that ignores it.
+- Safer: a Claude Code run can no longer read files outside the Jhunt folder and your data folder, nor the database file where saved API keys sit. The page is served with a content security policy. A model name can no longer start with a dash, and a job's link can only be changed to a web address.
+- For keyboard and screen reader users: a new page moves focus to its title, and the LinkedIn export button can be reached by keyboard.
+
 - A redrawn mark: the arrow now lands in the target.
 - A landing page for GitHub Pages, in `docs/index.html`, with a scroll-driven 3D scene that follows one search from 412 postings to the one you send, counters that move with it, and sections you can step through, point at and replay.
 - On the landing page: a 15-second tour of the story, and a small working model of Jhunt to try (find, score, tailor, track).
