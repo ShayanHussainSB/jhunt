@@ -37,6 +37,8 @@ To walk through setup from the start, point the server at an empty data folder. 
 PORT=4749 AUTO_FETCH=0 JOBHUNT_DATA=data/setup-preview npm start
 ```
 
+The landing page is one file, `docs/index.html`, served by GitHub Pages. Preview it with any static server, for example `npx serve docs`. It loads nothing from another server; keep it that way.
+
 ## Rules of the house
 
 - **Only `store/` runs SQL.** Everything else calls the store. A schema change is a new numbered file in `store/migrations/`; never edit one that has shipped.
