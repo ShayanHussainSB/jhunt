@@ -5,7 +5,7 @@ What changed in each release, newest first. Versions follow [semantic versioning
 ## Unreleased
 
 - A redrawn mark: the arrow now lands in the target.
-- A landing page for GitHub Pages, in `docs/index.html`, with a scroll-driven 3D scene that follows one search from 412 postings to the one you send.
+- A landing page for GitHub Pages, in `docs/index.html`, with a scroll-driven 3D scene that follows one search from 412 postings to the one you send, counters that move with it, and sections you can step through, point at and replay.
 - The README says who Jhunt is for, next to the other free tools, and answers the common questions.
 
 ## 1.0.0 - 2026-12-03

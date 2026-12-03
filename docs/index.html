@@ -50,11 +50,12 @@
 </script>
 <style>
   /* The landing page. It lives in the dashboard's own world (ground, ink, accent, soft raised surfaces, display face)
-     and loads nothing from anyone else's server. The 3D scene is docs/scene.js on three.js, kept in docs/vendor. */
+     and loads nothing from anyone else's server. The story's numbers are docs/story.js, its 3D scene docs/scene.js on
+     three.js (docs/vendor). Everything reads complete with no script and with reduced motion. */
   :root {
     --ground: #E9EDF4; --ink: #14213D; --muted: #4A566F; --accent: #2447F9; --accent-ink: #FFFFFF; --line: rgba(20, 33, 61, .12);
-    --strong: #07674F; --try: #815304; --weak: #B8324E; --guess: #6B7689;
-    --sd: #C9D1DE; --sl: #FFFFFF; --panel: #EEF1F7;
+    --strong: #07674F; --try: #815304; --weak: #B8324E; --guess: #586377;
+    --sd: #C9D1DE; --sl: #FFFFFF; --panel: #EEF1F7; --well: #DCE2ED;
     --raised: 6px 6px 14px var(--sd), -6px -6px 14px var(--sl);
     --raised-sm: 3px 3px 7px var(--sd), -3px -3px 7px var(--sl);
     --inset: inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
@@ -70,55 +71,82 @@
   ::selection { background: var(--accent); color: var(--accent-ink); }
   img { max-width: 100%; height: auto; display: block; }
   a { color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
   h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -.02em; }
-  p { margin: 0; }
+  p { margin: 0; text-wrap: pretty; }
+  button { font: inherit; color: inherit; }
   .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px); }
   .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--ground); padding: 10px 16px; border-radius: 8px; z-index: 30; }
   .skip:focus { left: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* top bar */
-  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--ground) 90%, transparent); border-bottom: 1px solid var(--line); }
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(233, 237, 244, .82); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); border-bottom: 1px solid var(--line); }
   .top .wrap { display: flex; align-items: center; gap: 28px; min-height: var(--bar); }
-  .brand { display: flex; align-items: center; gap: 12px; font: 700 22px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -.02em; }
+  .brand { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 700 22px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -.02em; }
   .brand img { width: 36px; height: 36px; border-radius: 10px; }
-  .top nav { display: flex; align-items: center; gap: 24px; margin-left: auto; font-size: 15.5px; font-weight: 500; }
-  .top nav a { color: var(--muted); text-decoration: none; }
-  .top nav a:hover { color: var(--ink); }
+  .top nav { display: flex; align-items: center; gap: 26px; margin-left: auto; font-size: 15.5px; font-weight: 500; }
+  .top nav a:not(.btn) { position: relative; color: var(--muted); text-decoration: none; padding: 12px 0; }
+  .top nav a:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--out); }
+  .top nav a:not(.btn):hover, .top nav a[aria-current] { color: var(--ink); }
+  .top nav a[aria-current]::after { transform: scaleX(1); }
 
-  .btn { display: inline-flex; align-items: center; gap: 10px; font: 600 16.5px/1 var(--body); text-decoration: none; padding: 15px 22px; border-radius: 14px; border: 0; cursor: pointer; color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); transition: box-shadow .25s var(--out), transform .25s var(--out); }
-  .btn:hover { transform: translateY(-1px); box-shadow: var(--raised); }
+  .btn { display: inline-flex; align-items: center; gap: 10px; font: 600 16.5px/1 var(--body); text-decoration: none; padding: 15px 22px; min-height: 48px; border-radius: 14px; border: 0; cursor: pointer; color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); transition: box-shadow .25s var(--out), transform .25s var(--out); }
+  .btn:hover { transform: translateY(-2px); box-shadow: var(--raised); }
   .btn:active { transform: none; box-shadow: var(--inset); }
   .btn.primary { color: var(--accent-ink); background: var(--accent); box-shadow: 4px 6px 14px rgba(36, 71, 249, .32); }
   .btn.primary:hover { box-shadow: 6px 10px 22px rgba(36, 71, 249, .36); }
-  .btn.small { padding: 11px 16px; font-size: 15px; border-radius: 12px; }
-  .top nav a.btn { color: var(--ink); }
-  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.small { padding: 12px 16px; min-height: 44px; font-size: 15px; border-radius: 12px; }
+  .btn svg { width: 18px; height: 18px; flex: none; transition: transform .3s var(--out); }
+  .btn:hover svg.go { transform: translateX(4px); }
 
   /* ---- the story: one scene that stays put while five chapters scroll over it ---- */
   .story { position: relative; }
   .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; z-index: 0;
     background: radial-gradient(900px 560px at 0% 0%, #C9D1F9 0%, rgba(201, 209, 249, 0) 62%), radial-gradient(760px 520px at 100% 100%, #CDE6DE 0%, rgba(205, 230, 222, 0) 60%), var(--ground); }
-  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s var(--out); }
-  .stage .poster { position: absolute; right: -6%; top: 50%; width: min(64vw, 900px); transform: translateY(-46%); opacity: .9; transition: opacity .8s var(--out); }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s var(--out); }
+  .stage .poster { position: absolute; right: -6%; top: 50%; width: min(64vw, 900px); transform: translateY(-46%); opacity: .9; transition: opacity .7s var(--out); }
+  .js.motion .poster .landed { display: none; } /* the still picture shows the end of the story only where the story cannot play */
   .stage.live canvas { opacity: 1; }
   .stage.live .poster { opacity: 0; }
   /* a veil in the ground's own colour, so the words always sit on calm ground */
-  .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(233, 237, 244, .96) 0%, rgba(233, 237, 244, .9) 30%, rgba(233, 237, 244, 0) 56%); }
+  .stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(233, 237, 244, .97) 0%, rgba(233, 237, 244, .93) 34%, rgba(233, 237, 244, 0) 60%); }
   .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(233, 237, 244, 0), var(--ground)); }
 
-  .rail { position: absolute; z-index: 3; right: clamp(16px, 2.4vw, 36px); top: 50%; transform: translateY(-50%); margin: 0; padding: 10px 12px 10px 16px; background: var(--ground); border-radius: 18px; box-shadow: var(--raised-sm); list-style: none; display: flex; flex-direction: column; gap: 4px; font: 600 13px/1 var(--body); }
-  .rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 8px 4px; color: var(--muted); text-decoration: none; transition: color .3s; }
-  .rail a::after { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: width .4s var(--out), background .3s; }
+  /* names on the field */
+  .tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .tag { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font: 600 12.5px/1 var(--body); padding: 6px 10px; border-radius: 999px; background: var(--ground); color: var(--ink); box-shadow: var(--raised-sm); will-change: transform, opacity; }
+  .tag.winner { background: var(--ink); color: var(--ground); box-shadow: 3px 4px 10px rgba(20, 33, 61, .25); }
+  .tag.reason { color: var(--muted); }
+
+  .rail { position: absolute; z-index: 3; right: clamp(16px, 2.4vw, 36px); top: 42%; transform: translateY(-50%); margin: 0; padding: 8px 12px 8px 16px; background: var(--ground); border-radius: 18px; box-shadow: var(--raised-sm); list-style: none; display: flex; flex-direction: column; font: 600 13px/1 var(--body); }
+  .rail a { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 9px 4px; color: var(--muted); text-decoration: none; transition: color .3s; }
+  .rail a::after { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: background .3s; }
   .rail a[aria-current] { color: var(--ink); }
-  .rail a[aria-current]::after { width: 34px; background: var(--accent); }
+  .rail a[aria-current]::after { width: calc(18px + 18px * var(--f, 1)); background: var(--accent); }
   .rail a:hover { color: var(--ink); }
+
+  /* the counter: what the scene is showing, in numbers, at this point of the scroll */
+  .hud { display: none; position: absolute; z-index: 3; right: clamp(16px, 2.4vw, 36px); bottom: clamp(28px, 6vh, 56px); width: min(452px, 40vw); background: var(--ground); border-radius: 22px; box-shadow: var(--raised); padding: 16px 20px 14px; }
+  .hud-on .hud { display: block; }
+  .hud dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; transition: opacity .22s var(--out), transform .22s var(--out); }
+  .hud.swap dl { opacity: 0; transform: translateY(6px); }
+  .hud dd { margin: 0; font: 700 40px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .hud dt { margin-top: 6px; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+  .hud .s dd { color: var(--strong); } .hud .t dd { color: var(--try); } .hud .w dd { color: var(--weak); } .hud .a dd { color: var(--accent); }
+  .hud div:empty { display: none; }
+  .hud .reads { margin: 0 0 14px; padding: 4px; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--well); border-radius: 12px; font: 600 12px/1 var(--body); text-align: center; }
+  .hud:not([data-ch="2"]) .reads { display: none; }
+  .hud .reads li { padding: 8px 4px; border-radius: 9px; color: var(--muted); transition: background .35s var(--out), color .35s var(--out), box-shadow .35s var(--out); }
+  .hud .reads li.on { background: var(--ground); color: var(--ink); box-shadow: var(--raised-sm); }
+  .hud small { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
 
   .chapters { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; }
   .chapter { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--bar) + 24px) 0 64px; }
-  .chapter .wrap { width: 100%; }
+  .chapter.first { min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); padding-top: 24px; } /* the top bar is above it, so the first screen ends where the window does */
   .chapter:last-child { min-height: 165vh; min-height: 165svh; } /* the last picture holds for a moment before the page moves on */
-  .chapter .say { max-width: 33em; }
+  .chapter .wrap { width: 100%; }
+  .chapter .say { max-width: 31em; }
   .chapter h1 { font-size: clamp(40px, 5.4vw, 70px); line-height: 1.03; letter-spacing: -.035em; font-weight: 700; }
   .chapter h2 { font-size: clamp(30px, 3.8vw, 50px); line-height: 1.07; letter-spacing: -.03em; font-weight: 700; }
   .chapter .lede { margin-top: 22px; font-size: clamp(18px, 1.5vw, 20.5px); line-height: 1.55; color: var(--muted); }
@@ -127,18 +155,21 @@
   .facts { margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: var(--muted); }
   .facts li { display: flex; align-items: center; gap: 8px; }
   .facts svg { width: 16px; height: 16px; color: var(--strong); }
-  .cue { margin-top: 44px; display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
-  .cue i { width: 22px; height: 34px; border-radius: 12px; box-shadow: var(--inset); position: relative; flex: none; }
-  .cue i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--accent); animation: cue 1.8s var(--out) infinite; }
-  @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70%, 100% { transform: translateY(12px); opacity: 0; } }
+  .cue { margin-top: 40px; display: flex; align-items: center; gap: 12px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+  .cue i { width: 22px; height: 34px; border-radius: 12px; border: 2px solid var(--muted); position: relative; flex: none; }
+  .cue i::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 7px; margin-left: -2px; border-radius: 2px; background: var(--accent); animation: cue 1.8s var(--out) infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 1; } 70%, 100% { transform: translateY(11px); opacity: 0; } }
 
   .tally { margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 14px 36px; }
   .tally div { display: flex; flex-direction: column-reverse; }
   .tally dt { font-size: 14.5px; color: var(--muted); font-weight: 500; max-width: 13em; line-height: 1.35; }
   .tally dd { margin: 0; font: 700 clamp(34px, 3.6vw, 48px)/1.05 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .tally .s dd { color: var(--strong); } .tally .t dd { color: var(--try); } .tally .w dd { color: var(--weak); } .tally .a dd { color: var(--accent); }
-  .reasons { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15.5px; max-width: 27em; }
-  .reasons li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .hud-on .chapter .tally { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the counter shows these while the story plays */
+  .reasons { margin: 24px 0 0; padding: 0; list-style: none; display: grid; font-size: 15.5px; max-width: 27em; }
+  .reasons li { position: relative; display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); transition: color .3s; }
+  .reasons li::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform: scaleX(var(--f, 0)); transform-origin: left; }
+  .reasons li.on { color: var(--ink); }
   .reasons b { font-variant-numeric: tabular-nums; color: var(--ink); }
   .madeup { margin-top: 20px; font-size: 13.5px; color: var(--muted); }
 
@@ -148,129 +179,199 @@
   .head { max-width: 40em; margin-bottom: clamp(36px, 5vw, 60px); }
   .head h2 { font-size: clamp(30px, 3.8vw, 46px); line-height: 1.1; font-weight: 700; }
   .head p { margin-top: 16px; font-size: 19px; color: var(--muted); }
+  /* things that rise into place once, the first time they are seen */
+  .js.motion [data-rise] { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--out), transform .8s var(--out); transition-delay: calc(var(--i, 0) * 90ms); }
+  .js.motion [data-rise].in { opacity: 1; transform: none; }
 
-  /* the score that shows its working */
-  .working .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-  .working .head { margin-bottom: 0; }
-  .depths { margin: 26px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; }
-  .depths li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 14px; align-items: start; color: var(--muted); }
-  .depths i { width: 12px; height: 12px; border-radius: 50%; margin-top: 8px; }
-  .depths b { color: var(--ink); }
-  .read { background: var(--ground); border-radius: 26px; box-shadow: var(--raised); padding: clamp(20px, 2.6vw, 30px); display: flex; flex-direction: column; gap: 20px; }
-  .stages { display: none; background: #DCE2ED; border-radius: 14px; padding: 5px; gap: 4px; }
-  .js .stages { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .stages label { position: relative; text-align: center; cursor: pointer; }
-  .stages input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .stages span { display: block; padding: 10px 6px; border-radius: 10px; font-size: 14.5px; font-weight: 600; color: var(--muted); transition: color .2s, box-shadow .3s var(--out); }
-  .stages input:checked + span { color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); }
-  .job { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; }
-  .ring { width: 86px; text-align: center; color: var(--try); transition: color .4s var(--out); }
-  .ring svg { width: 86px; height: 86px; display: block; }
+  /* ---- a score that shows its working: one posting, read at three depths ---- */
+  .working .wrap { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .working .head { margin-bottom: 0; position: sticky; top: calc(var(--bar) + 32px); }
+  .depths { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: d; }
+  .depths button { counter-increment: d; width: 100%; text-align: left; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; padding: 16px 18px; border: 0; border-radius: 18px; background: none; cursor: pointer; color: var(--muted); transition: box-shadow .35s var(--out), color .3s; }
+  .depths button::before { content: counter(d); grid-row: span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font: 700 15px var(--display); background: var(--well); color: var(--muted); transition: background .35s var(--out), color .35s var(--out); }
+  .depths b { font: 600 18px/1.3 var(--display); color: var(--ink); }
+  .depths span { grid-column: 2; font-size: 15.5px; line-height: 1.5; }
+  .depths button:hover { box-shadow: var(--raised-sm); }
+  .depths button[aria-checked="true"] { box-shadow: var(--inset); color: var(--ink); }
+  .depths button[aria-checked="true"]::before { background: var(--accent); color: var(--accent-ink); }
+
+  .read { background: var(--ground); border-radius: 28px; box-shadow: var(--raised); padding: clamp(20px, 2.6vw, 32px); display: grid; gap: 22px; --tone: var(--try); }
+  .read[data-read="0"] { --tone: var(--guess); } .read[data-read="1"] { --tone: var(--strong); }
+  .job { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; }
+  .ring { width: 96px; text-align: center; color: var(--tone); transition: color .5s var(--out); }
+  .ring svg { width: 96px; height: 96px; display: block; }
   .ring .track { stroke: var(--sd); }
-  .ring .arc { stroke: currentColor; transition: stroke-dashoffset .9s var(--out); }
-  .ring text { font: 700 30px var(--display); fill: currentColor; }
+  .ring .arc { stroke: currentColor; transition: stroke-dashoffset 1s var(--out); }
+  .ring text { font: 700 32px var(--display); fill: currentColor; }
   .ring b { display: block; margin-top: 6px; font-size: 13.5px; }
-  .job h3 { font-size: clamp(20px, 2vw, 24px); line-height: 1.2; }
+  .ring.tick text { animation: tick .5s var(--out); }
+  @keyframes tick { 0% { opacity: 0; transform: translateY(-9px); } 100% { opacity: 1; transform: none; } }
+  .job h3 { font-size: clamp(20px, 2vw, 25px); line-height: 1.2; }
   .job .co { margin-top: 2px; color: var(--muted); font-size: 15.5px; }
   .job .co b { color: var(--ink); }
-  .chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; font-size: 13.5px; font-weight: 500; }
-  .chips li { padding: 5px 12px; border-radius: 999px; background: var(--panel); color: var(--muted); }
-  .verdict { font-size: 16.5px; line-height: 1.55; }
-  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .why h4 { font: 600 13.5px/1.3 var(--body); color: var(--muted); margin: 0 0 8px; }
-  .why ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 15px; line-height: 1.4; }
-  .why li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; }
-  .why svg { width: 16px; height: 16px; margin-top: 3px; }
-  .why .has svg { color: var(--strong); }
-  .why .lacks svg { color: var(--weak); }
-  .why[hidden] { display: none; }
+  .trail { margin: 12px 0 0; padding: 0; list-style: none; display: flex; align-items: center; gap: 8px; font: 700 15px var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .trail li { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; opacity: .45; transition: opacity .4s, box-shadow .4s var(--out), color .4s; }
+  .trail li.seen { opacity: 1; }
+  .trail li.now { opacity: 1; color: var(--tone); box-shadow: var(--inset); }
+  .trail i { width: 14px; height: 2px; background: var(--sd); border-radius: 2px; }
+  .reqs { margin: 0; padding: 0; list-style: none; display: grid; }
+  .reqs li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15.5px; }
+  .reqs i { width: 18px; height: 18px; align-self: center; border-radius: 50%; display: grid; place-items: center; background: var(--strong); transition: transform .5s var(--out), opacity .3s; transition-delay: calc(var(--i) * 70ms); }
+  .reqs li[data-ok="0"] i { background: var(--weak); }
+  .reqs i svg { width: 12px; height: 12px; color: #fff; }
+  .reqs mark { background: none; color: inherit; border-radius: 5px; padding: 1px 4px; margin: 0 -4px; transition: background .4s var(--out), box-shadow .4s var(--out); transition-delay: calc(var(--i) * 60ms); }
+  .reqs em { font-style: normal; font-size: 14px; color: var(--muted); text-align: right; transition: opacity .4s var(--out); transition-delay: calc(var(--i) * 70ms + 80ms); }
+  .reqs li[data-ok="0"] em { color: var(--weak); font-weight: 600; }
+  .read[data-read="0"] .reqs i { transform: scale(0); opacity: 0; transition-delay: 0s; }
+  .read[data-read="0"] .reqs em { opacity: 0; transition-delay: 0s; }
+  .read[data-read="0"] .reqs mark { background: rgba(36, 71, 249, .14); box-shadow: 0 0 0 1px rgba(36, 71, 249, .22); }
+  .reqs .must { display: none; }
+  .read[data-read="2"] .reqs .must { display: inline; }
+  .verdict { font-size: 16.5px; line-height: 1.55; min-height: 6.2em; transition: opacity .25s var(--out); }
+  .verdict.out { opacity: 0; }
   .read small { font-size: 13.5px; color: var(--muted); }
 
-  /* the real dashboard: one large screen, two beside it */
-  .screens .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(18px, 2.4vw, 32px); }
-  .screens figure { margin: 0; }
-  .screens .big { grid-row: span 2; }
-  .screens img { border-radius: 20px; box-shadow: var(--raised), 0 0 0 1px var(--line); }
-  .screens figcaption { margin-top: 14px; font-size: 15.5px; color: var(--muted); max-width: 34em; }
-  .screens figcaption b { color: var(--ink); }
+  /* ---- the dashboard itself: three real screens you can turn over and point at ---- */
+  .show { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .tabs { grid-column: 1 / -1; display: inline-grid; grid-auto-flow: column; justify-self: start; gap: 4px; padding: 5px; background: var(--well); border-radius: 16px; }
+  .tabs button { border: 0; background: none; cursor: pointer; padding: 12px 20px; min-height: 44px; border-radius: 12px; font: 600 15.5px var(--body); color: var(--muted); transition: color .2s, box-shadow .35s var(--out), background .35s var(--out); }
+  .tabs button[aria-selected="true"] { color: var(--ink); background: var(--ground); box-shadow: var(--raised-sm); }
+  .tilt { perspective: 1400px; }
+  .frame { position: relative; margin: 0; border-radius: 22px; box-shadow: var(--raised), 0 0 0 1px var(--line); background: var(--ground); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--out); transform-style: preserve-3d; }
+  .frame.held { transition-duration: .12s; }
+  .frame img { border-radius: 22px; transition: opacity .35s var(--out), transform .5s var(--out); }
+  .frame.swap img { opacity: 0; transform: scale(.985); }
+  .dots { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+  .dots button { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; transform: translateZ(26px); }
+  .dots button span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); color: var(--accent-ink); background: var(--accent); box-shadow: 0 0 0 5px rgba(36, 71, 249, .22), 3px 5px 12px rgba(20, 33, 61, .3); transition: transform .35s var(--out), box-shadow .35s var(--out); }
+  .dots button.on span, .dots button:hover span { transform: scale(1.22); box-shadow: 0 0 0 9px rgba(36, 71, 249, .2), 3px 5px 12px rgba(20, 33, 61, .3); }
+  .frame.swap .dots { opacity: 0; }
+  .notes { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: n; }
+  .notes li { counter-increment: n; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 14px; padding: 14px 16px; border-radius: 16px; color: var(--muted); font-size: 15.5px; line-height: 1.5; transition: box-shadow .35s var(--out), color .3s; }
+  .notes li::before { content: counter(n); grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display); background: var(--well); color: var(--muted); transition: background .35s var(--out), color .35s var(--out); }
+  .notes b { color: var(--ink); font: 600 17px/1.3 var(--display); }
+  .notes span { grid-column: 2; }
+  .notes li.on { box-shadow: var(--inset); color: var(--ink); }
+  .notes li.on::before { background: var(--accent); color: var(--accent-ink); }
+  .full { grid-column: 1 / -1; font-size: 15px; color: var(--muted); }
 
-  /* the promises: the one place the accent owns the whole field */
-  .wont { background: var(--accent); color: var(--accent-ink); padding: 104px 0; }
+  /* ---- the promises: the one place the accent owns the whole field, and it follows your hand ---- */
+  .wont { position: relative; background: radial-gradient(560px circle at var(--mx, 82%) var(--my, 10%), #4D6BFF 0%, rgba(77, 107, 255, 0) 62%), var(--accent); color: var(--accent-ink); padding: 104px 0; }
   .wont ::selection { background: var(--accent-ink); color: var(--accent); }
   .wont .head p { color: #DCE3FF; }
   .wont ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); }
   .wont li { border-top: 2px solid rgba(255, 255, 255, .5); padding-top: 22px; }
   .wont h3 { font-size: clamp(26px, 3vw, 38px); line-height: 1.08; font-weight: 700; }
+  .wont h3 span { position: relative; display: inline-block; }
+  .wont h3 span::after { content: ""; position: absolute; left: -4px; right: -4px; top: 56%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .82); transform-origin: left; transition: transform .7s var(--out); transition-delay: calc(var(--i, 0) * 160ms + 500ms); }
+  .js.motion .wont:not(.in) h3 span::after { transform: scaleX(0); }
   .wont li p { margin-top: 14px; color: #E6EBFF; font-size: 17px; }
+  .wont .how { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .28); font-size: 15px; color: #DCE3FF; }
+  .wont .how b { display: block; color: #fff; font-size: 12.5px; letter-spacing: .02em; margin-bottom: 4px; }
 
-  /* quick start */
+  /* ---- quick start: a terminal that runs it for you once ---- */
   .start .wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
   .start .head { margin-bottom: 0; }
-  .start ul { margin: 22px 0 0; padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+  .needs { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); }
+  .needs li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; }
+  .needs svg { width: 16px; height: 16px; margin-top: 5px; color: var(--strong); }
   .term { background: var(--ink); color: #E6EBF7; border-radius: 20px; box-shadow: 10px 14px 30px rgba(20, 33, 61, .28); overflow: hidden; }
-  .term header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 20px; border-bottom: 1px solid rgba(255, 255, 255, .12); font-size: 14px; color: #A9B4CF; }
-  .term button { font: 600 13.5px var(--body); color: var(--ink); background: #E6EBF7; border: 0; border-radius: 9px; padding: 7px 12px; cursor: pointer; }
+  .term header { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 20px; border-bottom: 1px solid rgba(255, 255, 255, .12); font-size: 14px; color: #A9B4CF; }
+  .term header span { margin-right: auto; }
+  .term button { font: 600 13.5px var(--body); color: var(--ink); background: #E6EBF7; border: 0; border-radius: 10px; padding: 0 14px; min-height: 44px; min-width: 64px; cursor: pointer; }
+  .term button.ghost { background: none; color: #C9D2E8; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .term button:focus-visible { outline-color: #E6EBF7; }
-  .term pre { margin: 0; padding: 20px; overflow-x: auto; font: 15px/1.75 var(--mono); }
-  .term .c { color: #8E9BBB; }
+  .term pre { margin: 0; padding: 20px; min-height: 17.5em; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.75 var(--mono); }
+  .term .c { color: #8E9BBB; } .term .o { color: #7FE0C3; } .term .d { color: #8E9BBB; user-select: none; }
+  .term .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: text-bottom; background: #E6EBF7; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   .start .then { margin-top: 18px; color: var(--muted); font-size: 16px; }
   code { font: .92em var(--mono); background: var(--panel); padding: 2px 7px; border-radius: 6px; }
 
-  /* who it is for */
-  .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 16px; }
-  th, td { text-align: left; vertical-align: top; padding: 18px 24px 18px 0; border-bottom: 1px solid var(--line); }
-  thead th { font: 600 14px var(--body); color: var(--muted); padding-bottom: 12px; }
-  tbody th { font-weight: 600; width: 27%; }
-  td { color: var(--muted); }
-  td:last-child { color: var(--ink); padding-right: 0; }
-  .fit { margin-top: 32px; font: 600 clamp(20px, 2.2vw, 26px)/1.35 var(--display); max-width: 30em; letter-spacing: -.01em; }
+  /* ---- is it for you: pick what you want, get an honest answer ---- */
+  .chooser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
+  .wants { display: grid; gap: 8px; }
+  .wants button { text-align: left; border: 0; background: none; cursor: pointer; padding: 16px 18px; min-height: 56px; border-radius: 16px; font: 600 17px/1.35 var(--display); color: var(--muted); transition: box-shadow .35s var(--out), color .3s, transform .35s var(--out); }
+  .wants button:hover { color: var(--ink); transform: translateX(4px); }
+  .wants button[aria-selected="true"] { color: var(--ink); box-shadow: var(--inset); }
+  .wants button.us[aria-selected="true"] { color: var(--accent); }
+  .answers { position: sticky; top: calc(var(--bar) + 32px); }
+  .answers article { padding: clamp(22px, 3vw, 34px); border-radius: 26px; box-shadow: var(--raised); display: grid; gap: 14px; }
+  .answers h3 { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--muted); font-family: var(--body); }
+  .answers .look { font: 600 clamp(22px, 2.4vw, 30px)/1.2 var(--display); letter-spacing: -.02em; }
+  .answers .look a { text-decoration-thickness: 2px; }
+  .answers .differs { color: var(--muted); font-size: 17.5px; }
+  .answers .differs b { color: var(--ink); }
+  .js .answers article { display: none; }
+  .js .answers article.on { display: grid; animation: turn .5s var(--out); }
+  @keyframes turn { from { opacity: 0; transform: translateY(12px); } }
+  html:not(.js) .chooser { grid-template-columns: minmax(0, 1fr); }
+  html:not(.js) .answers { position: static; display: grid; gap: 18px; }
 
   /* questions */
   .faq .list { max-width: 46em; display: flex; flex-direction: column; gap: 14px; }
-  details { background: var(--ground); border-radius: 18px; box-shadow: var(--raised-sm); }
+  details { background: var(--ground); border-radius: 18px; box-shadow: var(--raised-sm); interpolate-size: allow-keywords; transition: box-shadow .35s var(--out); }
   details[open] { box-shadow: var(--inset); }
+  details::details-content { block-size: 0; overflow: hidden; transition: block-size .45s var(--out), content-visibility .45s allow-discrete; }
+  details[open]::details-content { block-size: auto; }
   summary { cursor: pointer; list-style: none; padding: 20px 24px; font: 600 19px/1.3 var(--display); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
   summary::-webkit-details-marker { display: none; }
-  summary svg { width: 18px; height: 18px; flex: none; color: var(--accent); transition: transform .3s var(--out); }
+  summary svg { width: 18px; height: 18px; flex: none; color: var(--accent); transition: transform .4s var(--out); }
   details[open] summary svg { transform: rotate(45deg); }
   details p { padding: 0 24px 22px; color: var(--muted); max-width: 40em; }
 
+  /* ---- the close: the mark the story built, drawn once more ---- */
   .close { text-align: center; padding: clamp(72px, 10vw, 128px) 0; background: radial-gradient(700px 420px at 50% 100%, #C9D1F9 0%, rgba(201, 209, 249, 0) 65%); }
+  .close .mk { width: 132px; height: 132px; margin: 0 auto 28px; display: block; overflow: visible; }
+  .mk circle.r { fill: none; stroke: #fff; stroke-width: 9; filter: drop-shadow(3px 4px 5px var(--sd)); }
+  .mk .dot { fill: var(--accent); transform-origin: 60px 60px; transition: transform .5s var(--out) .75s; }
+  .mk .shaft { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; transition: stroke-dashoffset .7s var(--out) .15s; }
+  .js.motion .close:not(.in) .mk .shaft { stroke-dashoffset: 1; }
+  .js.motion .close:not(.in) .mk .dot { transform: scale(.55); }
   .close h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -.03em; }
   .close p { margin: 18px auto 0; max-width: 32em; color: var(--muted); font-size: 19px; }
   .close .acts { justify-content: center; }
-  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 15px; color: var(--muted); }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
-  footer a { color: var(--muted); }
-  footer span { margin-right: auto; }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 32px; font-size: 15px; color: var(--muted); background: var(--ground); position: relative; z-index: 3; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
+  footer a { color: var(--muted); display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+  footer span { margin-right: auto; padding: 10px 0; }
 
   @media (max-width: 900px) {
     .top nav a:not(.btn) { display: none; }
-    .rail { display: none; }
-    .stage::before { background: linear-gradient(180deg, rgba(233, 237, 244, 0) 0%, rgba(233, 237, 244, 0) 40%, rgba(233, 237, 244, .9) 62%); }
+    .rail, .tag.reason { display: none; }
+    .stage::before { background: linear-gradient(180deg, rgba(233, 237, 244, 0) 0%, rgba(233, 237, 244, 0) 46%, rgba(233, 237, 244, .92) 66%); }
     .stage .poster { right: -20%; top: 30%; width: 120vw; }
-    .chapter { align-items: flex-end; padding-bottom: 20px; }
-    .chapter .say { background: var(--ground); border-radius: 24px; box-shadow: var(--raised); padding: 22px; max-width: none; }
+    .hud { left: 12px; right: 12px; top: calc(var(--bar) + 10px); bottom: auto; width: auto; padding: 10px 14px; border-radius: 18px; box-shadow: var(--raised-sm); }
+    .hud dl { gap: 10px; } .hud dd { font-size: 25px; } .hud dt { font-size: 11.5px; margin-top: 3px; } .hud small { display: none; }
+    .hud .reads { margin-bottom: 9px; font-size: 11px; }
+    .chapter { align-items: flex-end; padding-bottom: 16px; }
+    .chapter .say { background: var(--ground); border-radius: 24px; box-shadow: var(--raised); padding: 20px 22px; max-width: none; }
     .chapter.first .say { background: none; box-shadow: none; padding: 0 2px; }
+    .chapter:last-child .wrap { position: sticky; bottom: 16px; } /* the last words stay on screen while the arrow lands */
     .chapter.first h1 { font-size: clamp(34px, 9.4vw, 52px); }
     .chapter.first .facts { display: none; }
-    .cue { margin-top: 24px; }
-    .chapter .lede { font-size: 16.5px; margin-top: 14px; }
+    .chapter .lede { font-size: 16px; margin-top: 12px; }
+    .chapter h2 { font-size: clamp(25px, 6.8vw, 38px); }
+    .hud-on .reasons, .hud-on .madeup { display: none; }
     .tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-    .tally dd { font-size: 30px; }
-    .tally dt { font-size: 13px; }
-    .reasons { font-size: 14.5px; margin-top: 14px; }
-    .reasons li { padding: 5px 0; }
-    .working .wrap, .start .wrap, .screens .grid { grid-template-columns: minmax(0, 1fr); }
+    .tally dd { font-size: 30px; } .tally dt { font-size: 13px; }
+    .cue { margin-top: 20px; }
+    .acts { gap: 10px; margin-top: 22px; }
+    .working .wrap, .start .wrap, .show, .chooser { grid-template-columns: minmax(0, 1fr); }
+    .working .head, .answers { position: static; }
     .wont ol { grid-template-columns: minmax(0, 1fr); }
     .wont { padding: 68px 0; }
+    .tabs { justify-self: stretch; grid-auto-columns: 1fr; }
+    .tabs button { padding: 12px 8px; }
   }
   @media (max-width: 480px) {
     body { font-size: 16px; }
-    .why, .job { grid-template-columns: minmax(0, 1fr); }
+    .acts .btn { flex: 1 1 0; justify-content: center; padding: 15px 12px; white-space: nowrap; }
+    .close .acts .btn { flex-basis: 100%; }
+    .job { grid-template-columns: minmax(0, 1fr); }
     .ring { display: flex; align-items: center; gap: 14px; width: auto; text-align: left; }
-    .acts .btn { width: 100%; justify-content: center; }
+    .reqs li { grid-template-columns: 22px minmax(0, 1fr); }
+    .reqs em { grid-column: 2; text-align: left; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -282,8 +383,9 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Jhunt, top of page"><img src="images/logo.svg" alt="" width="36" height="36">Jhunt</a>
-    <nav aria-label="On this page">
+    <nav aria-label="On this page" id="nav">
       <a href="#score">How it scores</a>
+      <a href="#dashboard">The dashboard</a>
       <a href="#promises">What it will not do</a>
       <a href="#start">Quick start</a>
       <a href="#questions">Questions</a>
@@ -295,16 +397,22 @@
 
 <main id="main">
   <div class="story" id="top">
-    <div class="stage" id="stage" aria-hidden="true">
-      <svg class="poster" viewBox="0 0 600 600" fill="none"><g stroke="#D3DAE7" stroke-width="22"><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="168"/><circle cx="300" cy="300" r="88"/></g><circle cx="300" cy="300" r="34" fill="#2447F9"/><path d="M560 40 318 282m0 0h86m-86 0v-86" stroke="#2447F9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <canvas id="scene"></canvas>
-      <ol class="rail" id="rail">
+    <div class="stage" id="stage">
+      <svg class="poster" viewBox="0 0 600 600" fill="none" aria-hidden="true"><g stroke="#D3DAE7" stroke-width="22"><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="168"/><circle cx="300" cy="300" r="88"/></g><circle cx="300" cy="300" r="34" fill="#2447F9"/><path class="landed" d="M560 40 318 282m0 0h86m-86 0v-86" stroke="#2447F9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="tags" id="labels" aria-hidden="true"></div>
+      <ol class="rail" id="rail" aria-label="Chapters of the story">
         <li><a href="#c0" aria-current="step">Fetch</a></li>
         <li><a href="#c1">Filter</a></li>
         <li><a href="#c2">Score</a></li>
         <li><a href="#c3">Tailor</a></li>
         <li><a href="#c4">Apply</a></li>
       </ol>
+      <div class="hud" id="hud" data-ch="0" aria-hidden="true">
+        <ol class="reads"><li>Keyword guess</li><li>Script check</li><li>Full read</li></ol>
+        <dl><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div></dl>
+        <small>A made-up search, to show how one runs</small>
+      </div>
     </div>
 
     <div class="chapters">
@@ -313,8 +421,8 @@
           <h1>An honest job search, run from your own computer.</h1>
           <p class="lede">Jhunt is a free, open-source dashboard. It finds jobs, tells you how well you really fit each one, tailors your resume without inventing anything, and tracks every application. It never applies for you.</p>
           <div class="acts">
-            <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get Jhunt on GitHub
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+            <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get it on GitHub
+              <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
             <a class="btn" href="#start">Try the demo</a>
           </div>
           <ul class="facts" aria-label="At a glance">
@@ -331,16 +439,16 @@
         <div class="wrap"><div class="say">
           <h2>Most postings are not for you. It says why.</h2>
           <p class="lede">The free fetch reads nine public job boards and keeps the titles you asked for. Everything else is set aside with its reason, and nothing is hidden: each posting it drops leaves its mark.</p>
-          <ul class="reasons">
-            <li>The location excludes you <b data-n="131">131</b></li>
-            <li>The title is not a match <b data-n="118">118</b></li>
-            <li>A level you did not ask for <b data-n="64">64</b></li>
-            <li>Office or hybrid, and you search for remote <b data-n="41">41</b></li>
-            <li>Pays less than you asked for <b data-n="20">20</b></li>
+          <ul class="reasons" id="reasons">
+            <li><span>The location excludes you</span><b>131</b></li>
+            <li><span>The title is not a match</span><b>118</b></li>
+            <li><span>A level you did not ask for</span><b>64</b></li>
+            <li><span>Office or hybrid, and you search for remote</span><b>41</b></li>
+            <li><span>Pays less than you asked for</span><b>20</b></li>
           </ul>
           <dl class="tally">
-            <div><dt>set aside, each with its reason</dt><dd data-n="374">374</dd></div>
-            <div class="a"><dt>kept for a closer look</dt><dd data-n="38">38</dd></div>
+            <div><dt>set aside, each with its reason</dt><dd>374</dd></div>
+            <div class="a"><dt>kept for a closer look</dt><dd>38</dd></div>
             <div><dt>AI calls so far</dt><dd>0</dd></div>
           </dl>
         </div></div>
@@ -350,11 +458,11 @@
         <div class="wrap"><div class="say">
           <h2>Then it tells you the truth about the rest.</h2>
           <p class="lede">Each posting is placed by how well you really fit: the closer to the centre, the better. A keyword guess comes first. A free script then checks every stated requirement against your work, and a full read by your AI agent names the gaps.</p>
-          <p class="lede">Watch them move outward as they are read more closely. A score that falls is the tool doing its job.</p>
+          <p class="lede">They move outward as they are read more closely. A score that falls is the tool doing its job.</p>
           <dl class="tally">
-            <div class="s"><dt>strong fit, 7 and up</dt><dd data-n="6">6</dd></div>
-            <div class="t"><dt>worth a try, 5 or 6</dt><dd data-n="13">13</dd></div>
-            <div class="w"><dt>weak fit</dt><dd data-n="19">19</dd></div>
+            <div class="s"><dt>strong fit, 7 and up</dt><dd>6</dd></div>
+            <div class="t"><dt>worth a try, 5 or 6</dt><dd>13</dd></div>
+            <div class="w"><dt>weak fit</dt><dd>19</dd></div>
           </dl>
         </div></div>
       </article>
@@ -364,8 +472,8 @@
           <h2>For the good ones, a resume you can stand behind.</h2>
           <p class="lede">A tailored resume starts as a copy of your master resume and uses only facts from your profile. Every change is listed with its reason. Anything worded more strongly than your profile waits for your yes.</p>
           <dl class="tally">
-            <div class="a"><dt>lines changed, each with its reason</dt><dd data-n="7">7</dd></div>
-            <div class="t"><dt>claim waiting for you to confirm</dt><dd data-n="1">1</dd></div>
+            <div class="a"><dt>lines changed, each with its reason</dt><dd>7</dd></div>
+            <div class="t"><dt>of them waiting for your yes</dt><dd>1</dd></div>
             <div><dt>facts invented</dt><dd>0</dd></div>
           </dl>
         </div></div>
@@ -376,7 +484,7 @@
           <h2>You press send.</h2>
           <p class="lede">Jhunt puts the posting, your PDF, the cover letter and your saved answers on one page, and stops there. You apply on the company's own site, mark it applied, and the dashboard keeps track of what happens next.</p>
           <dl class="tally">
-            <div class="a"><dt>application sent, by you</dt><dd data-n="1">1</dd></div>
+            <div class="a"><dt>application sent, by you</dt><dd>1</dd></div>
             <div><dt>sent by a bot in your name</dt><dd>0</dd></div>
           </dl>
           <p class="madeup">The numbers in this story are made up, to show how one search runs.</p>
@@ -388,37 +496,39 @@
   <div class="after">
     <section class="working" id="score">
       <div class="wrap">
-        <div class="head">
+        <div class="head" data-rise>
           <h2>A score that shows its working</h2>
-          <p>The same posting, read at three depths. Try each one.</p>
-          <ul class="depths">
-            <li><i style="background: var(--guess)"></i><span><b>Keyword guess.</b> Counts the skills you list that the posting mentions. Shown in grey, because nothing has been read.</span></li>
-            <li><i style="background: var(--strong)"></i><span><b>Script check.</b> Free and without AI. Reads the posting and checks each stated requirement against your work.</span></li>
-            <li><i style="background: var(--try)"></i><span><b>Full read.</b> Your AI agent reads the whole posting and scores it 1 to 10, with what you bring and what is missing.</span></li>
-          </ul>
+          <p>One of the thirteen postings that came out "worth a try", read at three depths. Step through them and watch the number fall.</p>
+          <ol class="depths" role="radiogroup" aria-label="How closely the posting has been read" id="depths">
+            <li><button type="button" role="radio" aria-checked="false" data-read="0"><b>Keyword guess</b><span>Counts the skills you list that the posting mentions. Shown in grey, because nothing has been read.</span></button></li>
+            <li><button type="button" role="radio" aria-checked="false" data-read="1"><b>Script check</b><span>Free, and no AI. Reads the posting and checks each stated requirement against your work.</span></button></li>
+            <li><button type="button" role="radio" aria-checked="true" data-read="2"><b>Full read</b><span>Your AI agent reads the whole posting and scores it 1 to 10, with what you bring and what is missing.</span></button></li>
+          </ol>
         </div>
-        <div class="read" aria-label="How Jhunt scores one posting">
-          <div class="stages" role="radiogroup" aria-label="How closely the posting has been read">
-            <label><input type="radio" name="stage" value="guess"><span>Keyword guess</span></label>
-            <label><input type="radio" name="stage" value="script"><span>Script check</span></label>
-            <label><input type="radio" name="stage" value="ai" checked><span>Full read</span></label>
-          </div>
+        <div class="read" id="read" data-read="2" data-rise style="--i: 1">
           <div class="job">
             <div class="ring" id="ring">
-              <svg viewBox="0 0 86 86" role="img" aria-labelledby="ringLabel"><circle class="track" cx="43" cy="43" r="36" fill="none" stroke-width="7"/><circle class="arc" id="arc" cx="43" cy="43" r="36" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="90.5" transform="rotate(-90 43 43)"/><text id="scoreN" x="43" y="53" text-anchor="middle">6</text></svg>
+              <svg viewBox="0 0 96 96" role="img" aria-labelledby="ringLabel"><circle class="track" cx="48" cy="48" r="40" fill="none" stroke-width="8"/><circle class="arc" id="arc" cx="48" cy="48" r="40" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="100.5" transform="rotate(-90 48 48)"/><text id="scoreN" x="48" y="59" text-anchor="middle">6</text></svg>
               <b id="ringLabel">Worth a try</b>
             </div>
             <div>
               <h3>Staff Engineer, Data Platform</h3>
-              <p class="co"><b>Wingtip</b>, Worldwide</p>
-              <ul class="chips"><li>Open to you</li><li>Posted 3 days ago</li><li>Remote</li></ul>
+              <p class="co"><b>Wingtip</b>, Worldwide, remote</p>
+              <ol class="trail" id="trail" aria-label="The score at each depth"><li class="seen">8</li><i></i><li class="seen">7</li><i></i><li class="now">6</li></ol>
             </div>
           </div>
-          <p class="verdict" id="verdict" aria-live="polite">You match the streaming and team-lead side of this role. The Spark and Airflow work they list as required is not in your profile, so name it in your cover letter instead of stretching a bullet.</p>
-          <div class="why" id="why">
-            <div class="has"><h4>What you bring</h4><ul id="has"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Kafka at 40 million events a day</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Led a team of four</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>PostgreSQL in production</li></ul></div>
-            <div class="lacks"><h4>What is missing</h4><ul id="lacks"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Spark in production</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Airflow pipelines</li></ul></div>
-          </div>
+          <ol class="reqs" aria-label="What the posting asks for, checked against your work">
+            <li data-ok="1" style="--i: 0"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Streaming at scale with <mark>Kafka</mark></span><em>40 million events a day</em></li>
+            <li data-ok="1" style="--i: 1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span><mark>PostgreSQL</mark> in production</span><em>billing, and an API for 300 clinics</em></li>
+            <li data-ok="1" style="--i: 2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Has led a team</span><em>a team of four</em></li>
+            <li data-ok="1" style="--i: 3"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Services in <mark>TypeScript</mark> or <mark>Go</mark></span><em>seven years of both</em></li>
+            <li data-ok="1" style="--i: 4"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span>Tracing and on-call</span><em>OpenTelemetry, the on-call guide</em></li>
+            <li data-ok="1" style="--i: 5"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span><mark>AWS</mark>, with <mark>Terraform</mark></span><em>listed in your skills</em></li>
+            <li data-ok="1" style="--i: 6"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><span><mark>Docker</mark> and <mark>Kubernetes</mark></span><em>listed in your skills</em></li>
+            <li data-ok="0" style="--i: 7"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></i><span>Spark in production</span><em>not in your profile<span class="must">, and required</span></em></li>
+            <li data-ok="0" style="--i: 8"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></i><span>Airflow pipelines</span><em>not in your profile<span class="must">, and required</span></em></li>
+          </ol>
+          <p class="verdict" id="verdict" aria-live="polite">You match the streaming and team-lead side of this role. Spark and Airflow are listed as required, not as nice to have, and neither is in your profile. Name that in your cover letter instead of stretching a bullet.</p>
           <small>A made-up posting and a made-up person, from the demo.</small>
         </div>
       </div>
@@ -426,36 +536,57 @@
 
     <section class="screens" id="dashboard" style="padding-top: 0">
       <div class="wrap">
-        <div class="head">
+        <div class="head" data-rise>
           <h2>The dashboard itself</h2>
-          <p>One calm place for the whole search. These are the real screens, running on made-up data.</p>
+          <p>One calm place for the whole search. These are the real screens, running on made-up data. Pick one and point at it.</p>
         </div>
-        <div class="grid">
-          <figure class="big"><img src="images/overview.png" width="2880" height="1800" loading="lazy" alt="The Overview page: what needs you today, the pipeline from recommended to offer, and this week's applications."><figcaption><b>Overview.</b> What needs you today: an interview to prepare for, an application to send, a company to follow up with.</figcaption></figure>
-          <figure><img src="images/jobs.png" width="2880" height="1800" loading="lazy" alt="The Jobs page: postings ranked by fit, each with a score, who can apply, pay and work type, and filters above."><figcaption><b>Jobs.</b> Ranked by fit, with filters for who can apply, pay and work type.</figcaption></figure>
-          <figure><img src="images/resume.png" width="2880" height="1800" loading="lazy" alt="The resume editor: sections to edit on the left, a live A4 preview of the resume on the right, with a changed line highlighted."><figcaption><b>Resume editor.</b> A live A4 page in ten templates that applicant tracking systems read reliably.</figcaption></figure>
+        <div class="show" data-rise>
+          <div class="tabs" role="tablist" aria-label="Screens" id="tabs">
+            <button type="button" role="tab" aria-selected="true" data-screen="0">Overview</button>
+            <button type="button" role="tab" aria-selected="false" data-screen="1">Jobs</button>
+            <button type="button" role="tab" aria-selected="false" data-screen="2">Resume editor</button>
+          </div>
+          <div class="tilt">
+            <figure class="frame" id="frame">
+              <img id="shot" src="images/overview-1600.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The Overview page: what needs you today, the pipeline from recommended to offer, and this week's applications.">
+              <ol class="dots" id="dots" aria-label="Points on this screen">
+                <li><button type="button" style="--x: 36%; --y: 16.5%" data-note="0" aria-label="Point 1: what needs you today"><span>1</span></button></li>
+                <li><button type="button" style="--x: 31.5%; --y: 60%" data-note="1" aria-label="Point 2: your pipeline"><span>2</span></button></li>
+                <li><button type="button" style="--x: 78%; --y: 60%" data-note="2" aria-label="Point 3: this week"><span>3</span></button></li>
+              </ol>
+            </figure>
+          </div>
+          <ol class="notes" id="notes">
+            <li><b>What needs you today</b><span>An interview to prepare for, an application to send, a company to follow up with.</span></li>
+            <li><b>Your pipeline</b><span>Every job you track, counted from recommended to offer.</span></li>
+            <li><b>This week</b><span>A goal you set, and how many applications you have sent toward it.</span></li>
+          </ol>
+          <p class="full"><a id="full" href="images/overview.png">Open this screen at full size</a></p>
         </div>
       </div>
     </section>
 
     <section class="wont" id="promises">
       <div class="wrap">
-        <div class="head">
+        <div class="head" data-rise>
           <h2>Three things it will not do</h2>
           <p>Most job tools compete on how much they do for you. Jhunt is built around the lines it will not cross.</p>
         </div>
         <ol>
-          <li>
-            <h3>Apply for you.</h3>
+          <li data-rise style="--i: 0">
+            <h3><span>Apply for you.</span></h3>
             <p>It prepares the resume, the letter and your answers. You press submit, on the company's own site. Fewer, better applications, each one sent by a person.</p>
+            <p class="how"><b>How that is held</b>Nothing in Jhunt submits anything. The page ends at Mark applied, a button you press after you have applied yourself.</p>
           </li>
-          <li>
-            <h3>Make things up.</h3>
-            <p>It writes only from your profile. A skill you have only nearby experience in is listed as a gap. It is never put on a resume, and no number, employer or date is invented.</p>
+          <li data-rise style="--i: 1">
+            <h3><span>Make things up.</span></h3>
+            <p>It writes only from your profile. A skill you have only nearby experience in is listed as a gap. No number, employer or date is invented.</p>
+            <p class="how"><b>How that is held</b>Every change to a resume is listed with its reason, and anything worded more strongly than your profile waits under Confirm before sending.</p>
           </li>
-          <li>
-            <h3>Hold your data.</h3>
-            <p>There is no account and no server of ours. Everything is one folder on your computer. When you ask for AI work, the agent you chose sends what it reads to its own provider, and nowhere else.</p>
+          <li data-rise style="--i: 2">
+            <h3><span>Hold your data.</span></h3>
+            <p>There is no account and no server of ours. When you ask for AI work, the agent you chose sends what it reads to its own provider, and nowhere else.</p>
+            <p class="how"><b>How that is held</b>The dashboard listens on 127.0.0.1 only, and everything you give it is one folder that git ignores. Delete the folder and it is gone.</p>
           </li>
         </ol>
       </div>
@@ -463,58 +594,58 @@
 
     <section class="start" id="start">
       <div class="wrap">
-        <div class="head">
+        <div class="head" data-rise>
           <h2>Running in a minute</h2>
           <p>The demo opens the dashboard with a made-up person and ten made-up jobs. It needs no resume and no AI agent.</p>
-          <ul>
-            <li>Node.js 22.13 or newer, and Python 3</li>
-            <li>macOS or Linux</li>
-            <li>For the AI steps: Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use it</li>
+          <ul class="needs">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Node.js 22.13 or newer, and Python 3, on macOS or Linux</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>It installs one npm package (Express) and two Python packages (reportlab and pypdf, for the PDFs)</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>For the AI steps later: Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use it</li>
           </ul>
         </div>
-        <div>
-          <div class="term">
-            <header><span>Terminal</span><button type="button" id="copy">Copy</button></header>
+        <div data-rise style="--i: 1">
+          <div class="term" id="term">
+            <header><span>Terminal</span><button type="button" class="ghost" id="replay" hidden>Replay</button><button type="button" id="copy">Copy</button></header>
 <pre id="cmds"><span class="c"># get it</span>
-git clone https://github.com/ShayanHussainSB/jhunt.git
-cd jhunt
-npm install
-pip3 install -r requirements.txt
+<span class="d">$ </span>git clone https://github.com/ShayanHussainSB/jhunt.git
+<span class="d">$ </span>cd jhunt
+<span class="d">$ </span>npm install
+<span class="d">$ </span>pip3 install -r requirements.txt
 
 <span class="c"># look around on made-up data</span>
-npm run demo</pre>
+<span class="d">$ </span>npm run demo
+<span class="o">Demo data added.</span>
+<span class="o">Jhunt: http://127.0.0.1:4748</span></pre>
           </div>
-          <p class="then">Then open <code>http://127.0.0.1:4748</code>. When you are ready to use your own resume, run <code>npm start</code>: setup is three screens, and it starts from the resume you give it.</p>
+          <p class="then">Then open <code>http://127.0.0.1:4748</code> in your browser. When you are ready to use your own resume, run <code>npm start</code>: setup is three screens, and it starts from the resume you give it.</p>
         </div>
       </div>
     </section>
 
-    <section id="fit" style="padding-top: 0">
+    <section class="fitting" id="fit" style="padding-top: 0">
       <div class="wrap">
-        <div class="head">
+        <div class="head" data-rise>
           <h2>Is Jhunt for you?</h2>
-          <p>There are good free tools for a job search, and they make different choices. An honest map.</p>
+          <p>There are good free tools for a job search, and they make different choices. Say what you want and get an honest answer, even when it is not Jhunt.</p>
         </div>
-        <div class="scroll">
-          <table>
-            <thead><tr><th scope="col">If you want</th><th scope="col">Look at</th><th scope="col">How Jhunt differs</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">A bot that applies to hundreds of jobs while you sleep</th><td><a href="https://github.com/feder-cr/Jobs_Applier_AI_Agent">AIHawk</a></td><td>Jhunt never applies for you. It helps you send fewer, better applications.</td></tr>
-              <tr><th scope="row">An agent toolkit you drive from the terminal</th><td><a href="https://github.com/career-ops-hq/career-ops">career-ops</a>, <a href="https://github.com/ai-job-search-dev/ai-job-search">ai-job-search</a></td><td>Both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its fetch and first score use no AI.</td></tr>
-              <tr><th scope="row">A self-hosted app you run with Docker</th><td><a href="https://github.com/AienTech/dossier">Dossier</a>, <a href="https://github.com/DaKheera47/job-ops">JobOps</a>, <a href="https://github.com/Gsync/jobsync">JobSync</a></td><td>Jhunt needs no containers and no database server: Node, Python, and one folder of data.</td></tr>
-              <tr><th scope="row">Only a resume builder</th><td><a href="https://github.com/reactive-resume/reactive-resume">Reactive Resume</a>, <a href="https://github.com/srbhr/Resume-Matcher">Resume Matcher</a></td><td>Jhunt's editor is simpler, and it sits inside the whole search.</td></tr>
-              <tr><th scope="row">A hosted tracker with a company behind it</th><td>Teal, Huntr</td><td>Those keep your data on their servers and charge for the full product. Jhunt is free, and your data stays with you.</td></tr>
-            </tbody>
-          </table>
+        <div class="chooser" data-rise>
+          <div class="wants" id="wants" role="tablist" aria-label="What you want" aria-orientation="vertical"></div>
+          <div class="answers" id="answers">
+            <article class="on"><h3>A bot that applies to hundreds of jobs while you sleep</h3><p class="look">Look at <a href="https://github.com/feder-cr/Jobs_Applier_AI_Agent">AIHawk</a>.</p><p class="differs"><b>How Jhunt differs:</b> it never applies for you. It helps you send fewer, better applications, each one by your own hand.</p></article>
+            <article><h3>An agent toolkit you drive from the terminal</h3><p class="look">Look at <a href="https://github.com/career-ops-hq/career-ops">career-ops</a> or <a href="https://github.com/ai-job-search-dev/ai-job-search">ai-job-search</a>.</p><p class="differs"><b>How Jhunt differs:</b> both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its fetch and first score use no AI at all.</p></article>
+            <article><h3>A self-hosted app you run with Docker</h3><p class="look">Look at <a href="https://github.com/AienTech/dossier">Dossier</a>, <a href="https://github.com/DaKheera47/job-ops">JobOps</a> or <a href="https://github.com/Gsync/jobsync">JobSync</a>.</p><p class="differs"><b>How Jhunt differs:</b> it needs no containers and no database server. Node, Python, and one folder of data.</p></article>
+            <article><h3>Only a resume builder</h3><p class="look">Look at <a href="https://github.com/reactive-resume/reactive-resume">Reactive Resume</a> or <a href="https://github.com/srbhr/Resume-Matcher">Resume Matcher</a>.</p><p class="differs"><b>How Jhunt differs:</b> its editor is simpler, and it sits inside the whole search: finding, scoring, tailoring and tracking.</p></article>
+            <article><h3>A hosted tracker with a company behind it</h3><p class="look">Look at Teal or Huntr.</p><p class="differs"><b>How Jhunt differs:</b> those keep your data on their servers and charge for the full product. Jhunt is free, and your data stays with you.</p></article>
+            <article data-us><h3>One calm place for the whole search, on your own machine</h3><p class="look">That is Jhunt.</p><p class="differs">Finding, scoring, tailoring and tracking in one dashboard, with an AI that is not allowed to make things up about you. <a href="#start">Start with the demo.</a></p></article>
+          </div>
         </div>
-        <p class="fit">Choose Jhunt if you want one calm place for the whole search, on your own machine, with an AI that is not allowed to make things up about you.</p>
       </div>
     </section>
 
     <section class="faq" id="questions" style="padding-top: 0">
       <div class="wrap">
-        <div class="head"><h2>Questions people ask</h2></div>
-        <div class="list">
+        <div class="head" data-rise><h2>Questions people ask</h2></div>
+        <div class="list" data-rise>
           <details open><summary>Is it really free?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. The code is MIT licensed and there is nothing to buy. The AI work runs through an agent program on your own plan, and the job fetch and the first score use no AI.</p></details>
           <details><summary>Does it apply to jobs for me?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No, and it never will. It prepares the resume, the cover letter and your answers; you apply on the company's site.</p></details>
           <details><summary>Does my resume leave my computer?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Nothing is sent to us, because there is no "us" to send it to. When you ask for AI work, the agent you chose sends what it reads to its own provider, as it does for everything else you use it for.</p></details>
@@ -525,87 +656,194 @@ npm run demo</pre>
       </div>
     </section>
 
-    <div class="close">
+    <div class="close" id="close">
       <div class="wrap">
+        <svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><circle class="r" cx="60" cy="60" r="50"/><circle class="r" cx="60" cy="60" r="30"/><circle class="dot" cx="60" cy="60" r="12"/><path class="shaft" pathLength="1" d="M116 4 66 54m0 0h20m-20 0V34"/></svg>
         <h2>Start with the demo.</h2>
         <p>It takes a minute and asks nothing of you. If it fits how you want to search, give it your resume.</p>
         <div class="acts">
-          <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get Jhunt on GitHub
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-          <a class="btn" href="https://github.com/ShayanHussainSB/jhunt#readme">Read the guide</a>
+          <button type="button" class="btn primary" id="copy2">Copy the demo commands</button>
+          <a class="btn" href="https://github.com/ShayanHussainSB/jhunt">Get it on GitHub
+            <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
         </div>
       </div>
     </div>
-
-    <footer>
-      <div class="wrap">
-        <span>Jhunt is open source under the MIT license.</span>
-        <a href="https://github.com/ShayanHussainSB/jhunt">GitHub</a>
-        <a href="https://github.com/ShayanHussainSB/jhunt/discussions">Discussions</a>
-        <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/CONTRIBUTING.md">Contributing</a>
-        <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/SECURITY.md">Security</a>
-      </div>
-    </footer>
   </div>
 </main>
 
-<script>
-  // The page is complete without any of this: the story reads as text, and the score card shows its fullest reading.
-  document.documentElement.classList.add('js')
-  const $ = (id) => document.getElementById(id)
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+<footer>
+  <div class="wrap">
+    <span>Jhunt is open source under the MIT license.</span>
+    <a href="https://github.com/ShayanHussainSB/jhunt#readme">Guide</a>
+    <a href="https://github.com/ShayanHussainSB/jhunt/discussions">Discussions</a>
+    <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/CONTRIBUTING.md">Contributing</a>
+    <a href="https://github.com/ShayanHussainSB/jhunt/blob/main/SECURITY.md">Security</a>
+  </div>
+</footer>
 
-  // ---- the score card: one posting at the three depths Jhunt reads it
-  const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
-  const cross = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
-  const STAGES = {
-    guess: { score: 8, label: 'Keyword guess', color: 'var(--guess)', verdict: 'Eight of the skills you list appear in this posting. Nothing has been read yet, so this number is only a guess, and the dashboard shows it in grey.', has: [], lacks: [] },
-    script: { score: 7, label: 'Strong fit', color: 'var(--strong)', verdict: 'A free script has read the posting and checked each stated requirement against your work. You meet 7 of 9.', has: ['Kafka', 'PostgreSQL', 'Team lead'], lacks: ['Spark', 'Airflow'] },
-    ai: { score: 6, label: 'Worth a try', color: 'var(--try)', verdict: 'You match the streaming and team-lead side of this role. The Spark and Airflow work they list as required is not in your profile, so name it in your cover letter instead of stretching a bullet.', has: ['Kafka at 40 million events a day', 'Led a team of four', 'PostgreSQL in production'], lacks: ['Spark in production', 'Airflow pipelines'] },
-  }
-  function show(key) {
-    const s = STAGES[key]
-    $('scoreN').textContent = s.score; $('ringLabel').textContent = s.label; $('ring').style.color = s.color
-    $('arc').style.strokeDashoffset = (226.2 * (1 - s.score / 10)).toFixed(1)
-    $('verdict').textContent = s.verdict
-    $('has').innerHTML = s.has.map((t) => `<li>${tick}${t}</li>`).join(''); $('lacks').innerHTML = s.lacks.map((t) => `<li>${cross}${t}</li>`).join('')
-    $('why').hidden = !s.has.length
-  }
-  document.querySelectorAll('input[name=stage]').forEach((r) => r.addEventListener('change', () => show(r.value)))
+<script type="module">
+  // The page is complete without any of this: the story reads as text, and every section shows its fullest state.
+  import { tally, at, smooth } from './story.js'
+  const root = document.documentElement, $ = (id) => document.getElementById(id), all = (s, el = document) => [...el.querySelectorAll(s)]
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer: fine)').matches
+  root.classList.add('js'); if (!calm) root.classList.add('motion')
+  const seen = (el, fn, threshold = .25) => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); fn(el) } }, { threshold }); io.observe(el) }
+  all('[data-rise]').forEach((el) => seen(el, () => el.classList.add('in'), .12))
 
-  $('copy').addEventListener('click', async () => {
-    const text = $('cmds').textContent.split('\n').filter((l) => l && !l.startsWith('#')).join('\n'), b = $('copy')
-    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied' } catch { const r = document.createRange(); r.selectNodeContents($('cmds')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected' }
-    setTimeout(() => { b.textContent = 'Copy' }, 2000)
-  })
-
-  // ---- the story: which chapter is on screen, how far through it, and the counts that tick up once
-  const chapters = [...document.querySelectorAll('.chapter')], rail = [...document.querySelectorAll('#rail a')], counted = new Set()
+  // ---- the story: where the scroll is, and everything on the page that counts with it
+  const story = document.querySelector('.story'), stage = $('stage'), hud = $('hud'), chapters = all('.chapter'), rail = all('#rail a')
   function progress() { // 0 at the top of the first chapter, 5 at the bottom of the last
     const mid = innerHeight * .5
     for (let i = chapters.length - 1; i >= 0; i--) { const r = chapters[i].getBoundingClientRect(); if (r.top <= mid || i === 0) return Math.max(0, Math.min(chapters.length - .001, i + (mid - r.top) / r.height)) }
     return 0
   }
-  function countUp(el) {
-    const to = Number(el.dataset.n), t0 = performance.now()
-    const step = (now) => { const k = Math.min(1, (now - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step) }
-    requestAnimationFrame(step)
+  const SLOTS = [ // what the counter shows in each chapter: [a number or a name from the tally, its label, its colour]
+    [['fetched', 'postings read so far'], [9, 'public job boards'], [0, 'AI calls']],
+    [['setAside', 'set aside, each with its reason'], ['kept', 'still on the table', 'a'], [0, 'AI calls so far']],
+    [['strong', 'strong fit, 7 and up', 's'], ['worth', 'worth a try, 5 or 6', 't'], ['weak', 'weak fit', 'w']],
+    [['lines', 'lines changed, each with its reason', 'a'], ['waiting', 'of them waiting for your yes', 't'], [0, 'facts invented']],
+    [['sent', 'application sent, by you', 'a'], [0, 'sent by a bot in your name']],
+  ]
+  const cells = all('#hud dl div'), reads = all('#hud .reads li'), reasons = all('#reasons li')
+  const put = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v }
+  let ch = -1
+  function label(now) {
+    hud.dataset.ch = now
+    cells.forEach((cell, i) => { const s = SLOTS[now][i]; cell.className = s?.[2] || ''; cell.lastElementChild.textContent = s ? s[1] : ''; if (!s) cell.firstElementChild.textContent = '' })
   }
-  let at = -1
-  function mark() {
-    const now = Math.floor(progress())
-    if (now === at) return
-    at = now
-    rail.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))
-    if (!calm && !counted.has(now)) { counted.add(now); chapters[now].querySelectorAll('[data-n]').forEach(countUp) }
+  function paint(p) {
+    const t = tally(p), now = Math.min(chapters.length - 1, Math.floor(p))
+    if (now !== ch) {
+      rail.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current'))
+      if (ch < 0 || calm) label(now); else { hud.classList.add('swap'); setTimeout(() => { label(now); paint(lastP); hud.classList.remove('swap') }, 200) }
+      ch = now
+    }
+    if (Number(hud.dataset.ch) === now) SLOTS[now].forEach(([key], i) => put(cells[i].firstElementChild, typeof key === 'number' ? key : t[key]))
+    reads.forEach((li, i) => li.classList.toggle('on', t.read === i + 1))
+    reasons.forEach((li, k) => { const f = smooth(at('wave', p, k)); li.style.setProperty('--f', f.toFixed(3)); li.classList.toggle('on', f > 0); put(li.lastElementChild, t.reasons[k]) })
+    $('rail').style.setProperty('--f', (p - now).toFixed(2))
   }
-  addEventListener('scroll', mark, { passive: true }); mark()
-
-  // ---- the scene: fetched only once the page is readable, and only where it can run well
+  let lastP = 0, live = false
+  const tell = (p) => { lastP = p; paint(p) }
   if (!calm) {
-    const start = () => import('./scene.js').then((m) => m.start({ canvas: $('scene'), stage: $('stage'), story: document.querySelector('.story'), progress })).catch(() => {}) // without WebGL the still picture stays
+    story.classList.add('hud-on')
+    addEventListener('scroll', () => { if (!live) tell(progress()) }, { passive: true }); tell(progress())
+    // the scene: fetched only once the page is readable. Without WebGL the still picture stays and the counters still run.
+    const start = () => import('./scene.js').then((m) => m.start({ canvas: $('scene'), stage, story, labels: $('labels'), progress, onFrame: (p) => { live = true; tell(p) } })).catch(() => { live = false })
     'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300)
+  } else addEventListener('scroll', () => { const now = Math.floor(progress()); rail.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')) }, { passive: true })
+
+  // ---- the score: one posting at the three depths Jhunt reads it
+  const READS = [
+    { n: 8, label: 'Keyword guess', verdict: 'Eight of the skills you list appear in this posting. Nothing has been read yet, so this number is only a guess, and the dashboard shows it in grey.' },
+    { n: 7, label: 'Strong fit', verdict: 'A free script has read the posting and checked each stated requirement against your work. You meet 7 of 9.' },
+    { n: 6, label: 'Worth a try', verdict: $('verdict').textContent },
+  ]
+  const card = $('read'), depths = all('#depths button'), trail = all('#trail li')
+  let touched = false
+  function read(k) {
+    const r = READS[k]
+    card.dataset.read = k
+    depths.forEach((b, i) => b.setAttribute('aria-checked', i === k))
+    trail.forEach((li, i) => { li.classList.toggle('seen', i < k); li.classList.toggle('now', i === k) })
+    $('scoreN').textContent = r.n; $('ringLabel').textContent = r.label; $('arc').style.strokeDashoffset = (251.3 * (1 - r.n / 10)).toFixed(1)
+    $('ring').classList.remove('tick'); void $('ring').offsetWidth; $('ring').classList.add('tick')
+    const v = $('verdict')
+    if (calm) v.textContent = r.verdict; else { v.classList.add('out'); setTimeout(() => { v.textContent = r.verdict; v.classList.remove('out') }, 220) }
   }
+  depths.forEach((b, i) => {
+    b.addEventListener('click', () => { touched = true; read(i) })
+    b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + 3) % 3; touched = true; depths[to].focus(); read(to) })
+  })
+  const tabstops = () => depths.forEach((b) => { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1 })
+  new MutationObserver(tabstops).observe($('depths'), { attributes: true, subtree: true, attributeFilter: ['aria-checked'] }); tabstops()
+  if (!calm) seen(card, () => { // played once, for whoever has not touched it yet
+    if (touched) return
+    read(0); setTimeout(() => touched || read(1), 1700); setTimeout(() => touched || read(2), 3600)
+  }, .55)
+
+  // ---- the dashboard: three screens, each with three things worth pointing at
+  const SCREENS = [
+    { src: 'images/overview-1600.jpg', full: 'images/overview.png', alt: $('shot').alt, notes: all('#notes li').map((li, i) => [all('#dots button')[i].style.getPropertyValue('--x'), all('#dots button')[i].style.getPropertyValue('--y'), li.firstElementChild.textContent, li.lastElementChild.textContent]) },
+    { src: 'images/jobs-1600.jpg', full: 'images/jobs.png', alt: 'The Jobs page: postings ranked by fit, each with a score, who can apply, pay and work type, and filters above.',
+      notes: [['20.5%', '48.5%', 'A fit score, with its label', 'Grey while it is a keyword guess. Green, amber or red once the posting has been read.'], ['61.5%', '52.5%', 'Who can apply, pay and work type', 'Read from the posting itself, so you can filter on them.'], ['25.5%', '62.5%', 'Tailor resume', 'Starts your AI agent on this one posting.']] },
+    { src: 'images/resume-1600.jpg', full: 'images/resume.png', alt: 'The resume editor: sections to edit on the left, a live A4 preview of the resume on the right, with a changed line highlighted.',
+      notes: [['20.5%', '53.5%', 'Edit by section', 'Each part of the resume is its own box.'], ['61%', '66%', 'A live A4 page', 'What the PDF will look like, as you type, in ten templates.'], ['54.7%', '34.5%', 'Ask AI for one change', 'It changes that one thing, highlights it on the page, and you can undo it.']] },
+  ]
+  const frame = $('frame'), shot = $('shot'), tabs = all('#tabs button')
+  const point = (i) => { all('#dots button').forEach((b, k) => b.classList.toggle('on', k === i)); all('#notes li').forEach((li, k) => li.classList.toggle('on', k === i)) }
+  function wire() {
+    all('#dots button').forEach((b, i) => { for (const ev of ['mouseenter', 'focus', 'click']) b.addEventListener(ev, () => point(i)) })
+    all('#notes li').forEach((li, i) => li.addEventListener('mouseenter', () => point(i)))
+  }
+  function screen(k) {
+    const s = SCREENS[k]
+    tabs.forEach((b, i) => { b.setAttribute('aria-selected', i === k); b.tabIndex = i === k ? 0 : -1 })
+    frame.classList.add('swap')
+    setTimeout(() => {
+      shot.alt = s.alt; shot.src = s.src; $('full').href = s.full
+      $('dots').innerHTML = s.notes.map(([x, y, title], i) => `<li><button type="button" style="--x: ${x}; --y: ${y}" aria-label="Point ${i + 1}: ${title.toLowerCase()}"><span>${i + 1}</span></button></li>`).join('')
+      $('notes').innerHTML = s.notes.map(([, , title, text]) => `<li><b>${title}</b><span>${text}</span></li>`).join('')
+      wire(); point(0)
+      const done = () => frame.classList.remove('swap'); shot.complete ? done() : shot.addEventListener('load', done, { once: true })
+    }, calm ? 0 : 260)
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => screen(i))
+    b.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + 3) % 3; tabs[to].focus(); screen(to) })
+  })
+  wire(); point(0); tabs.forEach((b, i) => { b.tabIndex = i ? -1 : 0 })
+  if (fine && !calm) { // the screen leans toward your pointer, a few degrees
+    const tilt = frame.parentElement
+    tilt.addEventListener('pointermove', (e) => { const r = tilt.getBoundingClientRect(); frame.classList.add('held'); frame.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 5 + 'deg'); frame.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 4 + 'deg') })
+    tilt.addEventListener('pointerleave', () => { frame.classList.remove('held'); frame.style.setProperty('--ry', '0deg'); frame.style.setProperty('--rx', '0deg') })
+    const band = $('promises') // and the blue field is lit from where your pointer is
+    band.addEventListener('pointermove', (e) => { const r = band.getBoundingClientRect(); band.style.setProperty('--mx', (e.clientX - r.left) + 'px'); band.style.setProperty('--my', (e.clientY - r.top) + 'px') })
+  }
+  seen($('promises'), (el) => el.classList.add('in'), .3)
+  seen($('close'), (el) => el.classList.add('in'), .4)
+
+  // ---- quick start: the terminal types the commands once, then shows what you will see
+  const pre = $('cmds'), whole = pre.innerHTML, commands = () => all('.d', pre).map((d) => d.nextSibling.textContent.trim()).join('\n')
+  const script = commands() // read before any typing empties the block
+  async function copy(b, say) {
+    try { await navigator.clipboard.writeText(script); b.textContent = 'Copied' } catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected: press copy' }
+    setTimeout(() => { b.textContent = say }, 2200)
+  }
+  $('copy').addEventListener('click', () => copy($('copy'), 'Copy'))
+  $('copy2').addEventListener('click', () => copy($('copy2'), 'Copy the demo commands'))
+  let typing = 0
+  function type() {
+    const run = ++typing, lines = whole.split('\n'), out = []
+    let li = 0, ci = 0
+    const plain = (html) => html.replace(/<[^>]+>/g, '')
+    const step = () => {
+      if (run !== typing) return
+      if (li >= lines.length) { pre.innerHTML = whole; return }
+      const line = lines[li], isCmd = line.includes('class="d"'), text = plain(line)
+      if (!isCmd || ci >= text.length) { out.push(line); li++; ci = 0; pre.innerHTML = out.join('\n') + '<span class="caret"></span>'; setTimeout(step, line.includes('class="o"') ? 420 : isCmd ? 260 : 120); return }
+      ci = Math.min(text.length, ci + 2)
+      pre.innerHTML = out.concat('<span class="d">$ </span>' + text.slice(2, ci)).join('\n') + '<span class="caret"></span>'
+      setTimeout(step, 22)
+    }
+    step()
+  }
+  if (!calm) { seen($('term'), type, .6); $('replay').hidden = false; $('replay').addEventListener('click', type) }
+
+  // ---- is it for you: say what you want, read the answer
+  const answers = all('#answers article'), wants = $('wants')
+  wants.innerHTML = answers.map((a, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" class="${a.dataset.us !== undefined ? 'us' : ''}">${a.firstElementChild.textContent}</button>`).join('')
+  const picks = all('button', wants)
+  function pick(k) { picks.forEach((b, i) => { b.setAttribute('aria-selected', i === k); b.tabIndex = i === k ? 0 : -1 }); answers.forEach((a, i) => a.classList.toggle('on', i === k)) }
+  picks.forEach((b, i) => {
+    b.addEventListener('click', () => pick(i))
+    b.addEventListener('keydown', (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = (i + d + picks.length) % picks.length; picks[to].focus(); pick(to) })
+  })
+
+  // ---- the top bar says which section you are in
+  const links = all('#nav a[href^="#"]'), spots = links.map((a) => $(a.hash.slice(1)))
+  const here = new IntersectionObserver((es) => es.forEach((e) => { const a = links[spots.indexOf(e.target)]; e.isIntersecting ? (links.forEach((l) => l.removeAttribute('aria-current')), a.setAttribute('aria-current', 'true')) : a.removeAttribute('aria-current') }), { rootMargin: '-45% 0px -50% 0px' })
+  spots.forEach((s) => here.observe(s))
 </script>
 </body>
 </html>

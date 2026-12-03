@@ -37,7 +37,7 @@ To walk through setup from the start, point the server at an empty data folder. 
 PORT=4749 AUTO_FETCH=0 JOBHUNT_DATA=data/setup-preview npm start
 ```
 
-The landing page is `docs/index.html`, served by GitHub Pages, with its 3D scene in `docs/scene.js`. Preview it with any static server, for example `npx serve docs`. It loads nothing from another server, so three.js is kept in `docs/vendor/three` (MIT, version 0.183.0). Keep it that way. The page must stay complete without the scene: it is skipped for people who ask for reduced motion and where WebGL is missing.
+The landing page is `docs/index.html`, served by GitHub Pages, with the numbers of its story in `docs/story.js` and its 3D scene in `docs/scene.js`. Change a number or the timing of a beat in `story.js` only: the scene and the counters on the page both read from it. Preview it with any static server, for example `npx serve docs`. It loads nothing from another server, so three.js is kept in `docs/vendor/three` (MIT, version 0.183.0). Keep it that way. The page must stay complete without the scene: it is skipped for people who ask for reduced motion and where WebGL is missing.
 
 ## Rules of the house
 

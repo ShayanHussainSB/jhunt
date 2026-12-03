@@ -36,12 +36,23 @@ test('the structured data parses, and every question in it is asked on the page'
 
 test('the 3D scene and its library are files in docs/, loaded only after the page is readable', () => {
   assert.match(html, /import\('\.\/scene\.js'\)/) // a lazy import, never a script tag in the head
-  const scene = fs.readFileSync(path.join(DOCS, 'scene.js'), 'utf8'), lib = scene.match(/from '(\.\/vendor\/[^']+)'/)[1]
-  for (const f of [lib, 'vendor/three/three.core.min.js', 'vendor/three/LICENSE']) assert.ok(fs.existsSync(path.join(DOCS, f)), f + ' is missing from docs/')
+  const scene = fs.readFileSync(path.join(DOCS, 'scene.js'), 'utf8')
+  for (const f of [...scene.matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]).concat('vendor/three/three.core.min.js', 'vendor/three/LICENSE')) assert.ok(fs.existsSync(path.join(DOCS, f)), f + ' is missing from docs/')
   assert.doesNotMatch(scene, /https?:\/\//) // nothing fetched from elsewhere
-  const said = [...html.matchAll(/<li>[^<]+<b data-n="(\d+)">/g)].map((m) => Number(m[1])) // the scene drops exactly the postings the page counts
-  assert.deepEqual(JSON.parse(scene.match(/const REASONS = (\[[^\]]+\])/)[1]), said)
-  assert.equal(said.reduce((a, b) => a + b, 0) + 38, 412)
+})
+
+test('the story counts the same thing from start to end, and the page prints its last numbers', async () => {
+  const { tally, N, REASONS, KEPT, READS, CHANGED } = await import('../docs/story.js')
+  assert.equal(REASONS.reduce((a, b) => a + b, 0) + KEPT, N)
+  const said = [...html.matchAll(/<li><span>[^<]+<\/span><b>(\d+)<\/b><\/li>/g)].map((m) => Number(m[1])) // the reasons, as the page lists them
+  assert.deepEqual(said, REASONS)
+  assert.deepEqual(tally(0), { fetched: Math.round(N * .4), reasons: [0, 0, 0, 0, 0], setAside: 0, kept: N, read: 0, strong: 0, worth: 0, weak: 0, lines: 0, waiting: 0, sent: 0 })
+  const end = tally(4.6)
+  assert.deepEqual([end.fetched, end.setAside, end.kept, end.strong, end.worth, end.weak, end.lines, end.waiting, end.sent], [N, N - KEPT, KEPT, 6, 13, 19, CHANGED, 1, 1])
+  assert.deepEqual(READS.map((r) => r[0]), [19, 12, 6]) // strong fits fall as the posting is read more closely
+  let last = tally(0)
+  for (let p = 0; p <= 4.7; p += .01) { const t = tally(p); assert.ok(t.setAside >= last.setAside && t.fetched >= last.fetched && t.lines >= last.lines && t.kept + t.setAside === N, 'at ' + p.toFixed(2)); last = t } // nothing runs backwards as you scroll on
+  for (const n of [N - KEPT, KEPT, 6, 13, 19, CHANGED]) assert.match(html, new RegExp('<dd>' + n + '</dd>')) // what a reader with no script sees
 })
 
 test('the page loads nothing from another server', () => {

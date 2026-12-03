@@ -216,7 +216,7 @@ store/       the storage layer: the only code that runs SQL
 tools/       scripts that run without AI (fetch, score, PDF) and jh, the tool agents use
 agent/       what the AI is told: rules, commands and prompts, in markdown
 test/        the tests, on made-up people and made-up agents
-docs/        how it is built, and the landing page (index.html, scene.js)
+docs/        how it is built, and the landing page (index.html, story.js, scene.js)
 ```
 
 - [docs/architecture.md](docs/architecture.md): the parts and how a button press becomes an AI run
