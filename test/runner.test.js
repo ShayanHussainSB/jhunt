@@ -167,3 +167,21 @@ test('the last fetch is remembered apart from the history, so clearing the histo
   const { autoFetch } = runner.state()
   assert.ok(autoFetch.last && (autoFetch.next === null || autoFetch.next > Date.now()))
 })
+
+test('a tailoring run that stops on a job leaves no untouched copy of the master resume behind', async () => {
+  fs.mkdirSync(store.masterDir(), { recursive: true })
+  fs.writeFileSync(path.join(store.masterDir(), 'resume.md'), '# Ada\n## Summary\nEngineer.\n')
+  const { id } = store.jobs.add({ title: 'Engineer', company: 'Farco', url: 'https://farco.example/jobs/a/1' })
+  store.jobs.update(id, { fit: 1, scoredBy: 'ai', verdict: 'Hiring in UTC-5 to UTC-2 only.' })
+  const dir = store.appDir(id)
+  fs.mkdirSync(dir, { recursive: true }); fs.copyFileSync(path.join(store.masterDir(), 'resume.md'), path.join(dir, 'resume.md')) // what app-dir leaves
+  runner.enqueue('apply', id, 'fake')
+  await idle()
+  assert.ok(!fs.existsSync(dir))
+  assert.ok(store.history.recent().some((h) => h.text === 'No resume made for Farco, Engineer: Hiring in UTC-5 to UTC-2 only.'), store.history.recent(3).map((h) => h.text).join(' | '))
+  // a copy that was worked on, or has its PDF beside it, is a resume and stays
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'resume.md'), '# Ada\n## Summary\nEngineer for Farco.\n')
+  runner.enqueue('apply', id, 'fake')
+  await idle()
+  assert.ok(fs.existsSync(path.join(dir, 'resume.md')))
+})

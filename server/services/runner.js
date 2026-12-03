@@ -91,8 +91,10 @@ function start(action, arg, agentName) {
     if (action === 'score' && arg.includes(' ')) return remember(`AI scored ${arg.split(' ').length} jobs`)
     if (action === 'github') return remember('GitHub and npm numbers refreshed')
     const job = jobs.find((j) => j.id === jobId || j.url === arg)
+    if (action === 'apply' && job) dropUntouchedCopy(job.id)
     const verb = { score: 'AI scored', revise: 'Resume changed for', prep: 'Interview prep written for' }[action] || (hasResume(job?.id) ? 'Resume tailored for' : 'No resume made for')
-    remember(job ? `${verb} ${jobName(job)}` : `${NAMES[action]} finished`, job?.id)
+    const why = action === 'apply' && job && !hasResume(job.id) ? String(job.notFit || job.verdict || '').slice(0, 160) : '' // the reason, where the run gave one
+    remember(job ? `${verb} ${jobName(job)}${why ? `: ${why}` : ''}` : `${NAMES[action]} finished`, job?.id)
   }
   child.stdout.on('data', (d) => {
     const lines = (buf + d).split('\n')
@@ -107,6 +109,18 @@ function start(action, arg, agentName) {
     if (code) log(`${cmd} stopped with exit code ${code}`)
     finish(code ?? 1)
   })
+}
+
+// A tailoring run that decides the job is not for you stops before it writes anything. If it had already taken its
+// copy of the master resume, that untouched copy must not stay: the dashboard would show it as a tailored resume,
+// with no PDF and no cover letter. Only an exact copy with nothing else beside it is removed.
+function dropUntouchedCopy(id) {
+  const dir = store.appDir(id), read = (f) => { try { return fs.readFileSync(f, 'utf8') } catch { return null } }
+  let files = []
+  try { files = fs.readdirSync(dir).filter((f) => !f.startsWith('.')) } catch { return }
+  if (files.some((f) => !['resume.md', 'template.txt'].includes(f)) || !files.includes('resume.md')) return
+  const mine = read(path.join(dir, 'resume.md')), master = read(path.join(store.masterDir(), 'resume.md'))
+  if (mine !== null && mine === master) fs.rmSync(dir, { recursive: true, force: true })
 }
 
 // Starts the run now, or puts it in line once when something is already running or waiting.
