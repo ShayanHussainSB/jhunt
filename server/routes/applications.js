@@ -5,6 +5,7 @@ const express = require('express')
 const store = require('../../store')
 const { score, has } = require('../../tools/fetch_jobs.js')
 const { analyze, evidence, lines } = require('../../tools/score_jobs.js')
+const { atsKeywords } = require('../../tools/ats.js')
 const agents = require('../services/agents.js')
 const runner = require('../services/runner.js')
 const assist = require('../services/assist.js')
@@ -19,15 +20,13 @@ function application(id) {
   const dir = store.appDir(id)
   if (!dir) return null
   const job = id === 'master' ? null : store.jobs.get(id, { full: true }), jd = job?.description || ''
-  let keywords = job?.keywords
-  if (!Array.isArray(keywords)) {
-    // ponytail: fallback only knows skills already in the profile, so it cannot name what you lack. Tailoring writes the real list.
-    const hay = jd.toLowerCase()
-    keywords = store.profile.read().skills.flatMap((g) => g.items || []).filter((k) => k.length > 1 && hay.includes(k.toLowerCase()))
-  }
+  // Tailoring with AI writes the posting's keyword list. Until then the script reads them from the posting, so the
+  // ATS match is there from the start and also names what the resume lacks.
+  const byAi = Array.isArray(job?.keywords) && job.keywords.length > 0
+  const keywords = byAi ? job.keywords : atsKeywords(jd, { company: job?.company, title: job?.title })
   const pdf = pdfOf(id)
   return {
-    id, jd, keywords: [...new Set(keywords.map(String))].slice(0, 60),
+    id, jd, keywords: [...new Set(keywords.map(String))].slice(0, 60), keywordsBy: byAi ? 'ai' : 'script',
     master: id === 'master' ? '' : readText(path.join(store.masterDir(), 'resume.md')),
     changes: Array.isArray(job?.changes) ? job.changes : [],
     template: templateOf(id), pdfPages: pdfPages(path.join(dir, pdf || 'none.pdf')), pdf,
@@ -120,11 +119,9 @@ router.post('/api/insight', json, (req, res) => {
   const listed = j ? { id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) } : null
   if (!job.title || text.trim().length < 200) return res.json({ listed, thin: true })
   const ev = evidence(), r = analyze(lines(text), job, ev)
-  const vocab = [...new Map([...ev.listed, ...(ev.vocabulary || [])].map((k) => String(k).trim()).filter((k) => k.length > 1).map((k) => [k.toLowerCase(), k])).values()]
-  const hay = text.toLowerCase(), resume = readText(path.join(store.masterDir(), 'resume.md')).toLowerCase()
-  const asked = vocab.filter((k) => has(hay, k)), have = asked.filter((k) => has(resume, k))
+  const resume = readText(path.join(store.masterDir(), 'resume.md')).toLowerCase()
+  const asked = atsKeywords(text, job), have = asked.filter((k) => has(resume, k.toLowerCase()))
   res.json({ listed, fit: r.fit, verdict: r.verdict, matches: r.matches, gaps: r.gaps, notFit: r.notFit || '',
-    // ponytail: only keywords Jhunt knows from your profile are counted; tailoring writes the posting's full list
     ats: asked.length >= 4 && resume ? { pct: Math.round(have.length / asked.length * 100), have: have.length, of: asked.length, missing: asked.filter((k) => !have.includes(k)).slice(0, 8) } : null })
 })
 

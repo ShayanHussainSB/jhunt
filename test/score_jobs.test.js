@@ -151,3 +151,14 @@ test('the script check moves a job you cannot apply to out of Recommended, with 
   const j = store.jobs.get(id)
   assert.deepEqual([j.status, j.fit, j.notFit], ['skipped', 1, 'Not open to you: office or hybrid work.'])
 })
+
+test('ATS keywords are read from the posting with no AI: what it needs first, names kept whole', () => {
+  const { atsKeywords } = require('../tools/ats.js')
+  const posting = `# Senior Backend Engineer\nContoso, Remote\nAbout us\nContoso builds payment tools in Berlin.\nRequirements\n- 5+ years of experience with TypeScript and Node.js in production\n- Strong PostgreSQL knowledge, and experience running Kafka\n- You have deployed services on AWS (ECS, S3) with Terraform\n- Experience with CI/CD pipelines, ideally GitHub Actions\n- Bachelor's degree or equivalent, and fluent English\nNice to have\n- Experience with Kubernetes\n- Go or Rust\nBenefits\n- 30 days PTO and a MacBook Pro`
+  const kw = atsKeywords(posting, { company: 'Contoso', title: 'Senior Backend Engineer', known: ['TypeScript', 'Go', 'Rust', 'Kafka'] })
+  for (const k of ['TypeScript', 'Node.js', 'PostgreSQL', 'Kafka', 'AWS', 'S3', 'Terraform', 'CI/CD', 'GitHub Actions', 'Kubernetes', 'Go']) assert.ok(kw.includes(k), `${k} missing from ${kw.join(', ')}`)
+  for (const k of ['Contoso', 'Berlin', 'Bachelor', 'English', 'PTO', 'MacBook Pro', 'Node', 'GitHub', 'Senior']) assert.ok(!kw.includes(k), `${k} should not be a keyword`)
+  assert.ok(kw.indexOf('TypeScript') < kw.indexOf('Kubernetes')) // required before nice-to-have
+  assert.deepEqual(atsKeywords('# Registered Nurse\nSt Mary\nRequirements\n- Active RN licence with BLS and ACLS certification\n- Two years in a step-down unit using Epic for charting', { known: [] }), ['RN', 'BLS', 'ACLS', 'Epic'])
+  assert.deepEqual(atsKeywords('', {}), [])
+})

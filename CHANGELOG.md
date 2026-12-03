@@ -8,7 +8,8 @@ What changed in each release, newest first. Versions follow [semantic versioning
 - A board view of your jobs, one column per stage. Drag a card to move it, or use its menu.
 - Contacts on a job: the recruiter, the hiring manager, whoever referred you.
 - Follow-ups: a week after you apply, and a week after each follow-up, Jhunt offers a short message ready to send, written to your contact by name. Your agent can rewrite it from your real facts.
-- An ATS keyword match score on every tailored resume, with the keywords still missing, updated as you edit.
+- An ATS keyword match score on every resume, with the keywords still missing, updated as you edit. The keywords are read from the posting by a free script, with no AI (`node tools/ats.js <job id>`), so the score is there before any AI run; it says how far the resume moved from your master resume, and checks what an ATS needs to read a resume at all (standard headings, an email in the header, keywords used in a bullet and not only listed).
+- Tailoring starts from that check: the agent is given the posting's keywords and which ones your master resume lacks, instead of working them out itself.
 - Backup and export, on Profile: a full backup that can be put back (`npm run restore`), your jobs as a CSV spreadsheet, everything as JSON, and the SQLite database itself. A saved API key is never in a download.
 - The dashboard tells you when a newer Jhunt is out, with how to update and a link to what changed. It reads one public file on GitHub once a day and installs nothing; `UPDATE_CHECK=0` turns it off.
 - Jobs opens on Recommended, the jobs to act on, not on All.

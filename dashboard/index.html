@@ -802,7 +802,7 @@
   @media (max-width: 640px) { .xfeat { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1000px) { .side a.extcard { margin: 0; padding: 7px 10px; background: none; border: 0; } .ec-id > span, .ec-go { display: none; } .ec-ic { width: 28px; height: 28px; } }
   #fuDlg { width: min(640px, 94vw); } #fuText { font-size: 14.5px; line-height: 1.55; }
-  .ats .rd-top b { font-size: 17px; } .tabs .n.strong { color: var(--strong); } .tabs .n.try { color: var(--try); } .tabs .n.weak { color: var(--weak); } [data-atab] .n { margin-left: 6px; font-weight: 600; }
+  .ats .rd-top b { font-size: 17px; } .atswas { display: block; font-size: 13px; font-weight: 600; margin: 1px 0 3px; } .atswas.strong { color: var(--strong); } .atswas.weak { color: var(--weak); } .tabs .n.strong { color: var(--strong); } .tabs .n.try { color: var(--try); } .tabs .n.weak { color: var(--weak); } [data-atab] .n { margin-left: 6px; font-weight: 600; }
   .viewsw { margin-right: 10px; } .viewsw button { display: inline-flex; align-items: center; gap: 6px; } .viewsw button[aria-pressed=true] { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
   .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding: 4px 4px 14px; align-items: start; }
   .kcol { border-radius: 16px; padding: 10px; box-shadow: var(--inset); min-height: 150px; } .kcol.over { outline: 2px dashed var(--accent); outline-offset: 2px; }
@@ -1639,19 +1639,26 @@ function tipsHtml(j, md) {
   const top = md.split('## ').slice(0, 2).join(' ').toLowerCase()
   const titleWords = (j.title || '').toLowerCase().split(/[^a-z0-9.+#]+/).filter((w) => w.length > 3 && !['senior', 'staff', 'lead', 'remote', 'engineer', 'developer'].includes(w) && !top.includes(w))
   const open = (j.claims || []).filter((c) => !c.ok).length
+  const heads = (md.match(/^## .*/gm) || []).join('\n').toLowerCase(), std = [['experience', /experience|employment|work history/], ['education', /education/], ['skills', /skills/]].filter(([, re]) => !re.test(heads)).map(([n]) => n)
+  const contact = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(md.split('\n').slice(0, 8).join(' ')), inBullets = bullets.join('\n').toLowerCase(), skillsOnly = have.filter((k) => !mentions(inBullets, k))
   const checks = [
     [pages <= 2, pages <= 2 ? `Length is about ${plural(pages, 'page')}.` : `About ${pages} pages. Cut it to 2: recruiters and ATS previews stop there.`],
     APP.keywords.length ? [miss.length <= APP.keywords.length / 3, `${have.length} of ${APP.keywords.length} keywords from the posting are in your resume.`] : null,
     [!titleWords.length, titleWords.length ? `Your headline and summary do not mention: ${titleWords.join(', ')}. Use the posting's own words where they are true.` : 'Your headline and summary echo the job title.'],
     [noNum.length <= bullets.length / 2, `${noNum.length} of ${bullets.length} bullets have no number. Add a measured result where you have one.`],
     long.length ? [false, `${plural(long.length, 'bullet')} run long. Split or trim, starting with: "${long[0].slice(2, 60)}…"`] : null,
+    // what an applicant tracking system needs to read a resume at all
+    [std.length === 0, std.length ? `No ${std.join(' or ')} heading. ATS parsers look for those exact section names.` : 'Standard section headings: an ATS can find your experience, education and skills.'],
+    [contact, contact ? 'Your email is in the header, where an ATS reads contact details.' : 'No email address in the header. An ATS files a resume by it.'],
+    skillsOnly.length ? [false, `${skillsOnly.slice(0, 4).join(', ')}: only in your skills list. Where you used ${skillsOnly.length > 1 ? 'them' : 'it'} at work, say so in a bullet: keywords in context rank higher.`] : null,
     (j.claims || []).length ? [!open, open ? `${plural(open, 'flagged claim')} still to confirm below.` : 'All flagged claims are confirmed.'] : null,
   ].filter(Boolean)
   const chips = (cls, items) => `<ul class="kw ${cls}">${items.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`
   // How many of the posting's keywords the resume holds: what an applicant tracking system's filter looks for first.
-  const pct = atsPct(md), atsWord = pct >= 75 ? 'Strong. Most keyword filters will let this through.' : pct >= 50 ? 'Fair. Add the missing ones that are true for you.' : 'Low. A keyword filter may drop this before a person reads it.'
-  return `${pct === null ? '' : `<section class="ats card pad"><div class="rd-top" style="margin:0">${pctRing(pct, 64, 'ATS keyword match')}<div><b>ATS keyword match: ${pct}%</b>
+  const pct = atsPct(md), was = j && APP.master ? atsPct(APP.master) : null, atsWord = pct >= 75 ? 'Strong. Most keyword filters will let this through.' : pct >= 50 ? 'Fair. Add the missing ones that are true for you.' : 'Low. A keyword filter may drop this before a person reads it.'
+  return `${pct === null ? '' : `<section class="ats card pad"><div class="rd-top" style="margin:0">${pctRing(pct, 64, 'ATS keyword match')}<div><b>ATS keyword match: ${pct}%</b>${was !== null && was !== pct ? `<span class="atswas ${pct > was ? 'strong' : 'weak'}">${pct > was ? 'Up' : 'Down'} from ${was}% on your master resume</span>` : ''}
       <span class="meta small">${have.length} of ${APP.keywords.length} keywords from the posting are in your resume. ${atsWord}</span></div></div>
+      <p class="meta small" style="margin:10px 0 0">${APP.keywordsBy === 'ai' ? 'Keywords listed by your AI agent when it tailored this resume.' : 'Keywords read from the posting by the free script, no AI. The score moves as you edit; nothing here changes your resume.'}</p>
       ${miss.length ? `<p class="meta small" style="margin:10px 0 0">Missing: ${esc(miss.slice(0, 8).join(', '))}${miss.length > 8 ? `, and ${miss.length - 8} more below` : ''}. It counts words only: add one only where it is true.</p>` : ''}</section>`}<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
     <section><h2 class="sec">${icon('wand', 18)}What to change for this job</h2>
       ${j.tips?.length ? `<ul class="tips card pad">${j.tips.map((t) => `<li>${icon('wand', 20, 'none')}<span>${esc(t)}</span></li>`).join('')}</ul>` : `<p class="hint">No advice yet for this job.</p>`}

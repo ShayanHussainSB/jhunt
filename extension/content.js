@@ -66,7 +66,7 @@
         : `<div class="m">${ins?.thin ? 'Not enough of the posting is on this page to score it. Open the job itself, or select its text and press the Jhunt icon.' : ''}</div>`}
       ${why ? `<div class="box warn"><b>Check before you apply</b>${esc(why)}</div>` : ''}
       ${ins?.ats ? `<div class="box ${cls(ins.ats.pct / 10)}"><h4><span>ATS keywords</span><span>${ins.ats.pct}%</span></h4><div class="bar" style="--p:${ins.ats.pct}"><i></i></div>
-        <div class="m">Your resume has ${ins.ats.have} of the ${ins.ats.of} keywords Jhunt knows in this posting.${ins.ats.missing.length ? ` Missing: ${esc(ins.ats.missing.join(', '))}. Tailoring works them in where they are true.` : ''}</div></div>` : ''}
+        <div class="m">Your resume has ${ins.ats.have} of the ${ins.ats.of} keywords this posting asks for.${ins.ats.missing.length ? ` Missing: ${esc(ins.ats.missing.join(', '))}. Tailoring works them in where they are true.` : ''}</div></div>` : ''}
       ${ins?.matches?.length ? `<div class="box"><h4>You have</h4><ul>${ins.matches.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${ins?.gaps?.length ? `<div class="box"><h4>Gaps</h4><ul class="gaps">${ins.gaps.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${st.note ? `<div class="m" role="status">${esc(st.note)}</div>` : ''}

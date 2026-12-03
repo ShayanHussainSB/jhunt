@@ -8,6 +8,7 @@
 //   node tools/jh.js job <id>                      one job in full: description, keywords, changes
 //   node tools/jh.js job-add <file.json> [--asked] add a job; answers with the listed job's id when it is already there
 //   node tools/jh.js job-update <id> <file.json>   set fields on a job
+//   node tools/jh.js ats <id>                      the posting's keywords read by script, and which the master resume has and lacks
 //   node tools/jh.js app-dir <id>                  the folder for that job's resume and cover letter (made if missing)
 //   node tools/jh.js profile-save <file.json>      save the profile sections the file gives; the others stay as they are
 //   node tools/jh.js doc-save <name> <file>        preferences | clarifications | original
@@ -72,6 +73,14 @@ const commands = {
   job([id]) { const j = store.jobs.get(need(id, 'a job id'), { full: true }); if (!j) throw new Problem(`No job with id ${id}`); return j },
   'job-add'(args) { return store.jobs.add(json(need(args.find((a) => !a.startsWith('--')), 'a JSON file')), { asked: args.includes('--asked') }) },
   'job-update'([id, file]) { return store.jobs.update(need(id, 'a job id'), json(need(file, 'a JSON file'))) },
+  // The ATS check done before any writing: free, so a tailoring run starts from what is missing instead of finding it out.
+  ats([id]) {
+    const job = commands.job([id]), { atsKeywords, atsMatch } = require('./ats.js')
+    const keywords = atsKeywords(job.description, job), master = path.join(store.masterDir(), 'resume.md')
+    if (!keywords.length) return { keywords: [], note: job.description ? 'The script found no keywords in this posting. List them yourself.' : 'This job has no saved description yet. Save it first, then run this again.' }
+    return { keywords, masterResume: atsMatch(fs.existsSync(master) ? fs.readFileSync(master, 'utf8') : '', keywords),
+      note: 'Read by script from the posting, no AI. Add any hard keyword it missed and drop any that is not a skill, tool, method or qualification.' }
+  },
   'app-dir'([id]) {
     const dir = store.appDir(need(id, 'a job id'))
     if (!dir || id === 'master' || !store.jobs.get(id)) throw new Problem(`No job with id ${id}`)
