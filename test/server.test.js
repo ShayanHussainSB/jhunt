@@ -266,6 +266,11 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.deepEqual((await (await post('/api/lookup', { url: 'https://www.initech.example/jobs/1?utm=x' }, ext)).json()).job, { id: 'initech-data-analyst', title: 'Data Analyst', company: 'Initech', status: s.jobs.find((x) => x.id === saved.id).status, fit: j.fit, scoredBy: 'rules', notFit: j.notFit || '', resume: false })
   assert.deepEqual(await (await post('/api/lookup', { url: 'https://nowhere.example/jobs/9' }, ext)).json(), { job: null })
   assert.deepEqual(await (await post('/api/addjob', { title: 'Data Analyst', company: 'Initech', url: 'https://initech.example/jobs/1' }, ext)).json(), { id: 'initech-data-analyst', existed: true })
+  const thin = await (await post('/api/insight', { title: 'Data Analyst', company: 'Initech', url: 'https://initech.example/jobs/1', description: 'short' }, ext)).json()
+  assert.deepEqual([thin.thin, thin.listed.id], [true, 'initech-data-analyst']) // too little text to judge, but it knows the job is listed
+  const read = await (await post('/api/insight', { title: 'Platform Engineer', company: 'Umbrella', url: 'https://umbrella.example/jobs/7', description: 'Requirements\n- ' + 'Five years building reporting services and data pipelines for analysts. '.repeat(4) }, ext)).json()
+  assert.ok(typeof read.fit === 'number' && typeof read.verdict === 'string' && Array.isArray(read.gaps) && read.listed === null, JSON.stringify(read))
+  assert.ok(!store.jobs.list().some((x) => x.company === 'Umbrella')) // reading a posting saves nothing
   assert.equal(await status(post('/api/profile', { fields: [] }, ext)), 403)
   assert.equal(await status(post('/api/cleanup', { kind: 'history' }, ext)), 403)
   assert.equal(await status(post('/api/lookup', { url: 'https://initech.example/jobs/1' }, { Origin: 'chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' })), 403)

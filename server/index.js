@@ -4,7 +4,7 @@ const express = require('express')
 const store = require('../store')
 
 const PORT = Number(process.env.PORT) || 4747
-const EXTENSION = 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide', EXTENSION_MAY = ['/api/addjob', '/api/lookup', '/api/run']
+const EXTENSION = 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide', EXTENSION_MAY = ['/api/addjob', '/api/lookup', '/api/insight', '/api/run']
 const ROUTES = ['state', 'onboarding', 'jobs', 'applications', 'profile', 'runs', 'linkedin', 'cleanup', 'backup']
 
 function createApp() {
@@ -23,8 +23,8 @@ function createApp() {
     if (req.method === 'POST' && req.headers.origin) {
       let from = ''
       try { from = new URL(req.headers.origin).host } catch {}
-      // The Jhunt browser extension (the folder extension/, whose address the key in its manifest fixes) may do three
-      // things and no more: save the job you are reading, ask whether a job is listed, and start its tailored resume.
+      // The Jhunt browser extension (the folder extension/, whose address the key in its manifest fixes) may do four
+      // things and no more: save the job you are reading, ask whether a job is listed, have a posting read, and start a tailored resume.
       const ext = req.headers.origin === EXTENSION && EXTENSION_MAY.includes(req.path)
       if (!self.includes(from) && !ext) return res.status(403).json({ error: 'forbidden' })
     }

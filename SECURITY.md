@@ -29,7 +29,7 @@ Jhunt is built to be used by one person on their own computer. These are the lin
 - **Agents are fenced in.** An AI agent saves data only through `tools/jh.js`, which checks what it is given and has no delete. With Claude Code it can write files only inside the data folder.
 - **API keys are never sent back to the page**, and go only to their own provider.
 - **Nothing is submitted for you.** No application, message or account.
-- **The browser extension reaches three things only.** The server accepts the extension in `extension/` by its fixed address, and lets it save a job, ask whether a job is listed, and start a tailored resume. Every other request from it, and every request from any other extension, is refused. The extension reads a page only when you press its button.
+- **The browser extension reaches four things only.** The server accepts the extension in `extension/` by its fixed address, and lets it save a job, ask whether a job is listed, have a posting read (nothing is stored), and start a tailored resume. Every other request from it, and every request from any other extension, is refused. The extension reads the job pages of the sites in its manifest, and any other page only when you press its icon; what it reads goes to this server and nowhere else.
 - **A download never holds an API key.** Backups and exports leave saved keys out.
 - **Nothing updates by itself.** Once a day the server downloads one public file from GitHub to read the newest version number, sends nothing with it, and only tells you. `UPDATE_CHECK=0` turns that off.
 

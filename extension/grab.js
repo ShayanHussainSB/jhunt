@@ -11,13 +11,27 @@ function jhuntGrab() {
     try { const d = JSON.parse(s.textContent); ld = [d].flat().flatMap((x) => (x && x['@graph']) || [x]).find((x) => x && /JobPosting/.test(x['@type'])) || ld } catch (e) {}
   }
   const sel = String(getSelection()).trim(), h = location.hostname, sp = new URLSearchParams(location.search)
+  // Job sites rename the parts of their pages often. What a page calls itself changes far less: "Title | Company | LinkedIn",
+  // "Company hiring Title in Place", "Title at Company". That is the fallback when no part of the page is recognised.
+  const named = (() => {
+    for (const raw of [(document.querySelector('meta[property="og:title"]') || {}).content, document.title]) {
+      const t = String(raw || '').replace(/^\(\d+\+?\)\s*/, '').trim(), parts = t.split(' | ').map((x) => x.trim())
+      let m
+      if (parts.length >= 3 && /linkedin/i.test(parts[parts.length - 1])) return [parts[0], parts[1]]
+      if ((m = t.match(/^(.+?) hiring (.+?)(?: in .+?)?(?: [|\-\u2013] .+)?$/))) return [m[2], m[1]]
+      if ((m = t.match(/^(.+?) (?:at|@) (.+?)(?: [|\-\u2013\u00b7] .+)?$/))) return [m[1], m[2]]
+    }
+    return ['', '']
+  })()
   const job = {
-    title: q('.job-details-jobs-unified-top-card__job-title|.jobs-unified-top-card__job-title|.top-card-layout__title|[data-testid="jobsearch-JobInfoHeader-title"]|.jobsearch-JobInfoHeader-title') || (ld && ld.title) || q('h1') || document.title,
-    company: q('.job-details-jobs-unified-top-card__company-name|.jobs-unified-top-card__company-name|.topcard__org-name-link|[data-testid="inlineHeader-companyName"]|[data-company-name]') || (ld && ld.hiringOrganization && ld.hiringOrganization.name) || '',
+    title: q('.job-details-jobs-unified-top-card__job-title|.jobs-unified-top-card__job-title|.top-card-layout__title|[data-testid="jobsearch-JobInfoHeader-title"]|.jobsearch-JobInfoHeader-title') || (ld && ld.title) || named[0] || q('h1') || document.title,
+    company: q('.job-details-jobs-unified-top-card__company-name|.jobs-unified-top-card__company-name|.topcard__org-name-link|[data-testid="inlineHeader-companyName"]|[data-company-name]') || (ld && ld.hiringOrganization && ld.hiringOrganization.name) || named[1]
+      || q('[class*="top-card"] a[href*="/company/"]|[class*="jobs-details"] a[href*="/company/"]|main a[href*="/company/"]|[itemprop="hiringOrganization"]|[data-testid*="company" i]|[class*="company-name" i]|[class*="companyName"]|[class*="company_name" i]|[class*="employer-name" i]'),
     location: q('.job-details-jobs-unified-top-card__primary-description-container .tvm__text|.job-details-jobs-unified-top-card__bullet|.topcard__flavor--bullet|[data-testid="inlineHeader-companyLocation"]|[data-testid="job-location"]')
       || (ld ? [ld.jobLocationType === 'TELECOMMUTE' ? 'Remote' : ld.jobLocationType, ...[ld.applicantLocationRequirements].flat().map((x) => x && (x.name || x)),
         ...[ld.jobLocation].flat().map((l) => l && l.address && l.address.addressCountry && (l.address.addressCountry.name || l.address.addressCountry))].filter((x) => typeof x === 'string' && x).join(', ') : ''),
-    description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text') || tx(ld && ld.description),
+    description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text') || tx(ld && ld.description)
+      || q('[class*="jobs-description" i]|[class*="job-description" i]|[class*="jobDescription"]|[id*="job-description" i]|[data-testid*="description" i]|[class*="description" i]'),
     posted: (ld && ld.datePosted) || '', url: location.href,
   }
   const li = location.href.match(/currentJobId=(\d+)|\/jobs\/view\/(\d+)/)

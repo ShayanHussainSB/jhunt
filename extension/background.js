@@ -15,6 +15,7 @@ async function call(path, body) {
 const ASK = {
   save: (m) => call('/api/addjob', m.job),
   lookup: (m) => call('/api/lookup', { url: m.url }),
+  insight: (m) => call('/api/insight', m.job),
   tailor: (m) => call('/api/run', { action: 'apply', arg: m.id }),
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {

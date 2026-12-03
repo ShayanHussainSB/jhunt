@@ -3,7 +3,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 const express = require('express')
 const store = require('../../store')
-const { score } = require('../../tools/fetch_jobs.js')
+const { score, has } = require('../../tools/fetch_jobs.js')
+const { analyze, evidence, lines } = require('../../tools/score_jobs.js')
 const agents = require('../services/agents.js')
 const runner = require('../services/runner.js')
 const assist = require('../services/assist.js')
@@ -106,6 +107,25 @@ router.post('/api/addjob', json, (req, res) => { const [code, body] = saveJob(re
 router.post('/api/lookup', json, (req, res) => {
   const keys = store.keysOf({ url: String(req.body.url || '') }), j = keys.length ? store.jobs.list().find((x) => store.keysOf(x).some((k) => keys.includes(k))) : null
   res.json({ job: j ? { id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) } : null })
+})
+
+// What the browser extension shows on a job page before anything is saved: the free script check's reading of the
+// posting (fit, what you have, the gaps, whether you can apply), and how many of the posting's keywords your master
+// resume already holds. Nothing is stored. A page with too little text to judge says so.
+router.post('/api/insight', json, (req, res) => {
+  const b = req.body, f = (k, n) => String(b[k] || '').replace(/\s+/g, ' ').trim().slice(0, n)
+  const job = { title: f('title', 200), company: f('company', 120), location: f('location', 200), url: f('url', 1000) }
+  const text = String(b.description || '').slice(0, 40000), keys = store.keysOf(job)
+  const j = keys.length ? store.jobs.list().find((x) => store.keysOf(x).some((k) => keys.includes(k))) : null
+  const listed = j ? { id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) } : null
+  if (!job.title || text.trim().length < 200) return res.json({ listed, thin: true })
+  const ev = evidence(), r = analyze(lines(text), job, ev)
+  const vocab = [...new Map([...ev.listed, ...(ev.vocabulary || [])].map((k) => String(k).trim()).filter((k) => k.length > 1).map((k) => [k.toLowerCase(), k])).values()]
+  const hay = text.toLowerCase(), resume = readText(path.join(store.masterDir(), 'resume.md')).toLowerCase()
+  const asked = vocab.filter((k) => has(hay, k)), have = asked.filter((k) => has(resume, k))
+  res.json({ listed, fit: r.fit, verdict: r.verdict, matches: r.matches, gaps: r.gaps, notFit: r.notFit || '',
+    // ponytail: only keywords Jhunt knows from your profile are counted; tailoring writes the posting's full list
+    ats: asked.length >= 4 && resume ? { pct: Math.round(have.length / asked.length * 100), have: have.length, of: asked.length, missing: asked.filter((k) => !have.includes(k)).slice(0, 8) } : null })
 })
 
 // A job link you pasted. The job is listed straight away when its page can be read, so you see it before any AI run
