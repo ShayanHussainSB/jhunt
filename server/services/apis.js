@@ -28,7 +28,7 @@ const APIS = {
     read: (m) => ({ text: text(m.steps?.findLast((s) => s.content)?.content), model: m.model }), // the answer is the last step with content; token counts are not documented
   },
 }
-const MODEL = /^[A-Za-z0-9._:\[\]-]{1,80}$/ // also keeps a model name from changing the request path
+const MODEL = /^[A-Za-z0-9][A-Za-z0-9._:\[\]-]{0,79}$/ // also keeps a model name from changing the request path
 const KEY = /^[\x21-\x7e]{8,400}$/
 
 // { via, keys, models }: which provider answers text-only tasks ('' means the agent), and each provider's key and model.

@@ -69,8 +69,8 @@ router.post('/api/delete-resume', json, (req, res) => {
   const { id } = req.body, dir = id !== 'master' && store.appDir(id)
   if (!dir) return res.status(400).json({ error: 'Unknown job.' })
   if (!fs.existsSync(dir)) return res.status(404).json({ error: 'That resume is already gone.' })
-  const { run } = runner.state()
-  if (run.running && run.arg === id) return res.status(409).json({ error: 'A run is working on this resume. Wait for it to finish.' })
+  const { run, queue } = runner.state()
+  if ((run.running && run.arg === id) || queue.some((r) => r.action === 'revise' && r.arg === id)) return res.status(409).json({ error: 'A run is working on this resume, or waiting to. Wait for it to finish, or take it out of the queue.' })
   trash(dir)
   const job = store.jobs.get(id)
   if (job) store.jobs.update(id, { claims: [], ...(job.status === 'ready' && { status: 'recommended' }) }) // the claims were about this resume, and nothing is left to send
@@ -84,7 +84,7 @@ router.post('/api/addjob', json, (req, res) => {
   const title = f('title', 200), company = f('company', 120), link = f('url', 1000), location = f('location', 200)
   const text = String(b.description || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 40000)
   if (!title || !company) return res.status(400).json({ error: 'A job needs a title and a company.' })
-  if (!/^https?:\/\//.test(link)) return res.status(400).json({ error: 'The job link must start with http.' })
+  if (!/^https?:\/\//.test(link) || !URL.canParse(link)) return res.status(400).json({ error: 'The job link must be a full web address, starting with http.' })
   const host = new URL(link).hostname.replace(/^www\./, ''), source = /(^|\.)linkedin\./.test(host) ? 'LinkedIn' : /(^|\.)indeed\./.test(host) ? 'Indeed' : host
   const { fit, matched } = score({ title, description: text })
   const job = { title, company, url: link, posted: /^\d{4}-\d{2}-\d{2}/.test(b.posted || '') ? b.posted.slice(0, 10) : today(), found: today(),

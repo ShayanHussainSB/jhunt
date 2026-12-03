@@ -47,7 +47,7 @@ function readResponse(out) {
 const AGENTS = {
   claude: {
     name: 'Claude Code', cmd: 'claude',
-    // Only these tools are allowed: a run can read, search the web, write inside the data folder, and run the two project
+    // Only these tools are allowed: a run can read this folder and the data folder, search the web, write inside the data folder, and run the two project
     // tools. It cannot write anywhere else, so a run misled by a posting cannot rewrite the code it is allowed to run.
     runArgs(p, model) {
       // The data folder may be a link to somewhere else. The agent writes by the path it is given, and the rule is
@@ -55,7 +55,11 @@ const AGENTS = {
       const data = dataPath(), paths = [...new Set([store.dataDir(), data])], writes = paths.flatMap((d) => [`Write(/${d}/**)`, `Edit(/${d}/**)`]).join(',')
       return [...(model ? ['--model', model] : []), '-p', p, '--output-format', 'stream-json', '--verbose',
         ...(data.startsWith(ROOT + path.sep) ? [] : ['--add-dir', data]), // a data folder kept elsewhere must be named to be reachable
-        '--allowedTools', `Read,${writes},Glob,Grep,WebSearch,WebFetch,Bash(node tools/jh.js:*),Bash(python3 tools/resume_pdf.py:*)`]
+        // No bare Read, Glob or Grep: without them a run still reads inside this folder and the data folder, and nothing
+        // else on the computer (tried with the real agent: a read outside was refused). The database is read through jh only,
+        // so the file itself, where saved API keys sit, is refused by name.
+        '--allowedTools', `${writes},WebSearch,WebFetch,Bash(node tools/jh.js:*),Bash(python3 tools/resume_pdf.py:*)`,
+        '--disallowedTools', paths.map((d) => `Read(/${d}/jobhunt.db*)`).join(',')]
     },
     oneShotArgs: (p, model) => ['-p', p, '--output-format', 'json', '--tools', '', ...(model ? ['--model', model] : [])],
     formatLine: claudeLine,

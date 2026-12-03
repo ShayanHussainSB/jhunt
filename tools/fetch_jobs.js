@@ -12,7 +12,14 @@ const load = () => { const p = store.profile.read(); return { rules: { ...DEFAUL
 let conf = null // held for the length of one fetch, so thousands of listings do not each re-read the profile
 const cfg = () => conf || load()
 
-const text = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim()
+// Tags are dropped and the common character codes are read, so "R&amp;D" stays "R&D" and "Men&#39;s" stays "Men's".
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', hellip: '...' }
+const decode = (s) => s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, (m, e) => {
+  if (e[0] !== '#') return ENTITIES[e.toLowerCase()] ?? ' '
+  const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1))
+  return n > 31 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : ' '
+})
+const text = (html) => decode(String(html || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 const iso = (d) => { const t = new Date(typeof d === 'number' ? d * 1000 : d); return isNaN(t) ? '' : t.toISOString().slice(0, 10) }
 const money = (min, max, cur = 'USD', per = 'year') => min || max ? `${cur} ${[min, max].filter(Boolean).map((n) => Number(n).toLocaleString('en-US')).join(' to ')} per ${per}` : ''
 const get = async (url, as = 'json') => {

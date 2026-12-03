@@ -44,7 +44,8 @@ router.post('/api/ai', json, (req, res) => {
   let m = ''
   if (b.model !== undefined) {
     m = String(b.model).trim()
-    if (!/^[A-Za-z0-9._:\[\]-]{0,80}$/.test(m)) return res.status(400).json({ error: 'A model name is letters, numbers, dots and dashes only.' })
+    if (!/^([A-Za-z0-9][A-Za-z0-9._:\[\]-]{0,79})?$/.test(m)) // never a leading dash: a CLI would read that as one of its own options
+      return res.status(400).json({ error: 'A model name is letters, numbers, dots and dashes only.' })
     if (tasks) for (const t of tasks) { if (m) c.tasks[who][t] = m; else delete c.tasks[who][t] }
     else c.models[who] = m
   }

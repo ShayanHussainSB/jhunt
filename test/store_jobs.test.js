@@ -115,3 +115,9 @@ test('your own choice wins: putting a job back clears the reason, and a job you 
   const a = jobs.update(applied, { fit: 2, scoredBy: 'ai', verdict: 'Weak match.' })
   assert.deepEqual([a.status, a.notFit ?? ''], ['applied', ''])
 })
+
+test('a job link can only be changed to a web address', () => {
+  const { id } = jobs.add({ title: 'Engineer', company: 'Linkco', url: 'https://linkco.example/jobs/eng/1' })
+  assert.throws(() => jobs.update(id, { url: 'javascript:alert(1)' }), /must start with http/)
+  assert.equal(jobs.update(id, { url: 'https://linkco.example/jobs/eng/2' }).url, 'https://linkco.example/jobs/eng/2')
+})

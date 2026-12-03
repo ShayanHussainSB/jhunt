@@ -27,12 +27,12 @@ The quick edits (`POST /api/assist`, in `server/services/assist.js`) send only t
 For Claude Code, a long run is given an exact list of allowed tools:
 
 ```
-Read, Glob, Grep, WebSearch, WebFetch,
+WebSearch, WebFetch,
 Write(<your data folder>/**), Edit(<your data folder>/**),
 Bash(node tools/jh.js:*), Bash(python3 tools/resume_pdf.py:*)
 ```
 
-So it can read, search the web, write files inside your data folder only, and run two programs: the data tool and the PDF builder. It cannot write to the code, so a run that a posting has misled cannot rewrite the tools it is allowed to run. When the data folder is kept outside this folder (`JOBHUNT_DATA`), it is passed with `--add-dir` so the agent can reach it.
+So it can search the web, write files inside your data folder only, and run two programs: the data tool and the PDF builder. Reading needs no entry in the list: without one, Claude Code reads inside this folder and your data folder and refuses a read anywhere else on the computer. One more rule, `--disallowedTools Read(<your data folder>/jobhunt.db*)`, keeps it out of the database file itself, where a saved API key sits; it reads your data through the data tool instead. It cannot write to the code, so a run that a posting has misled cannot rewrite the tools it is allowed to run. When the data folder is kept outside this folder (`JOBHUNT_DATA`), it is passed with `--add-dir` so the agent can reach it.
 
 Codex takes no such list. Its runs are held by its own sandbox: `workspace-write` lets it write inside this folder only, and `read-only` (for one-shot answers) lets it write nothing. That is a weaker fence: inside the folder it may change the code and run other commands.
 
