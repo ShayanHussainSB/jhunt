@@ -16,3 +16,4 @@
 - [ ] No personal details in any file, test, screenshot or commit message
 - [ ] Only `store/` runs SQL, and no new dependency was added (or the description says why one is needed)
 - [ ] Docs that the change makes wrong are updated, and `CHANGELOG.md` has a line under "Unreleased"
+- [ ] If the landing page changed: it still loads nothing from another server, and its questions match `docs/llms.txt`

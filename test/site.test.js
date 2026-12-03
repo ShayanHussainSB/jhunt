@@ -14,6 +14,7 @@ test('the page says what it is to a search engine', () => {
   assert.ok(description.length >= 120 && description.length <= 220, `description is ${description.length} characters`)
   assert.equal(html.match(/<link rel="canonical" href="([^"]+)"/)[1], SITE)
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1)
+  assert.match(html.match(/<h1[\s>][\s\S]*?<\/h1>/)[0], /Jhunt/) // the name is in the one headline
   assert.match(html, /<html lang="en">/)
 })
 
@@ -28,10 +29,22 @@ test('every file the page points at is in docs/, and the share image is one of t
 
 test('the structured data parses, and every question in it is asked on the page', () => {
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))
-  assert.deepEqual(blocks.map((b) => b['@type']), ['SoftwareApplication', 'FAQPage'])
+  const of = (type) => blocks.find((b) => b['@type'] === type)
+  assert.deepEqual(blocks.map((b) => b['@type']), ['SoftwareApplication', 'FAQPage', 'WebSite', 'SoftwareSourceCode', 'HowTo'])
   const asked = [...html.matchAll(/<summary>([^<]+)</g)].map((m) => m[1].trim())
-  assert.equal(blocks[1].mainEntity.length, asked.length)
-  assert.equal(blocks[0].softwareVersion, require('../package.json').version)
+  assert.deepEqual(of('FAQPage').mainEntity.map((q) => q.name), asked) // the same questions, in the same words and order
+  assert.equal(of('SoftwareApplication').softwareVersion, require('../package.json').version)
+  for (const shot of of('SoftwareApplication').screenshot) assert.ok(fs.existsSync(path.join(DOCS, shot.slice(SITE.length))), shot)
+  for (const step of of('HowTo').step) assert.ok(html.includes('</span>' + step.text.match(/^Run: (.+?)\. /)[1] + '</span>'), step.text) // each step is a command the page shows
+})
+
+test('an AI assistant and a search engine each get a plain file to read', () => {
+  const llms = fs.readFileSync(path.join(DOCS, 'llms.txt'), 'utf8')
+  assert.match(llms, /^# Jhunt\n\n> /) // the llms.txt shape: a name, then one summary
+  assert.ok(llms.includes(SITE) && llms.includes('https://github.com/ShayanHussainSB/jhunt'))
+  for (const q of [...html.matchAll(/<summary>([^<]+)</g)].map((m) => m[1].trim())) assert.ok(llms.includes('### ' + q), q + ' is not in llms.txt')
+  assert.ok(llms.includes('Version ' + require('../package.json').version))
+  assert.ok(fs.readFileSync(path.join(DOCS, 'sitemap.xml'), 'utf8').includes('<loc>' + SITE + '</loc>'))
 })
 
 test('the 3D scene and its library are files in docs/, loaded only after the page is readable', () => {

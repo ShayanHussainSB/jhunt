@@ -15,7 +15,7 @@ and tracks every application. It never applies for you.
 ![Node 22.13 or newer](https://img.shields.io/badge/node-%E2%89%A5%2022.13-brightgreen.svg)
 ![One dependency](https://img.shields.io/badge/dependencies-1-informational.svg)
 
-[Quick start](#quick-start) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Is it for you?](#is-jhunt-for-you) · [Questions](#questions-people-ask) · [Contributing](CONTRIBUTING.md)
+[Website](https://shayanhussainsb.github.io/jhunt/) · [Quick start](#quick-start) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Is it for you?](#is-jhunt-for-you) · [Questions](#questions-people-ask) · [Contributing](CONTRIBUTING.md)
 
 <img src="docs/images/overview.png" alt="The Jhunt overview page: what needs you today, your pipeline, and your top picks" width="900">
 
@@ -203,7 +203,13 @@ Choose Jhunt if you want one calm place for the whole search, on your own machin
 
 **Does it scrape LinkedIn or Indeed?** No. The bookmark saves the one job page you are reading, when you click it.
 
-**Will an ATS read the resumes?** They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably.
+**Will an ATS read the resumes?** They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates.
+
+**Is it an alternative to Teal or Huntr?** Yes, if you want a job tracker that is free and keeps your data on your own computer. Teal and Huntr are hosted services with paid plans. Jhunt is open source, runs locally and has no account.
+
+**Does it work with Claude Code, Codex and Gemini CLI?** Yes. Jhunt starts whichever of Claude Code, Codex, Gemini CLI or Antigravity you choose on its AI page, and you can pick a different model for each kind of task.
+
+The [website](https://shayanhussainsb.github.io/jhunt/) tells the same story in pictures, and has a small Jhunt you can try in the page.
 
 ## Documentation
 

@@ -1,0 +1,111 @@
+# Jhunt
+
+> Jhunt is a free, open-source job search dashboard that runs on your own computer. It finds jobs, scores your fit honestly, tailors ATS resumes with your AI agent and tracks every application. It never applies for you.
+
+Jhunt is a personal job-search workspace: a dashboard at 127.0.0.1 on the owner's own computer, written in Node.js with one npm dependency (Express), Node's built-in SQLite and one HTML file. It is free and MIT licensed. There is no account, no hosted version and no telemetry. Version 1.0.0. Made by Shayan Hussain.
+
+## What Jhunt does
+
+- Fetches new postings from nine public remote job boards and from the Ashby, Greenhouse and Lever boards of companies you watch, with no AI.
+- Filters postings by title, place, work type, level, job type and pay, and gives the reason for each one set aside.
+- Scores how well you fit each job at three depths: a keyword guess, a script check and a full AI read.
+- Tailors an ATS-friendly resume and a cover letter from your own facts, and shows every changed line with its reason.
+- Ten single-column resume templates, built as real-text PDFs.
+- Interview prep: likely questions, your real stories for each, and an honest way to talk about gaps.
+- Tracks every application through a pipeline, and shows which sources and fit scores lead to interviews.
+- A bookmark that saves the job page you are reading, on LinkedIn, Indeed or anywhere else.
+- Works with Claude Code, Codex, Gemini CLI or Antigravity on your own plan, with no API key.
+- Keeps all data in one folder on your own computer, with no account and no hosted service.
+- Never applies to a job for you.
+
+## What Jhunt will not do
+
+- It never submits an application, sends a message or creates an account. The person applies themselves, on the company's site.
+- It never invents experience, numbers, employers or dates. A tailored resume starts from the person's master resume, and a claim stronger than their profile is flagged for them to confirm or put back.
+- It sends nothing to its makers. They run no server.
+
+## Requirements and install
+
+- macOS or Linux (Windows is untested), Node.js 22.13 or newer, Python 3.
+- For the AI work: Claude Code, Codex, Gemini CLI or Antigravity, signed in to the person's own plan. No API key is needed.
+- Fetching and filtering jobs, the script score, tracking, the resume editor and the PDFs work with no AI at all.
+
+```bash
+git clone https://github.com/ShayanHussainSB/jhunt.git
+cd jhunt
+npm install
+pip3 install -r requirements.txt
+npm run demo   # the real dashboard on made-up data, at http://127.0.0.1:4748
+npm start      # your own search, at http://127.0.0.1:4747
+```
+
+## Where the jobs come from
+
+Nine public remote job boards (We Work Remotely, Remotive, Remote OK, Himalayas, Jobicy, Working Nomads, Jobspresso, Crypto Currency Jobs and Hacker News "Who is hiring"), the Ashby, Greenhouse and Lever boards of companies the person watches, an AI search run by their own agent, and a bookmark that saves the one job page they are reading. Nothing is crawled or scraped from LinkedIn or Indeed.
+
+## How Jhunt compares
+
+- AIHawk applies to jobs automatically. Jhunt never applies for you.
+- career-ops and ai-job-search are agent toolkits driven from the terminal, and both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its fetch and first score use no AI.
+- Dossier, JobOps and JobSync are self-hosted apps run with Docker. Jhunt needs no containers and no database server.
+- Reactive Resume and Resume Matcher are resume tools. Jhunt's editor is simpler, and it sits inside the whole search.
+- Teal and Huntr are hosted trackers with paid plans. Jhunt is free, and the data stays on the person's computer.
+
+## Questions people ask
+
+### Is Jhunt really free?
+
+Yes. The code is MIT licensed and there is nothing to buy. The AI work runs through an agent program on your own plan, and the job fetch and the first score use no AI.
+
+### Does Jhunt apply to jobs for me?
+
+No, and it never will. It prepares the resume, the cover letter and your answers; you apply on the company's site.
+
+### Does my resume leave my computer?
+
+Nothing is sent to the makers of Jhunt, because they run no server to send it to. When you ask for AI work, the agent you chose sends what it reads to its own provider, as it does for everything else you use it for.
+
+### Do I need an API key?
+
+No. Jhunt uses Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use them. A key is optional, for quicker text answers.
+
+### What works without any AI?
+
+Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.
+
+### Is Jhunt only for software jobs?
+
+No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark.
+
+### Does Jhunt scrape LinkedIn or Indeed?
+
+No. The Save to Jhunt bookmark saves the one job page you are reading, when you click it. Nothing is crawled.
+
+### Is Jhunt an alternative to Teal or Huntr?
+
+Yes, if you want a job tracker that is free and keeps your data on your own computer. Teal and Huntr are hosted services with paid plans. Jhunt is open source, runs locally and has no account.
+
+### How is Jhunt different from career-ops or ai-job-search?
+
+Those are agent toolkits you drive from the terminal, and both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its job fetch and first score use no AI at all.
+
+### Does it work with Claude Code, Codex and Gemini CLI?
+
+Yes. Jhunt starts whichever of Claude Code, Codex, Gemini CLI or Antigravity you choose on its AI page, and you can pick a different model for each kind of task.
+
+### Will an applicant tracking system read the resumes?
+
+They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates.
+
+## Links
+
+- [Landing page](https://shayanhussainsb.github.io/jhunt/): the story of one search, a small Jhunt to try in the page, and the install steps
+- [Source code](https://github.com/ShayanHussainSB/jhunt): the repository, MIT licensed
+- [README](https://github.com/ShayanHussainSB/jhunt#readme): setup, daily use, commands, settings and troubleshooting
+- [Architecture](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/architecture.md): the parts, and how a button press becomes an AI run
+- [Data](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/data.md): the database and the data folder
+- [Agents](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/agents.md): how the AI is connected and what it may do
+- [Resumes](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/resumes.md): the master resume, tailoring and the honesty rules
+- [Changelog](https://github.com/ShayanHussainSB/jhunt/blob/main/CHANGELOG.md)
+- [Contributing](https://github.com/ShayanHussainSB/jhunt/blob/main/CONTRIBUTING.md)
+- [Discussions](https://github.com/ShayanHussainSB/jhunt/discussions): questions and ideas

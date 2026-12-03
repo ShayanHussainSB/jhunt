@@ -7,6 +7,8 @@ What changed in each release, newest first. Versions follow [semantic versioning
 - A redrawn mark: the arrow now lands in the target.
 - A landing page for GitHub Pages, in `docs/index.html`, with a scroll-driven 3D scene that follows one search from 412 postings to the one you send, counters that move with it, and sections you can step through, point at and replay.
 - On the landing page: a 15-second tour of the story, and a small working model of Jhunt to try (find, score, tailor, track).
+- On the landing page: the name in the first screen, four questions that say honestly whether Jhunt or another tool fits you, Jhunt in plain facts, and a new close and foot.
+- For search engines and AI assistants: fuller structured data, `docs/llms.txt` and `docs/sitemap.xml`.
 - The README says who Jhunt is for, next to the other free tools, and answers the common questions.
 
 ## 1.0.0 - 2026-12-03

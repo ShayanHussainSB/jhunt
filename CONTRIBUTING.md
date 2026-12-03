@@ -39,6 +39,8 @@ PORT=4749 AUTO_FETCH=0 JOBHUNT_DATA=data/setup-preview npm start
 
 The landing page is `docs/index.html`, served by GitHub Pages, with the numbers of its story in `docs/story.js` and its 3D scene in `docs/scene.js`. Change a number or the timing of a beat in `story.js` only: the scene and the counters on the page both read from it. Preview it with any static server, for example `npx serve docs`. It loads nothing from another server, so three.js is kept in `docs/vendor/three` (MIT, version 0.183.0). Keep it that way. The page must stay complete without the scene: it is skipped for people who ask for reduced motion and where WebGL is missing.
 
+What search engines and AI assistants read is kept next to the page: the structured data in its `<head>`, `docs/llms.txt` (the project in plain markdown) and `docs/sitemap.xml`. A question added to the page goes in all three places, in the same words; `test/site.test.js` fails until it does. Every claim on the page must be true of the code as it is today.
+
 ## Rules of the house
 
 - **Only `store/` runs SQL.** Everything else calls the store. A schema change is a new numbered file in `store/migrations/`; never edit one that has shipped.
@@ -69,5 +71,7 @@ Most behaviour is in markdown, not code: `agent/rules.md` and the files in `agen
 3. Run `npm test`. If you touched the page, look at it in a browser, at phone width too.
 4. Update the docs the change makes wrong: `README.md`, the files in `docs/`, and `CHANGELOG.md` under "Unreleased".
 5. Open the pull request and fill in the template. Keep it to one change; two small pull requests are reviewed faster than one large one.
+
+`main` is protected. A change lands through a pull request, the tests must pass on Node 22 and 24, and history is never rewritten.
 
 Commit messages are one plain sentence saying what the change does, such as "Let the fetch drop postings that state pay under a floor". No prefixes are needed.
