@@ -23,3 +23,6 @@ output/
 
 # scratch space for build tooling
 .superpowers/
+
+# the design tool's product brief: local working notes
+PRODUCT.md

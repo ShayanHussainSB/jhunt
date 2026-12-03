@@ -34,6 +34,16 @@ test('the structured data parses, and every question in it is asked on the page'
   assert.equal(blocks[0].softwareVersion, require('../package.json').version)
 })
 
+test('the 3D scene and its library are files in docs/, loaded only after the page is readable', () => {
+  assert.match(html, /import\('\.\/scene\.js'\)/) // a lazy import, never a script tag in the head
+  const scene = fs.readFileSync(path.join(DOCS, 'scene.js'), 'utf8'), lib = scene.match(/from '(\.\/vendor\/[^']+)'/)[1]
+  for (const f of [lib, 'vendor/three/three.core.min.js', 'vendor/three/LICENSE']) assert.ok(fs.existsSync(path.join(DOCS, f)), f + ' is missing from docs/')
+  assert.doesNotMatch(scene, /https?:\/\//) // nothing fetched from elsewhere
+  const said = [...html.matchAll(/<li>[^<]+<b data-n="(\d+)">/g)].map((m) => Number(m[1])) // the scene drops exactly the postings the page counts
+  assert.deepEqual(JSON.parse(scene.match(/const REASONS = (\[[^\]]+\])/)[1]), said)
+  assert.equal(said.reduce((a, b) => a + b, 0) + 38, 412)
+})
+
 test('the page loads nothing from another server', () => {
   const loaded = [...html.matchAll(/<(?:script|img|link)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]).filter((u) => !/rel="canonical"/.test(u) && u !== SITE)
   assert.deepEqual(loaded, [])
