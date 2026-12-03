@@ -74,6 +74,20 @@ npm start
 
 Then open http://127.0.0.1:4747. The dashboard only listens on your own computer.
 
+### The browser extension
+
+Jhunt comes with a browser extension that puts a **Save to Jhunt** button on the job you are reading, on LinkedIn, Indeed, Glassdoor, Wellfound and the common hiring systems. It saves the job, shows its fit score, and starts a tailored resume from there. It works in Chrome, Edge, Brave and Arc, and is already on your computer, in the `extension` folder:
+
+1. Open `chrome://extensions` and switch on **Developer mode** (top right).
+2. Press **Load unpacked** and choose the `extension` folder inside the Jhunt folder.
+3. Open a job. The button is in the bottom right corner. On any other page, press the Jhunt icon in the toolbar.
+
+Jhunt must be running for it to save anything. The extension reads a page only when you press its button, and sends the job to Jhunt on your own computer and nowhere else. If you start Jhunt on another `PORT`, change the address at the top of `extension/background.js` and in `extension/manifest.json`.
+
+### Updating and backing up
+
+Profile > Backup and export downloads a full backup, your jobs as a spreadsheet (CSV), everything as JSON, or the SQLite database. To put a full backup back, stop Jhunt and run `npm run restore -- path/to/jhunt-backup.tar.gz`; the data you had is moved aside, not deleted.
+
 To update later, stop it, run `git pull` and `npm install` in the same folder, and start it again. Your data folder is left as it is. Once a day Jhunt reads the version number on GitHub and shows a bar on the dashboard when a newer one is out; it never updates by itself.
 
 If `pip3` refuses with "externally managed environment" (Homebrew and Debian Pythons do), make a virtual environment first with `python3 -m venv .venv`, turn it on with `source .venv/bin/activate`, run the `pip3` line again, and start the dashboard from that same terminal.

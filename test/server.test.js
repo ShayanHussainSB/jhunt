@@ -261,6 +261,14 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.deepEqual([j.source, j.workType, j.status, j.scoredBy], ['initech.example', 'Remote', 'recommended', 'rules']) // the script check ran and replaced the keyword guess
   assert.match(store.jobs.get(saved.id, { full: true }).description, /^# Data Analyst\nInitech, Remote\nhttps:\/\/www\.initech\.example\/jobs\/1\n\nRequirements/)
   assert.ok(s.history.some((h) => h.text === 'Saved Initech, Data Analyst from initech.example'))
+  // The browser extension may save a job, look one up and start a tailored resume, and nothing else; no other extension may do anything.
+  const ext = { Origin: 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide' }
+  assert.deepEqual((await (await post('/api/lookup', { url: 'https://www.initech.example/jobs/1?utm=x' }, ext)).json()).job, { id: 'initech-data-analyst', title: 'Data Analyst', company: 'Initech', status: s.jobs.find((x) => x.id === saved.id).status, fit: j.fit, scoredBy: 'rules', notFit: j.notFit || '', resume: false })
+  assert.deepEqual(await (await post('/api/lookup', { url: 'https://nowhere.example/jobs/9' }, ext)).json(), { job: null })
+  assert.deepEqual(await (await post('/api/addjob', { title: 'Data Analyst', company: 'Initech', url: 'https://initech.example/jobs/1' }, ext)).json(), { id: 'initech-data-analyst', existed: true })
+  assert.equal(await status(post('/api/profile', { fields: [] }, ext)), 403)
+  assert.equal(await status(post('/api/cleanup', { kind: 'history' }, ext)), 403)
+  assert.equal(await status(post('/api/lookup', { url: 'https://initech.example/jobs/1' }, { Origin: 'chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' })), 403)
 })
 
 test('the LinkedIn export upload takes a ZIP or CSV from this page only', async () => {
@@ -324,4 +332,43 @@ test('deleting a tailored resume moves its folder away and puts a ready job back
   assert.ok(fs.existsSync(path.join(process.env.JOBHUNT_TRASH, 'acme-engineer', 'resume.md'))) // moved, not destroyed
   const j = store.jobs.get('acme-engineer')
   assert.deepEqual([j.status, j.claims], ['recommended', []])
+})
+
+test('a job keeps the people you are in touch with, and a follow-up resets its reminder', async () => {
+  assert.equal(await status(post('/api/job', { id: 'acme-engineer', followedUp: true, contacts: [
+    { name: '  Dana   Recruiter ', role: 'Talent', email: 'dana@acme.example', link: 'javascript:alert(1)', note: 'met at a meetup' },
+    { name: '', email: '', link: '' }, { name: 'Sam', email: 'not an email' }] })), 200)
+  const j = store.jobs.get('acme-engineer')
+  assert.deepEqual(j.contacts, [{ name: 'Dana Recruiter', role: 'Talent', email: 'dana@acme.example', link: '', note: 'met at a meetup' }, { name: 'Sam', role: '', email: '', link: '', note: '' }])
+  assert.equal(j.followedUpAt, new Date().toISOString().slice(0, 10))
+  assert.equal(await status(post('/api/answer', { mode: 'followup', id: 'no-such-job' })), 404)
+})
+
+test('your data can be taken out as CSV, JSON, the database or a full backup, never with an API key in it', async () => {
+  const { DatabaseSync } = require('node:sqlite'), { spawnSync } = require('node:child_process'), { restore } = require('../tools/restore.js')
+  store.settings.set('aiKeys', { via: '', keys: { anthropic: 'sk-secret-test-key-1234' }, models: {} })
+  store.jobs.update('acme-engineer', { notes: '=HYPERLINK("https://evil.example")' })
+  const get = async (kind) => { const r = await fetch(`${base}/api/export/${kind}`); assert.equal(r.status, 200, kind); assert.match(r.headers.get('content-disposition'), /^attachment; filename="jhunt-\d{4}-\d\d-\d\d\./); return Buffer.from(await r.arrayBuffer()) }
+  const csv = (await get('jobs.csv')).toString('utf8')
+  assert.match(csv, /^﻿company,title,status,/)
+  assert.ok(csv.includes('"\'=HYPERLINK(""https://evil.example"")"') && csv.includes('"Dana Recruiter, Talent, dana@acme.example; Sam"'), csv) // a formula is made plain text
+  const all = JSON.parse(await get('data.json'))
+  assert.ok(all.jobs.some((j) => j.id === 'acme-engineer') && Array.isArray(all.profile.fields) && all.history.length)
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jh-export-'))
+  try {
+    for (const kind of ['data.json', 'jhunt.db', 'backup.tar.gz']) { const b = await get(kind); fs.writeFileSync(path.join(dir, kind), b); assert.ok(!b.includes('sk-secret-test-key-1234'), `${kind} holds the key`) }
+    const copy = new DatabaseSync(path.join(dir, 'jhunt.db'))
+    assert.ok(copy.prepare('SELECT COUNT(*) AS n FROM jobs').get().n > 0)
+    assert.equal(copy.prepare("SELECT COUNT(*) AS n FROM settings WHERE key = 'aiKeys'").get().n, 0)
+    copy.close()
+    assert.ok(store.settings.get('aiKeys').keys.anthropic) // the live database still has it
+    // the full backup goes back as a data folder, and what was there is moved aside, not deleted
+    const data = path.join(dir, 'restored')
+    fs.mkdirSync(data); fs.writeFileSync(path.join(data, 'old.txt'), 'old')
+    const { aside } = restore(path.join(dir, 'backup.tar.gz'), data)
+    assert.ok(fs.existsSync(path.join(data, 'jobhunt.db')) && fs.existsSync(path.join(aside, 'old.txt')))
+    assert.ok(spawnSync('tar', ['-tzf', path.join(dir, 'backup.tar.gz')], { encoding: 'utf8' }).stdout.split('\n').every((p) => !/^(\.\/)?(trash|tmp)\/|jobhunt\.db-/.test(p)))
+    assert.throws(() => restore(path.join(dir, 'data.json'), data), /not a Jhunt backup/)
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+  assert.equal(await status(fetch(`${base}/api/export/passwords`)), 404)
 })

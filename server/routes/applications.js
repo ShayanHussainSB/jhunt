@@ -102,6 +102,12 @@ function saveJob(b) {
 // A posting you saved with the Save to Jhunt bookmark, from any job page.
 router.post('/api/addjob', json, (req, res) => { const [code, body] = saveJob(req.body); res.status(code).json(body) })
 
+// Is the job at this link in your list, and where does it stand? Asked by the browser extension on a job page.
+router.post('/api/lookup', json, (req, res) => {
+  const keys = store.keysOf({ url: String(req.body.url || '') }), j = keys.length ? store.jobs.list().find((x) => store.keysOf(x).some((k) => keys.includes(k))) : null
+  res.json({ job: j ? { id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) } : null })
+})
+
 // A job link you pasted. The job is listed straight away when its page can be read, so you see it before any AI run
 // starts. A page that cannot be read comes back as { needs: true }: the page then asks you for what is missing.
 router.post('/api/addlink', json, async (req, res) => {
@@ -118,7 +124,8 @@ router.post('/api/addlink', json, async (req, res) => {
 // Quick answers for application forms: one short agent call with every tool turned off, so it can only write text.
 router.post('/api/answer', json, async (req, res) => {
   const b = req.body, q = String(b.question || '').trim().slice(0, 2000), letter = String(b.text || '').trim().slice(0, 6000)
-  if (b.mode === 'cover' ? !letter : !q) return res.status(400).json({ error: b.mode === 'cover' ? 'Write or paste a cover letter first.' : 'Paste a question first.' })
+  if (b.mode === 'followup' && !(typeof b.id === 'string' && store.jobs.get(b.id))) return res.status(404).json({ error: 'No such job.' })
+  if (b.mode === 'followup' ? false : b.mode === 'cover' ? !letter : !q) return res.status(400).json({ error: b.mode === 'cover' ? 'Write or paste a cover letter first.' : 'Paste a question first.' })
   if (b.id && !/^[a-z0-9-]+$/.test(b.id)) return res.status(400).json({ error: 'Unknown job.' })
   const [code, body] = await agents.oneShot(answerPrompt(b, q, letter), { action: b.mode === 'cover' ? 'cover' : 'answer' })
   res.status(code).json(body)

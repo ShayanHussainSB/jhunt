@@ -42,6 +42,7 @@ function state() {
     linkedinNow: linkedin.now(),
     onboarding: onboardingState(),
     update: update.view(),
+    extension: path.join(ROOT, 'extension'), // where the browser extension is, for the page to say where to load it from
     categories: store.settings.list('categories').filter((c) => c && typeof c === 'object'),
   }
 }

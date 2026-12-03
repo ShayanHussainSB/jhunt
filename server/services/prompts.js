@@ -22,6 +22,16 @@ function factsFor(id) {
 
 function answerPrompt(b, question, letter) {
   const { job, name, text } = factsFor(b.id), who = name || 'the candidate'
+  if (b.mode === 'followup') {
+    const to = String(b.to || '').replace(/\s+/g, ' ').trim().slice(0, 120), days = job?.appliedAt ? Math.round((Date.now() - new Date(job.appliedAt)) / 864e5) : null
+    return `Write a short follow-up email from ${who} to ${to || 'the hiring team'} about an application that has had no reply. ${job ? `The job: ${job.title} at ${job.company}.` : ''} ${days !== null ? `They applied ${days} days ago, on ${job.appliedAt}.` : ''}
+First line: "Subject: " and a plain subject that names the role. Then a blank line, then the email: a greeting${to ? ` to ${to.split(' ')[0]}` : ''}, at most 80 words, and their name at the end.
+Say they applied and are still interested, give one concrete reason they fit taken from the facts, and ask whether there is any news or anything more they can send. Warm and brief. No pressure, no apology for writing, no "just checking in", no "I hope this email finds you well".
+
+${VOICE}
+
+${text}`
+  }
   if (b.mode === 'cover') return `Rewrite this cover letter so it reads like ${who} wrote it personally, in their own voice. Keep every fact and add none. Under 250 words, plain paragraphs, start with "Dear ${job?.company || 'hiring'} team," and end with ${name ? `"${name}"` : 'their name'}. Write only the letter.\n\n${VOICE}\n\n${text}\n\nThe letter:\n"""\n${letter}\n"""`
   const again = b.previous ? `\nYour last answer was:\n"""\n${String(b.previous).slice(0, 3000)}\n"""\nWrite ${b.ask === 'shorter' ? 'a shorter version: at most two sentences, under 40 words' : 'a different answer, with a different example'}.\n` : ''
   return `You write answers for ${who}'s job application forms. Write only the answer text: no preamble, no quotes. Keep it short: 2 to 4 sentences unless the question asks for more; a fact or yes/no question gets one line.\n\n${VOICE}\n\n${text}\n\nThe question from the form:\n"""\n${question}\n"""\n${again}`

@@ -765,6 +765,19 @@
   .notice > svg { color: var(--accent); flex: none; } .notice > span:first-of-type { flex: 1 1 320px; } .notice.warn { color: var(--weak); font-weight: 500; }
   .notice code { background: rgba(20, 30, 60, .07); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
   #title:focus { outline: none; } label.btn:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .contacts { margin-top: 14px; max-width: 760px; } .contacts h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 14px; } .contacts h4 svg { color: var(--accent); }
+  .contacts ul { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; } .contacts li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 7px 12px; border-radius: 11px; box-shadow: var(--inset); font-size: 14px; }
+  .contactadd input { flex: 1 1 150px; width: auto; font-size: 14px; padding: 7px 11px; }
+  #fuDlg { width: min(640px, 94vw); } #fuText { font-size: 14.5px; line-height: 1.55; }
+  .ats .rd-top b { font-size: 17px; } .tabs .n.strong { color: var(--strong); } .tabs .n.try { color: var(--try); } .tabs .n.weak { color: var(--weak); } [data-atab] .n { margin-left: 6px; font-weight: 600; }
+  .viewsw { margin-right: 10px; } .viewsw button { display: inline-flex; align-items: center; gap: 6px; } .viewsw button[aria-pressed=true] { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
+  .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding: 4px 4px 14px; align-items: start; }
+  .kcol { border-radius: 16px; padding: 10px; box-shadow: var(--inset); min-height: 150px; } .kcol.over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .kcol h3 { display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 2px 4px 10px; } .kcol h3 svg { color: var(--accent); } .kcol h3 .n { margin-left: auto; color: var(--muted); font-weight: 500; }
+  .kcard { padding: 11px 12px; margin-bottom: 10px; cursor: grab; display: grid; gap: 5px; } .kcard.dragging { opacity: .45; } .kcard a { color: var(--ink); text-decoration: none; line-height: 1.3; } .kcard a:hover { color: var(--accent); }
+  .kcard select, .kcard .cs { font-size: 13px; padding: 5px 8px; margin-top: 3px; width: 100%; } .kfit { font-weight: 600; margin-left: 4px; } .kfit.strong { color: var(--strong); } .kfit.try { color: var(--try); } .kfit.weak { color: var(--weak); }
+  .kempty { color: var(--muted); font-size: 13px; text-align: center; margin: 22px 0; } .kmore { display: block; text-align: center; font-size: 13px; padding: 6px; }
+  .saver .tile { flex: none; }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink); padding: 11px 18px; border-radius: 14px; font-weight: 500; z-index: 5; max-width: 92vw; }
 
   @media (min-width: 1001px) { [data-atab=preview] { display: none; } }
@@ -932,6 +945,14 @@
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Add to my jobs</button></div>
   </form>
 </dialog>
+<dialog id="fuDlg" class="glass" aria-labelledby="fuTitle">
+  <h2 id="fuTitle"></h2>
+  <p class="hint" id="fuHint" style="margin:6px 0 12px"></p>
+  <div id="fuTo" style="margin-bottom:10px"></div>
+  <textarea id="fuText" rows="11" aria-label="Follow-up message"></textarea>
+  <div class="row" style="margin-top:12px"><button type="button" class="btn" data-fu="ai">Write it with AI</button><button type="button" class="btn" data-fu="copy">Copy</button><button type="button" class="btn" data-fu="mail">Open in email</button>
+    <span class="grow"></span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-fu="sent">I sent it</button></div>
+</dialog>
 <div id="toast" class="glass" role="status" hidden></div>
 
 <script>
@@ -1068,6 +1089,39 @@ const jobMeta = (j) => [j.company, j.location || j.workType, j.salary, j.posted 
 const empty = (title, text) => `<div class="empty card">${radar}<div><b>${title}</b>${text}</div></div>`
 const badges = (j) => `${isNew(j) ? '<span class="badge">New</span>' : ''}${isOld(j) ? '<span class="badge old">Old posting</span>' : ''}${S.sources?.info?.[j.source]?.[1] === 'paid' ? `<span class="badge old" title="${esc(`${j.source} charges job seekers to apply. Find this role on ${j.company}'s own careers page and apply there for free.`)}">Paid board: apply on ${esc(j.company)}'s site</span>` : ''}`
 
+// The people at a company you are in touch with: a recruiter, the hiring manager, someone who referred you.
+function contactsHtml(j) {
+  const id = esc(j.id), list = j.contacts || []
+  return `<div class="contacts"><h4>${icon('chat', 15)}People at ${esc(j.company)}</h4>
+    ${list.length ? `<ul>${list.map((c, i) => `<li><span><b>${esc(c.name || c.email || 'Contact')}</b>${c.role ? `, ${esc(c.role)}` : ''}${c.email ? ` <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${safeUrl(c.link) ? ` <a href="${esc(c.link)}" target="_blank" rel="noopener">Profile</a>` : ''}${c.note ? `<span class="meta small"> ${esc(c.note)}</span>` : ''}</span>
+      <button type="button" class="li-cp" data-rmcontact="${id}:${i}" aria-label="Remove ${esc(c.name || 'contact')}">${icon('x', 15)}</button></li>`).join('')}</ul>` : '<p class="meta small" style="margin:0 0 8px">Nobody yet. Add the recruiter or hiring manager, and follow-ups are written to them by name.</p>'}
+    <div class="row contactadd"><input data-cf="name" placeholder="Name" aria-label="Contact name"><input data-cf="role" placeholder="Role, e.g. recruiter" aria-label="Contact role"><input data-cf="reach" placeholder="Email or profile link" aria-label="Contact email or profile link"><button type="button" class="btn" data-addcontact="${id}">${icon('plus', 16)}Add person</button></div></div>`
+}
+// When a job you applied to has gone quiet: a week after applying, and a week after each follow-up.
+const quietDays = (j) => daysAgo(j.followedUpAt || j.appliedAt)
+const sinceDay = (iso) => daysAgo(iso) < 1 ? 'today' : `${plural(daysAgo(iso), 'day')} ago`
+function followupText(j, to) {
+  const me = field(/^(full )?name$/i), first = String(to?.name || '').trim().split(/\s+/)[0]
+  return `Subject: Following up on my ${j.title} application
+
+Hi ${first || 'there'},
+
+I applied for the ${j.title} role at ${j.company}${j.appliedAt ? ` on ${day(j.appliedAt)}` : ''} and wanted to follow up. I'm still very interested, and glad to send anything else that would help. Is there any news on timing?
+
+Thanks,
+${me || '[your name]'}`
+}
+let FU = null // the follow-up being written: { id, to }
+function followupDialog(id) {
+  const j = S.jobs.find((x) => x.id === id); if (!j) return
+  const people = j.contacts || []
+  FU = { id, to: people[0] || null }
+  $('fuTitle').textContent = `Follow up with ${j.company}`
+  $('fuHint').textContent = `${j.title}. ${j.appliedAt ? `Applied ${sinceDay(j.appliedAt)}` : 'Applied'}${j.followedUpAt ? `, last followed up ${sinceDay(j.followedUpAt)}` : ''}. Short and friendly gets answers: change anything that does not sound like you.`
+  $('fuTo').innerHTML = people.length ? `<label class="row small meta" style="gap:8px">To <select id="fuWho" aria-label="Who to write to">${people.map((c, i) => `<option value="${i}">${esc(c.name || c.email)}${c.role ? `, ${esc(c.role)}` : ''}</option>`).join('')}</select></label>` : '<span class="meta small">No contact saved for this job, so it is written to the team. Add one under the job to write to a person.</span>'
+  $('fuText').value = followupText(j, FU.to)
+  if (!$('fuDlg').open) $('fuDlg').showModal()
+}
 function jobCard(j, open) {
   const fc = fitClass(j.fit), url = safeUrl(j.url), nf = notFitOf(j)
   return `<article class="job card" id="job-${esc(j.id)}" data-text="${esc(`${j.title} ${j.company} ${j.location || ''}`.toLowerCase())}">
@@ -1080,6 +1134,7 @@ function jobCard(j, open) {
       <div class="row">
         ${nf ? `<button class="btn" data-keepjob="${esc(j.id)}">${icon('spark', 16)}Put back in Recommended</button>` : hasResume(j) ? `<a class="btn primary" href="#apply/${esc(j.id)}">${icon('send', 16)}Review and apply</a>` : `<button class="btn primary" data-apply="${esc(j.id)}" ${busy('apply', j.id)}>${qlabel('apply', j.id, `${icon('wand', 16)}Tailor resume`)}</button>`}
         ${j.status === 'interview' ? `<a class="btn" href="#apply/${esc(j.id)}" data-tab="prep">${icon('chat', 16)}Interview prep</a>` : ''}
+        ${j.status === 'applied' ? `<button class="btn" data-followup="${esc(j.id)}">${icon('bell', 16)}Follow up</button>` : ''}
         ${url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(url)}">${icon('open', 16)}Posting</a>` : ''}
         ${byKeywords(j) ? `<button class="btn" data-rules="${esc(j.id)}" ${busy('rules', j.id)} title="Reads the posting and checks each requirement against your work. Free, no AI.">${qlabel('rules', j.id, `${icon('filter', 16)}Check with script`)}</button>` : ''}
         ${j.scoredBy !== 'ai' ? `<button class="btn" data-score="${esc(j.id)}" ${busy('score', j.id)}>${qlabel('score', j.id, `${icon('spark', 16)}Score with AI`)}</button>` : ''}
@@ -1088,6 +1143,7 @@ function jobCard(j, open) {
       <details ${open ? 'open' : ''}><summary>Why this score, and your notes</summary>
         <div class="lists">${list(byKeywords(j) ? 'Your skills it mentions' : 'You have', 'have', j.matches)}${list('Gaps', 'gap', j.gaps)}</div>
         <textarea class="notes" data-notes="${esc(j.id)}" rows="1" placeholder="Notes" aria-label="Notes for ${esc(j.title)}">${esc(j.notes)}</textarea>
+        ${contactsHtml(j)}
         ${url && !CLOSED.includes(j.status) && j.status !== 'applied' && j.status !== 'interview' ? `<button type="button" class="linkish blockline" data-blocksite="${esc(j.id)}">${icon('warn', 15)}Site blocks my country: skip it and leave ${esc(j.company)} out</button>` : ''}
       </details>
     </div></article>`
@@ -1189,7 +1245,7 @@ const split = (v, re) => v.split(re).map((x) => x.trim()).filter(Boolean)
 const rowOf = (item) => Object.fromEntries([...item.querySelectorAll('[data-k]')].map((el) =>
   [el.dataset.k, el.dataset.t === 'lines' ? split(el.value, /\n/) : el.dataset.t === 'tags' ? split(el.value, /,/) : el.value.trim()]))
 let ptab = 'fields'
-const PTAB_ICON = { sources: 'globe', fields: 'idcard', summary: 'lines', experience: 'jobs', projects: 'box', skills: 'spark', education: 'cap', achievements: 'trophy', search: 'filter', answers: 'chat', facts: 'bell', github: 'github', linkedin: 'linkedin', docs: 'resumes' }
+const PTAB_ICON = { sources: 'globe', fields: 'idcard', summary: 'lines', experience: 'jobs', projects: 'box', skills: 'spark', education: 'cap', achievements: 'trophy', search: 'filter', answers: 'chat', facts: 'bell', github: 'github', linkedin: 'linkedin', docs: 'resumes', backup: 'archive' }
 function fieldHtml([k, label, type = ''], row, bare) {
   const v = Array.isArray(row[k]) ? row[k].join(type === 'lines' ? '\n' : ', ') : row[k] ?? '', area = ['area', 'lines', 'tags'].includes(type)
   const named = bare ? `aria-label="${label}" placeholder="${label}"` : ''
@@ -1356,15 +1412,15 @@ function profileCard(current) {
     <span class="pc-m">Profile</span>
     <span class="pc-ready"><span class="pc-bar ${score >= 80 ? 'strong' : score >= 50 ? 'try' : 'weak'}"><i style="width:${score}%"></i></span><span>${score}% ready for tailoring</span></span></a>`
 }
-function pctRing(pct, size = 64) {
+function pctRing(pct, size = 64, what = 'Ready for tailoring') {
   const r = 27, c = 2 * Math.PI * r, cls = pct >= 80 ? 'strong' : pct >= 50 ? 'try' : 'weak'
-  return `<svg class="ring ${cls}" width="${size}" height="${size}" viewBox="0 0 68 68" role="img" aria-label="Ready for tailoring: ${pct} percent">
+  return `<svg class="ring ${cls}" width="${size}" height="${size}" viewBox="0 0 68 68" role="img" aria-label="${what}: ${pct} percent">
     <circle cx="34" cy="34" r="${r}" fill="none" stroke="var(--track)" stroke-width="6" opacity=".5"/>
     <circle cx="34" cy="34" r="${r}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 34 34)"/>
     <text x="34" y="40" text-anchor="middle" fill="currentColor" style="font-size:17px">${pct}%</text></svg>`
 }
 // Profile navigation: labelled and grouped, with a count or what needs doing beside each section
-const PGROUPS = [['About you', ['fields', 'summary', 'experience', 'projects', 'skills', 'education', 'achievements']], ['Job search', ['search', 'sources', 'answers']], ['More facts', ['facts', 'github', 'linkedin', 'docs']]]
+const PGROUPS = [['About you', ['fields', 'summary', 'experience', 'projects', 'skills', 'education', 'achievements']], ['Job search', ['search', 'sources', 'answers']], ['More facts', ['facts', 'github', 'linkedin', 'docs']], ['Your data', ['backup']]]
 function pcount(k) {
   const p = S.profile, n = (x) => String((x || []).length)
   if (k === 'fields') { const b = (p.fields || []).filter((f) => !(f.value || '').trim()).length; return b ? [`${b} empty`, 'todo'] : [n(p.fields)] }
@@ -1374,7 +1430,7 @@ function pcount(k) {
   if (k === 'sources') { const info = S.sources?.info || {}, off = new Set(S.sources?.off || []); return [`${Object.keys(info).filter((x) => !off.has(x)).length} on`] }
   if (k === 'github') return S.github ? [short(S.github.totals.commits)] : ['Not read', 'todo']
   if (k === 'docs') return [String(Object.keys(DOCS).length)]
-  if (['search', 'linkedin'].includes(k)) return ['']
+  if (['search', 'linkedin', 'backup'].includes(k)) return ['']
   return [n(p[k])]
 }
 const bulletsChip = (row) => { const b = row.bullets || []; return b.length ? `<span class="ebul">${plural(b.length, 'bullet')}, ${b.filter((x) => /\d/.test(x)).length} with a number</span>` : '' }
@@ -1412,7 +1468,7 @@ function profileHead() {
 function showPtab() {
   document.querySelectorAll('.psec').forEach((el) => { el.hidden = el.dataset.sec !== ptab })
   document.querySelectorAll('[data-ptab]').forEach((el) => el.setAttribute('aria-selected', el.dataset.ptab === ptab))
-  const bar = document.querySelector('#profileForm .savebar'); if (bar) bar.hidden = ['docs', 'github', 'linkedin', 'sources'].includes(ptab)
+  const bar = document.querySelector('#profileForm .savebar'); if (bar) bar.hidden = ['docs', 'github', 'linkedin', 'sources', 'backup'].includes(ptab)
 }
 
 // ---- resume workspace (one job): section editor on the left, live page on the right
@@ -1473,6 +1529,7 @@ function secCard(s) {
     <div class="afield"><label class="f"><span>Content</span><textarea class="sb" rows="${Math.min(18, Math.max(4, s.body.split('\n').length + 1))}">${esc(s.body)}</textarea></label>${assistBar('markdown')}</div>
     <div class="row"><button type="button" class="btn quiet" data-move="-1">Move up</button><button type="button" class="btn quiet" data-move="1">Move down</button><button type="button" class="btn quiet" data-rmsec>${icon('x', 14)}Remove section</button></div></details>`
 }
+const atsPct = (md) => { const kw = APP?.keywords || [], hay = md.toLowerCase(); return kw.length ? Math.round(kw.filter((k) => mentions(hay, k)).length / kw.length * 100) : null }
 function tipsHtml(j, md) {
   const hay = md.toLowerCase(), have = APP.keywords.filter((k) => mentions(hay, k)), miss = APP.keywords.filter((k) => !have.includes(k))
   const bullets = md.split('\n').filter((l) => l.startsWith('- ')), noNum = bullets.filter((b) => !/\d/.test(b)), long = bullets.filter((b) => b.length > 260)
@@ -1489,7 +1546,11 @@ function tipsHtml(j, md) {
     (j.claims || []).length ? [!open, open ? `${plural(open, 'flagged claim')} still to confirm below.` : 'All flagged claims are confirmed.'] : null,
   ].filter(Boolean)
   const chips = (cls, items) => `<ul class="kw ${cls}">${items.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`
-  return `<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
+  // How many of the posting's keywords the resume holds: what an applicant tracking system's filter looks for first.
+  const pct = atsPct(md), atsWord = pct >= 75 ? 'Strong. Most keyword filters will let this through.' : pct >= 50 ? 'Fair. Add the missing ones that are true for you.' : 'Low. A keyword filter may drop this before a person reads it.'
+  return `${pct === null ? '' : `<section class="ats card pad"><div class="rd-top" style="margin:0">${pctRing(pct, 64, 'ATS keyword match')}<div><b>ATS keyword match: ${pct}%</b>
+      <span class="meta small">${have.length} of ${APP.keywords.length} keywords from the posting are in your resume. ${atsWord}</span></div></div>
+      ${miss.length ? `<p class="meta small" style="margin:10px 0 0">Missing: ${esc(miss.slice(0, 8).join(', '))}${miss.length > 8 ? `, and ${miss.length - 8} more below` : ''}. It counts words only: add one only where it is true.</p>` : ''}</section>`}<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
     <section><h2 class="sec">${icon('wand', 18)}What to change for this job</h2>
       ${j.tips?.length ? `<ul class="tips card pad">${j.tips.map((t) => `<li>${icon('wand', 20, 'none')}<span>${esc(t)}</span></li>`).join('')}</ul>` : `<p class="hint">No advice yet for this job.</p>`}
       <div class="row" style="margin-top:12px"><button class="btn" data-score="${esc(j.id)}" ${busy('score', j.id)}>${qlabel('score', j.id, j.tips?.length ? 'Refresh advice with AI' : 'Get advice from AI')}</button><span class="meta small">Uses your agent's quota.</span></div></section>
@@ -1543,6 +1604,8 @@ function liveUpdate() {
   }
   refreshMinis(md)
   if ($('tipsPane')) $('tipsPane').innerHTML = tipsHtml(S.jobs.find((x) => x.id === APP.id), md)
+  const tipsTab = document.querySelector('[data-atab=tips]'), pct = atsPct(md) // the score is on the tab too, so it is seen from any section
+  if (tipsTab && pct !== null) tipsTab.innerHTML = `Tips<span class="n ${pct >= 75 ? 'strong' : pct >= 50 ? 'try' : 'weak'}">${pct}%</span>`
   if ($('changesPane')) $('changesPane').innerHTML = changesHtml(md)
 }
 function showAtab() {
@@ -2012,8 +2075,9 @@ function needs() {
       out.push({ tier: 3, ic: 'send', title: `Send your application to ${j.company}`, ctx: `${j.title}. ${open ? `${plural(open, 'claim')} to confirm first.` : 'Resume and cover letter are ready.'}`,
         acts: [go('Open the application', `#apply/${id}`, 'send', true), act('Mark applied', `data-applied="${id}"`)] })
     }
-    if (j.status === 'applied' && j.appliedAt && daysAgo(j.appliedAt) >= 7)
-      out.push({ tier: 4, age: daysAgo(j.appliedAt), ic: 'bell', title: `Follow up with ${j.company}`, ctx: `${j.title}. Applied ${daysAgo(j.appliedAt)} days ago, no reply yet.`, acts: [go('Open the job', '#jobs/applied', null, true, `data-goto="${id}"`)] })
+    if (j.status === 'applied' && j.appliedAt && quietDays(j) >= 7)
+      out.push({ tier: 4, age: daysAgo(j.appliedAt), ic: 'bell', title: `Follow up with ${j.company}`, ctx: `${j.title}. Applied ${daysAgo(j.appliedAt)} days ago${j.followedUpAt ? `, followed up ${sinceDay(j.followedUpAt)}` : ''}, no reply yet.`,
+        acts: [act('Write a follow-up', `data-followup="${id}"`, true), go('Open the job', '#jobs/applied', null, false, `data-goto="${id}"`)] })
   }
   if (S.master?.pending) out.push({ tier: 2, ic: 'resumes', title: 'Review the change to your master resume', ctx: 'Every new tailored resume starts from it, so check it before the next one.', acts: [go('Review the change', '#master', 'edit', true), act('Keep it', 'data-nukeep="master"')] })
   return out.sort((a, b) => a.tier - b.tier || (b.age || 0) - (a.age || 0))
@@ -2119,6 +2183,26 @@ async function addLink(url, btn) {
     $('saveDlg').showModal(); $('svTitle').focus()
   } catch (err) { toast(err.message) } finally { btn.disabled = false }
 }
+async function followupDo(what, btn) {
+  const j = S.jobs.find((x) => x.id === FU?.id), text = $('fuText').value; if (!j) return
+  const [, subject = `Following up on my ${j.title} application`, body = text] = text.match(/^Subject:\s*(.*)\n+([\s\S]*)$/) || []
+  if (what === 'copy') return navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Could not copy. Select the text and copy it by hand.'))
+  if (what === 'mail') { location.href = `mailto:${encodeURIComponent(FU.to?.email || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.trim())}`; return }
+  if (what === 'sent') return api('/api/job', { id: j.id, followedUp: true }).then(() => { $('fuDlg').close(); toast(`Noted. Jhunt reminds you again in a week if ${j.company} stays quiet.`); refresh(true) }, (err) => toast(err.message))
+  if (what === 'ai') {
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Writing…'
+    try { $('fuText').value = (await api('/api/answer', { mode: 'followup', id: j.id, to: FU.to?.name || '' })).text } catch (err) { toast(err.message) }
+    btn.disabled = false; btn.textContent = 'Write it with AI'
+  }
+}
+// ---- Profile > Backup and export: your data in the formats other tools read. Every one is a download.
+const EXPORTS = [['backup.tar.gz', 'archive', 'Full backup', 'Everything: the database, every resume, cover letter and PDF. This is the one to keep, and the one that can be put back.', 'Download backup'],
+  ['jobs.csv', 'lines', 'Jobs as a spreadsheet', 'One row per job with its status, dates, fit, pay, link, notes and contacts. Opens in Excel, Numbers and Google Sheets.', 'Download CSV'],
+  ['data.json', 'box', 'Everything as JSON', 'Jobs, profile, documents and history as one plain file, for your own scripts or another tool.', 'Download JSON'],
+  ['jhunt.db', 'layers', 'The SQLite database', 'One consistent copy of the database file, to query with any SQLite tool.', 'Download database']]
+const backupHtml = () => `<p class="hint">Your data is yours: take it out whenever you like. Nothing here changes anything, and a saved API key is never in a download.</p>
+  <div class="docs">${EXPORTS.map(([file, ic, t, d, b]) => `<article class="doc card"><header><div class="tile">${icon(ic, 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><a class="btn" href="/api/export/${file}" download>${icon('open', 16)}${b}</a></div></article>`).join('')}</div>
+  <p class="hint" style="margin-top:18px"><b>To put a full backup back:</b> stop Jhunt, then in its folder run <code>npm run restore -- path/to/jhunt-backup.tar.gz</code> and start it again. The data you had is moved aside, not deleted.</p>`
 // ---- Profile > Sources
 const COST = { free: ['ok', 'Free'], extras: ['dot', 'Free, paid extras'], paid: ['warn', 'Paid to apply'] }
 const KIND = { fetch: 'Free fetch: read every day, no AI', bookmark: 'Save to Jhunt bookmark, and the AI search', ai: 'AI search only' }
@@ -2221,14 +2305,29 @@ function passes(j, skip) { // skip: one filter to ignore, so a chip can count wh
 const SORTS = { fit: (a, b) => (b.fit ?? -1) - (a.fit ?? -1), new: (a, b) => String(b.posted || '').localeCompare(String(a.posted || '')),
   pay: (a, b) => (payOf(b.salary)?.[1] ?? -1) - (payOf(a.salary)?.[1] ?? -1), found: (a, b) => String(b.found || '').localeCompare(String(a.found || '')) }
 function jobsBody(tab) { // the part that redraws when a filter changes; the filter controls themselves stay put
-  const inTabJobs = S.jobs.filter((j) => inTab(j, tab)), shown = inTabJobs.filter((j) => passes(j)).sort(SORTS[jf.sort] || SORTS.fit)
+  if (jview === 'board') tab = 'all' // the board's columns are the stages
+  const inTabJobs = S.jobs.filter((j) => inTab(j, tab) || jview === 'board'), shown = inTabJobs.filter((j) => passes(j)).sort(SORTS[jf.sort] || SORTS.fit)
   const chips = cats().map(([k, l]) => [k, l, inTabJobs.filter((j) => passes(j, 'cat') && catsOf(j).includes(k)).length]).filter(([k, , n]) => n || jf.cat === k)
   const any = Object.entries(JF0).some(([k, v]) => k !== 'sort' && jf[k] !== v)
   return { chips: !cats().length ? '' : `<button type="button" class="jcat" data-jcat="" aria-pressed="${!jf.cat}">All roles<span class="n">${inTabJobs.filter((j) => passes(j, 'cat')).length}</span></button>${chips.map(([k, l, n]) =>
       `<button type="button" class="jcat" data-jcat="${esc(k)}" aria-pressed="${jf.cat === k}">${esc(l)}<span class="n">${n}</span></button>`).join('')}`,
     count: `${shown.length === inTabJobs.length ? plural(shown.length, 'job') : `${shown.length} of ${plural(inTabJobs.length, 'job')}`}${any ? ' <button type="button" class="btn quiet" data-jclear>Clear filters</button>' : ''}`,
-    list: shown.length ? (tab === 'notfit' ? '<p class="hint" style="margin:0 0 16px">Set aside automatically: a read of the posting found you cannot apply, the posting closed, or AI scored the fit 3 or less. Each one says why. Put one back if the check got it wrong.</p>' : '') + shown.map((j) => jobCard(j, shown.length <= 3)).join('')
+    list: jview === 'board' && S.jobs.length ? boardHtml(shown) : shown.length ? (tab === 'notfit' ? '<p class="hint" style="margin:0 0 16px">Set aside automatically: a read of the posting found you cannot apply, the posting closed, or AI scored the fit 3 or less. Each one says why. Put one back if the check got it wrong.</p>' : '') + shown.map((j) => jobCard(j, shown.length <= 3)).join('')
       : empty(S.jobs.length ? 'No jobs match these filters' : 'No jobs yet', S.jobs.length ? (any ? 'Loosen a filter, or press Clear filters.' : 'Pick another list above.') : 'Press Fetch new jobs. It pulls fresh postings from the job boards, filters out the ones that do not fit you, and ranks the rest.') }
+}
+// ---- Board: the same jobs as columns, one per stage. Drag a card to move it, or use its menu.
+const BOARD = ['recommended', 'ready', 'applied', 'interview', 'offer', 'rejected'], BOARD_MAX = 25
+let jview = (() => { try { return localStorage.getItem('jobsView') === 'board' ? 'board' : 'list' } catch { return 'list' } })()
+function boardHtml(jobs) {
+  const card = (j) => `<article class="kcard card" draggable="true" data-kid="${esc(j.id)}" id="job-${esc(j.id)}">
+    <a href="#apply/${esc(j.id)}"><b>${esc(j.title)}</b></a><div class="meta small">${esc(j.company)}${typeof j.fit === 'number' ? ` <span class="kfit ${byKeywords(j) ? 'none' : fitClass(j.fit)}">${j.fit}/10</span>` : ''}</div>
+    ${j.status === 'applied' && j.appliedAt ? `<div class="meta small">Applied ${sinceDay(j.appliedAt)}${quietDays(j) >= 7 ? ` <button type="button" class="linkish" data-followup="${esc(j.id)}">Follow up</button>` : ''}</div>` : ''}
+    <select data-status="${esc(j.id)}" aria-label="Move ${esc(j.title)} at ${esc(j.company)}">${S.statuses.map((s) => `<option value="${s}" data-icon="${STATUS_ICON[s] || 'dot'}" ${s === j.status ? 'selected' : ''}>${LABEL[s] || s}</option>`).join('')}</select></article>`
+  const col = (s) => { const list = jobs.filter((j) => j.status === s && !j.notFit).sort(SORTS[jf.sort] || SORTS.fit)
+    return `<section class="kcol" data-kcol="${s}" aria-label="${LABEL[s]}"><h3>${icon(STATUS_ICON[s], 16)}${LABEL[s]}<span class="n">${list.length}</span></h3>
+      ${list.slice(0, BOARD_MAX).map(card).join('') || '<p class="kempty">Nothing here yet</p>'}${list.length > BOARD_MAX ? `<a class="kmore" href="#jobs/${s}" data-jview="list">${list.length - BOARD_MAX} more in the list</a>` : ''}</section>` }
+  const away = jobs.filter((j) => j.status === 'skipped' || j.notFit).length
+  return `<div class="kanban" role="group" aria-label="Jobs by stage">${BOARD.map(col).join('')}</div>${away ? `<p class="hint">${plural(away, 'job')} you skipped or that ${away === 1 ? 'was' : 'were'} set aside ${away === 1 ? 'is' : 'are'} in the list view, under Closed and Not a fit.</p>` : ''}`
 }
 function drawJobs() {
   const b = jobsBody(route()[1])
@@ -2452,7 +2551,8 @@ const pages = {
     const sources = [...new Set(S.jobs.map((j) => j.source || 'Added by hand'))].sort()
     const sel = (key, opts, label = opts[0][1]) => `<select data-jf="${key}" data-icon="${FILTER_ICON[key]}" aria-label="${esc(label)}" class="${jf[key] && key !== 'sort' ? 'on' : ''}">${opts.map(([v, l, ic]) => `<option value="${esc(v)}" ${ic ? `data-icon="${ic}"` : ''} ${String(jf[key]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
     const nOn = Object.entries(JF0).filter(([k, v]) => !['q', 'cat', 'sort'].includes(k) && jf[k] !== v).length, nMore = MORE.filter((k) => jf[k]).length
-    return `<div class="bar"><div class="tabs" role="navigation" aria-label="Jobs by status">${TABS.map(([k, l]) => `<a href="#jobs/${k}" ${k === tab ? 'aria-current="true"' : ''}>${icon(TAB_ICON[k], 15)}${l}<span class="n">${count(k)}</span></a>`).join('')}</div>
+    const views = `<div class="tabs viewsw" role="group" aria-label="View">${[['list', 'lines', 'List'], ['board', 'layers', 'Board']].map(([k, ic, l]) => `<button type="button" data-jview="${k}" aria-pressed="${jview === k}">${icon(ic, 15)}${l}</button>`).join('')}</div>`
+    return `<div class="bar">${views}<div class="tabs" role="navigation" aria-label="Jobs by status" ${jview === 'board' ? 'hidden' : ''}>${TABS.map(([k, l]) => `<a href="#jobs/${k}" ${k === tab ? 'aria-current="true"' : ''}>${icon(TAB_ICON[k], 15)}${l}<span class="n">${count(k)}</span></a>`).join('')}</div>
         <span class="row" style="margin-left:auto">${['all', 'recommended'].includes(tab) ? checkAll() + scoreTop() : ''}${can || S.clean.undo ? `<button class="btn" data-clean>${icon('broom', 16)}Clean up</button>` : ''}</span></div>
       <section class="deck card" aria-label="Narrow this list">
       <div class="deckrow"><div class="jcats" id="jcats" role="group" aria-label="Role">${b.chips}</div>
@@ -2468,8 +2568,13 @@ const pages = {
       <div class="stack" style="margin-top:30px">
         <section><h2 class="sec">${icon('plus', 18)}Found a job yourself?</h2>
           <form class="row" id="addForm"><input class="grow" id="addUrl" type="url" placeholder="Paste the link to the posting" aria-label="Job link" required><button class="btn">${icon('wand', 16)}Add and tailor a resume</button></form>
+          <div class="saver"><span class="tile">${icon('mark', 22)}</span>
+            <div><p><b>Best: the Jhunt button on LinkedIn, Indeed and other job sites.</b> A browser extension that puts a Save to Jhunt button on the job you are reading, then shows its fit score and tailors its resume from there. For Chrome, Edge, Brave and Arc. It is already on this computer, in the Jhunt folder:</p>
+              <ol><li>Open <code>chrome://extensions</code> in a new tab <button type="button" class="btn quiet" data-copytext="chrome://extensions" data-copyname="extensions address">${icon('copy', 15)}Copy</button> and switch on <b>Developer mode</b>, top right.</li>
+                <li>Press <b>Load unpacked</b> and choose this folder: <code>${esc(S.extension || 'extension')}</code> <button type="button" class="btn quiet" data-copytext="${esc(S.extension || 'extension')}" data-copyname="folder path">${icon('copy', 15)}Copy</button></li>
+                <li>Open any job. The Jhunt button is in the bottom right corner; on other sites, press the Jhunt icon in the toolbar.</li></ol></div></div>
           <div class="saver"><a class="btn" href="${esc(bookmarklet())}" data-bm title="Drag this to your bookmarks bar">${icon('plus', 16)}Save to Jhunt</a>
-            <div><p><b>For LinkedIn, Indeed and any other job page.</b> Drag this button to your browser's bookmarks bar once.</p>
+            <div><p><b>Or a bookmark, for any browser.</b> Nothing to install: drag this button to your bookmarks bar once.</p>
               <ol><li>Open a job on LinkedIn or Indeed. On LinkedIn, filter by your location, or by Remote, to see roles open to you.</li>
                 <li>Click the bookmark. The job opens here with its full text, for you to check and add.</li>
                 <li>The free script check scores it, and tailoring works too, even where the page needs your login.</li></ol></div></div></section>
@@ -2490,7 +2595,7 @@ const pages = {
         <div class="row">${S.archive.map((f) => `<a class="btn" target="_blank" href="/archive/${encodeURIComponent(f)}">${icon('resumes', 16)}${esc(f)}</a>`).join('')}</div></section>` : ''}</div>`
   },
   profile() {
-    const tabs = [...PROFILE.map(([k, t]) => [k, t]), ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['docs', 'Documents']]
+    const tabs = [...PROFILE.map(([k, t]) => [k, t]), ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['docs', 'Documents'], ['backup', 'Backup and export']]
     tabs.splice(tabs.findIndex(([k]) => k === 'search') + 1, 0, ['sources', 'Sources'])
     const label = Object.fromEntries(tabs)
     return `${profileHead()}<div class="pgrid"><nav class="prail card" id="ptabs" aria-label="Profile sections">${PGROUPS.map(([g, keys]) => `<div class="pgroup" role="tablist" aria-label="${g}"><p>${g}</p>${keys.filter((k) => label[k]).map((k) => { const [c, todo] = pcount(k)
@@ -2503,7 +2608,8 @@ const pages = {
       <section class="psec" data-sec="github" hidden>${githubHtml()}</section>
       <section class="psec" data-sec="linkedin" hidden>${linkedinHtml()}</section>
       <section class="psec" data-sec="docs" hidden><p class="hint">Longer text files the agents also read.</p>
-        <div class="docs">${Object.entries(DOCS).map(([k, [t, d]]) => `<article class="doc card"><header><div class="tile">${icon(k === 'preferences' ? 'search' : 'resumes', 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><button class="btn" data-edit="${k}">Edit ${t.toLowerCase()}</button></div></article>`).join('')}</div></section></div></div>`
+        <div class="docs">${Object.entries(DOCS).map(([k, [t, d]]) => `<article class="doc card"><header><div class="tile">${icon(k === 'preferences' ? 'search' : 'resumes', 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><button class="btn" data-edit="${k}">Edit ${t.toLowerCase()}</button></div></article>`).join('')}</div></section>
+      <section class="psec" data-sec="backup" hidden>${backupHtml()}</section></div></div>`
   },
   history: historyPage,
   ai: aiPage,
@@ -2950,11 +3056,25 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
   if ('reload' in d) { APP = null; return render(true) }
+  if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON') render(true); return } // a link changes the page itself
+  if (d.followup) return followupDialog(d.followup)
+  if (d.fu) return followupDo(d.fu, t)
+  if (d.addcontact || d.rmcontact) {
+    const [id, at] = (d.addcontact || d.rmcontact).split(':'), j = S.jobs.find((x) => x.id === id), box = t.closest('.contacts'), v = (k) => box.querySelector(`[data-cf=${k}]`).value.trim()
+    let contacts = [...(j.contacts || [])]
+    if (d.rmcontact) contacts.splice(Number(at), 1)
+    else {
+      const reach = v('reach'), mail = /^[^\s@]+@[^\s@]+$/.test(reach)
+      if (!v('name') && !reach) { box.querySelector('[data-cf=name]').focus(); return toast('Type a name, or an email or profile link.') }
+      contacts.push({ name: v('name'), role: v('role'), email: mail ? reach : '', link: mail || !reach ? '' : /^https?:\/\//.test(reach) ? reach : `https://${reach}` })
+    }
+    return api('/api/job', { id, contacts }).then(async () => { toast(d.rmcontact ? 'Contact removed' : 'Contact saved'); await refresh(true); const det = document.querySelector(`#job-${CSS.escape(id)} details`); if (det) det.open = true }, (err) => toast(err.message))
+  }
   if (d.updateseen) { try { localStorage.setItem('updateSeen', d.updateseen) } catch {} $('update').hidden = true; return } // asked again only when a newer one is out
   if ('clean' in d) return cleanDialog()
   if (d.cleanup === 'history' && !confirm('Clear the whole history? This cannot be undone.')) return
@@ -3180,6 +3300,21 @@ document.addEventListener('submit', async (e) => {
   const body = {}
   document.querySelectorAll('#profileForm .psec').forEach((sec) => { body[sec.dataset.sec] = [...sec.querySelectorAll('.item')].map(rowOf) })
   try { await api('/api/profile', body); dirty = false; toast('Profile saved'); refresh(true) } catch (err) { toast(err.message) }
+})
+document.addEventListener('change', (e) => { // who the follow-up is written to
+  if (e.target.id !== 'fuWho') return
+  const j = S.jobs.find((x) => x.id === FU?.id); FU.to = j.contacts[e.target.value]; $('fuText').value = followupText(j, FU.to)
+})
+// Drag a card on the board to another stage.
+document.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.kcard'); if (!c) return; e.dataTransfer.setData('text/jhunt-job', c.dataset.kid); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging') })
+document.addEventListener('dragend', (e) => { e.target.closest?.('.kcard')?.classList.remove('dragging'); document.querySelectorAll('.kcol.over').forEach((c) => c.classList.remove('over')) })
+document.addEventListener('dragover', (e) => { const c = e.target.closest?.('.kcol'); if (!c || !e.dataTransfer.types.includes('text/jhunt-job')) return; e.preventDefault(); document.querySelectorAll('.kcol.over').forEach((x) => x !== c && x.classList.remove('over')); c.classList.add('over') })
+document.addEventListener('drop', (e) => {
+  const c = e.target.closest?.('.kcol'), id = e.dataTransfer?.getData('text/jhunt-job'); if (!c || !id) return
+  e.preventDefault()
+  const j = S.jobs.find((x) => x.id === id), status = c.dataset.kcol
+  if (!j || j.status === status) return
+  api('/api/job', { id, status }).then(() => { toast(`${j.company} moved to ${LABEL[status]}`); refresh(true) }, (err) => toast(err.message))
 })
 $('page').addEventListener('change', async (e) => {
   const d = e.target.dataset

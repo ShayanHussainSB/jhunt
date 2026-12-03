@@ -4,6 +4,12 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 ## Unreleased
 
+- A browser extension, in `extension/`: a Save to Jhunt button on the job you are reading on LinkedIn, Indeed, Glassdoor, Wellfound and the common hiring systems, and from the toolbar on any other page. It saves the job, shows its fit score and status, and starts a tailored resume, without leaving the page. For Chrome, Edge, Brave and Arc. It talks only to Jhunt on your own computer.
+- A board view of your jobs, one column per stage. Drag a card to move it, or use its menu.
+- Contacts on a job: the recruiter, the hiring manager, whoever referred you.
+- Follow-ups: a week after you apply, and a week after each follow-up, Jhunt offers a short message ready to send, written to your contact by name. Your agent can rewrite it from your real facts.
+- An ATS keyword match score on every tailored resume, with the keywords still missing, updated as you edit.
+- Backup and export, on Profile: a full backup that can be put back (`npm run restore`), your jobs as a CSV spreadsheet, everything as JSON, and the SQLite database itself. A saved API key is never in a download.
 - The dashboard tells you when a newer Jhunt is out, with how to update and a link to what changed. It reads one public file on GitHub once a day and installs nothing; `UPDATE_CHECK=0` turns it off.
 - Jobs opens on Recommended, the jobs to act on, not on All.
 - A pasted job link is listed in Recommended straight away, before any AI run, and its resume is then tailored. Where the site will not let its page be read (LinkedIn and Indeed often will not), a dialog asks for the title and company, so the job is never lost.
