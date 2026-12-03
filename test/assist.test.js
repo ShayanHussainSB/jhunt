@@ -59,3 +59,10 @@ test('a bad request or a failed agent gives a status and plain words, never a cr
   assert.equal(code, 502)
   assert.match(body.error, /sign-in has expired/)
 })
+
+test('the LinkedIn kit is given the positions the data export holds', () => {
+  const fs = require('node:fs'), path = require('node:path'), store = require('../store'), { linkedinPrompt } = require('../server/services/prompts.js')
+  assert.match(linkedinPrompt(), /Their current LinkedIn positions[^\n]*\n\[\]/) // no export added: none are given
+  fs.writeFileSync(path.join(store.linkedinDir(), 'Positions.csv'), 'Company Name,Title,Description,Started On,Finished On\nFabrikam,Engineer,"Built billing, and ran it",Jan 2022,\n')
+  assert.ok(linkedinPrompt().includes('[{"company":"Fabrikam","title":"Engineer","dates":"Jan 2022 to Present","description":"Built billing, and ran it"}]'))
+})

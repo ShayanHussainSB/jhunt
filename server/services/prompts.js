@@ -1,6 +1,7 @@
 // The prompts for one-shot agent calls: answers for application forms, a cover letter in your own voice, and the
 // LinkedIn kit. Every fact in them comes from the profile; the agent reads nothing else and has no tools.
 const store = require('../../store')
+const linkedin = require('./linkedin.js') // what the LinkedIn data export says the profile holds now
 
 const VOICE = `How it should sound:
 - Like a person typing into a form box: first person, plain everyday words, contractions (I've, I'm, it's), mostly short sentences with the odd longer one.
@@ -55,14 +56,14 @@ Return only JSON, with no markdown fence, in exactly this shape:
  "skills": [40 to 50 skills, most important first, using LinkedIn's usual names for them],
  "featured": [{"title": "", "link": "", "why": "one line on what it shows"}],
  "openTo": [five job titles for Open to Work]}
-Experience: if their current LinkedIn positions are given below, they are happy with them: return one entry per position with its company, title, type, dates, location and description exactly as they are, and put new facts in "add". Otherwise write one entry per role in the facts, newest first. Projects: their public projects and live work. Featured: 3 to 5 links (portfolio, best public work).
+Experience: if their current LinkedIn positions are given below (read from their LinkedIn data export), they are happy with them: return one entry per position with its company, title, type, dates, location and description exactly as they are, and put new facts in "add". Otherwise write one entry per role in the facts, newest first. Projects: their public projects and live work. Featured: 3 to 5 links (portfolio, best public work).
 
 ${VOICE.replace('no bullet points, ', '')}
 In experience descriptions, the lines that start with '• ' are fine.
 
 ${text}
 Their current LinkedIn positions (JSON):
-${JSON.stringify(store.snapshots.get('linkedinCurrent')?.positions || [])}
+${JSON.stringify((linkedin.now()?.positions || []).map((x) => ({ company: x.company, title: x.title, dates: [x.from, x.to || 'Present'].filter(Boolean).join(' to '), description: x.description })))}
 GitHub and npm (JSON):
 ${JSON.stringify(gh || {}).slice(0, 8000)}`
 }
