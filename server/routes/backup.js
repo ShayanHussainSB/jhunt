@@ -11,7 +11,7 @@ const { spawn } = require('node:child_process')
 const express = require('express')
 const store = require('../../store')
 const { version } = require('../../package.json')
-const { ROOT, today, remember } = require('../lib.js')
+const { ROOT, json, today, remember } = require('../lib.js')
 
 const COLUMNS = ['company', 'title', 'status', 'fit', 'scoredBy', 'location', 'workType', 'salary', 'source', 'posted', 'found', 'appliedAt', 'interviewAt', 'followedUpAt', 'url', 'notes', 'contacts', 'verdict']
 // One CSV cell. A cell that a spreadsheet would run as a formula (=, +, -, @ first) is made plain text.
@@ -57,6 +57,20 @@ router.get('/extension.zip', (req, res) => {
   zip.on('error', () => { if (!res.headersSent) res.status(500).json({ error: 'This computer has no zip program. Use the extension folder inside the Jhunt folder instead: it is the same thing.' }) })
   zip.stdout.once('data', () => res.set('Content-Disposition', 'attachment; filename="jhunt-extension.zip"').type('application/zip'))
   zip.stdout.pipe(res)
+})
+
+// One press from the dashboard: open the browser's extensions page and show the extension folder beside it, so all
+// that is left is to switch on Developer mode and drag the folder in. A web page may not open that address itself;
+// this server, running on the same computer, may. The browser is picked from a fixed list, never from the request's text.
+const BROWSERS = { chrome: ['Google Chrome', 'google-chrome'], edge: ['Microsoft Edge', 'microsoft-edge'], brave: ['Brave Browser', 'brave-browser'], arc: ['Arc', ''] }
+router.post('/api/extension/setup', json, (req, res) => {
+  const [app, bin] = BROWSERS[req.body.browser] || BROWSERS.chrome, dir = path.join(ROOT, 'extension'), mac = process.platform === 'darwin'
+  if (!mac && (process.platform !== 'linux' || !bin)) return res.status(400).json({ error: 'Jhunt can only do this by itself on macOS and Linux. Follow the steps below instead.' })
+  const start = (cmd, args) => new Promise((done) => { const p = spawn(cmd, args, { stdio: 'ignore', detached: !mac }); p.on('error', () => done(false)); mac ? p.on('close', (code) => done(code === 0)) : (p.unref(), setTimeout(() => done(true), 300)) })
+  Promise.all([start(mac ? 'open' : bin, mac ? ['-a', app, 'chrome://extensions'] : ['chrome://extensions']), start(mac ? 'open' : 'xdg-open', mac ? ['-R', dir] : [path.dirname(dir)])]).then(([page, folder]) => {
+    if (!page) return res.status(502).json({ error: `Jhunt could not open ${app}. Follow the steps below instead.` })
+    res.json({ ok: true, browser: app, folder })
+  })
 })
 
 module.exports = { router, csv, everything }

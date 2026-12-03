@@ -788,6 +788,9 @@
   .xn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 var(--display); color: var(--accent); box-shadow: var(--inset); }
   .xaddr { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 11px; box-shadow: var(--inset); max-width: 100%; }
   .xaddr code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; } .psec code { background: rgba(20, 30, 60, .07); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  .xgo { text-align: center; padding: 22px 18px; border-radius: 18px; box-shadow: var(--inset); } .xgo p { margin: 12px auto 0; max-width: 44ch; color: var(--muted); font-size: 14px; }
+  .xgo.on { text-align: left; padding: 14px 16px; background: rgba(7, 103, 79, .08); box-shadow: none; } .xgo.on b { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; } .xgo.on svg { color: var(--strong); flex: none; margin-top: 1px; }
+  .btn.xbig { font-size: 16px; padding: 13px 22px; }
   .xalt summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 500; } .xalt p { margin: 8px 0; color: var(--muted); font-size: 14px; }
   .xdone { text-align: center; padding: 22px 18px; border-radius: 18px; background: rgba(7, 103, 79, .08); }
   .xcheck { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; background: #fff; color: var(--strong); box-shadow: 0 6px 18px rgba(7, 103, 79, .18); }
@@ -1431,7 +1434,14 @@ function readiness() {
 // carries the one number that says whether it needs you.
 // ---- The browser extension: is it in this browser? It lets this page load one small picture of its own, and
 // whether that picture loads is the answer. Asked on load, and every few seconds while its dialog is open.
-let extOn = false, extTimer
+let extOn = false, extTimer, extAuto = '', extManual = false // extAuto: the browser Jhunt opened the extensions page in
+// Which browser this page is open in, as the server's short name for it.
+const extBrowser = () => navigator.brave ? 'brave' : /Edg\//.test(navigator.userAgent) ? 'edge' : getComputedStyle(document.documentElement).getPropertyValue('--arc-palette-title') ? 'arc' : 'chrome'
+async function extSetup(btn) {
+  btn.disabled = true
+  try { extAuto = (await api('/api/extension/setup', { browser: extBrowser() })).browser } catch (err) { extManual = true; toast(err.message) }
+  extDraw()
+}
 function extProbe() {
   return new Promise((done) => {
     if (!S.extensionId) return done(false)
@@ -1460,16 +1470,24 @@ function extDraw() {
         <li>${icon('target', 18)}<span><b>Save in one press</b>The job lands in Recommended with its full text.</span></li>
         <li>${icon('wand', 18)}<span><b>Tailor from there</b>Start the resume without coming back here.</span></li></ul>
       <p class="meta small" style="margin:0">On a site with no button, press the Jhunt icon in the browser's toolbar. Jhunt must be running for a save to work.</p>`
-    : `<ol class="xsteps">
-        ${step(1, 'Download and unzip', `<p>Open the file once it has downloaded. You get a folder called <b>jhunt-extension</b>.</p><a class="btn primary" href="/extension.zip" download>${icon('open', 16)}Download the extension</a>`)}
-        ${step(2, 'Open your extensions page', `<p>Paste this address into a new tab, then switch on <b>Developer mode</b>, top right. A page is not allowed to open it for you.</p>
-          <div class="xaddr"><code>chrome://extensions</code><button type="button" class="btn quiet" data-copytext="chrome://extensions" data-copyname="extensions address">${icon('copy', 15)}Copy</button></div>`)}
-        ${step(3, 'Load it', `<p>Press <b>Load unpacked</b> and choose the <b>jhunt-extension</b> folder. Leave this window open: it turns green by itself.</p>`)}
-      </ol>
-      <details class="xalt"><summary>Skip the download: it is already on this computer</summary>
-        <p>In step 3, choose this folder instead. Updating Jhunt then updates the extension too.</p>
-        <div class="xaddr"><code>${path}</code><button type="button" class="btn quiet" data-copytext="${path}" data-copyname="folder path">${icon('copy', 15)}Copy</button></div></details>
-      <p class="meta small" style="margin:0">For Chrome, Edge, Brave and Arc. It reads the job you open on the job sites it knows, and any other page only when you press its icon. What it reads goes to Jhunt on this computer and nowhere else.</p>`
+    : extAuto
+      ? `<div class="xgo on"><b>${icon('ok', 20)}Two things opened: your extensions page in ${esc(extAuto)}, and a folder window with Jhunt's extension in it.</b></div>
+        <ol class="xsteps">
+          ${step(1, 'Switch on Developer mode', `<p>It is the switch at the top right of the extensions page.</p>`)}
+          ${step(2, 'Drag the folder onto that page', `<p>Drag the highlighted <b>extension</b> folder from the folder window onto the extensions page. Or press <b>Load unpacked</b> there and choose it.</p>`)}
+        </ol>
+        <p class="meta small" style="margin:0">That is all. This window turns green by itself when it is in. <button type="button" class="linkish" data-extauto>Open them again</button> · <button type="button" class="linkish" data-extmanual>Do it by hand</button></p>`
+      : `<div class="xgo"><button type="button" class="btn primary xbig" data-extauto>${icon('wand', 18)}Set it up for me</button>
+          <p>Opens your browser's extensions page and the extension's folder, side by side. You switch on one setting and drag the folder in. About 20 seconds.</p></div>
+        <details class="xalt" ${extManual ? 'open' : ''}><summary>Or do it by hand</summary>
+          <ol class="xsteps" style="margin-top:12px">
+            ${step(1, 'Open your extensions page', `<p>Paste this address into a new tab, then switch on <b>Developer mode</b>, top right.</p>
+              <div class="xaddr"><code>chrome://extensions</code><button type="button" class="btn quiet" data-copytext="chrome://extensions" data-copyname="extensions address">${icon('copy', 15)}Copy</button></div>`)}
+            ${step(2, 'Load it', `<p>Press <b>Load unpacked</b> and choose this folder, which is already on your computer:</p>
+              <div class="xaddr"><code>${path}</code><button type="button" class="btn quiet" data-copytext="${path}" data-copyname="folder path">${icon('copy', 15)}Copy</button></div>
+              <p style="margin:10px 0 0">Setting up another computer? <a href="/extension.zip" download>Download it as a zip</a>.</p>`)}
+          </ol></details>
+        <p class="meta small" style="margin:0">For Chrome, Edge, Brave and Arc. A one-press install with no steps at all is only possible from the Chrome Web Store. The extension reads the job you open on the job sites it knows, and any other page only when you press its icon. What it reads goes to Jhunt on this computer and nowhere else.</p>`
 }
 function extDialog() {
   extDraw(); $('extDlg').showModal(); extCheck()
@@ -3155,7 +3173,7 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
@@ -3163,6 +3181,8 @@ document.addEventListener('click', (e) => {
   if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON') render(true); return } // a link changes the page itself
   if ('extdlg' in d) { e.preventDefault(); return extDialog() }
   if ('extcheck' in d) return extCheck('asked')
+  if ('extauto' in d) return extSetup(t)
+  if ('extmanual' in d) { extAuto = ''; extManual = true; return extDraw() }
   if (d.followup) return followupDialog(d.followup)
   if (d.fu) return followupDo(d.fu, t)
   if (d.addcontact || d.rmcontact) {

@@ -376,6 +376,7 @@ test('your data can be taken out as CSV, JSON, the database or a full backup, ne
     assert.throws(() => restore(path.join(dir, 'data.json'), data), /not a Jhunt backup/)
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   assert.equal(await status(fetch(`${base}/api/export/passwords`)), 404)
+  assert.equal(await status(post('/api/extension/setup', { browser: 'chrome' }, { Origin: 'https://evil.example' })), 403) // only this page may have a browser opened
   const zip = await fetch(`${base}/extension.zip`), bytes = Buffer.from(await zip.arrayBuffer()) // the browser extension, as a download
   assert.deepEqual([zip.status, zip.headers.get('content-disposition'), bytes.subarray(0, 2).toString()], [200, 'attachment; filename="jhunt-extension.zip"', 'PK'])
   assert.ok(bytes.includes('manifest.json') && bytes.includes('content.js'))
