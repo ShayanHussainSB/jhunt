@@ -3,8 +3,9 @@
 // The body of this function is the same as grabJob in dashboard/index.html (the Save to Jhunt bookmark);
 // test/page.test.js keeps the two the same.
 function jhuntGrab() {
-  const q = (sel) => { for (const s of sel.split('|')) { const e = document.querySelector(s); if (e && e.innerText.trim()) return e.innerText.trim() } return '' }
-  const tx = (h) => String(h || '').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|li|h\d|ul|ol)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+  // html: keep the list marks of a posting ("- TypeScript"), which the plain text of a page drops; the script check reads requirements by them
+  const q = (sel, html) => { for (const s of sel.split('|')) { const e = document.querySelector(s); if (e && e.innerText.trim()) return html ? tx(e.innerHTML) : e.innerText.trim() } return '' }
+  const tx = (h) => String(h || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|li|h\d|ul|ol)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim()
   let ld = null
   for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
@@ -30,8 +31,8 @@ function jhuntGrab() {
     location: q('.job-details-jobs-unified-top-card__primary-description-container .tvm__text|.job-details-jobs-unified-top-card__bullet|.topcard__flavor--bullet|[data-testid="inlineHeader-companyLocation"]|[data-testid="job-location"]')
       || (ld ? [ld.jobLocationType === 'TELECOMMUTE' ? 'Remote' : ld.jobLocationType, ...[ld.applicantLocationRequirements].flat().map((x) => x && (x.name || x)),
         ...[ld.jobLocation].flat().map((l) => l && l.address && l.address.addressCountry && (l.address.addressCountry.name || l.address.addressCountry))].filter((x) => typeof x === 'string' && x).join(', ') : ''),
-    description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text') || tx(ld && ld.description)
-      || q('[class*="jobs-description" i]|[class*="job-description" i]|[class*="jobDescription"]|[id*="job-description" i]|[data-testid*="description" i]|[class*="description" i]'),
+    description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text', 1) || tx(ld && ld.description)
+      || q('[class*="jobs-description" i]|[class*="job-description" i]|[class*="jobDescription"]|[id*="job-description" i]|[data-testid*="description" i]|[class*="description" i]', 1),
     posted: (ld && ld.datePosted) || '', url: location.href,
   }
   const li = location.href.match(/currentJobId=(\d+)|\/jobs\/view\/(\d+)/)
