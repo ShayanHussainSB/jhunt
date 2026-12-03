@@ -1,18 +1,21 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" alt="" width="72" height="72">
+
 # Jhunt
 
 **Your job hunt, run from your own computer.**
 
-Jhunt finds fresh jobs, scores each one honestly against what you have really done,<br>
-tailors an ATS resume and cover letter for the ones worth it, and tracks every application.
+Jhunt is a free, open-source job search dashboard. It finds fresh jobs, scores each one honestly<br>
+against what you have really done, tailors an ATS resume and cover letter for the ones worth it,<br>
+and tracks every application. It never applies for you.
 
 [![Tests](https://github.com/ShayanHussainSB/jhunt/actions/workflows/test.yml/badge.svg)](https://github.com/ShayanHussainSB/jhunt/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 22.13 or newer](https://img.shields.io/badge/node-%E2%89%A5%2022.13-brightgreen.svg)
 ![One dependency](https://img.shields.io/badge/dependencies-1-informational.svg)
 
-[Quick start](#quick-start) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Is it for you?](#is-jhunt-for-you) · [Questions](#questions-people-ask) · [Contributing](CONTRIBUTING.md)
 
 <img src="docs/images/overview.png" alt="The Jhunt overview page: what needs you today, your pipeline, and your top picks" width="900">
 
@@ -169,6 +172,38 @@ Open Claude Code in this folder and say what you want; `CLAUDE.md` maps it to th
 | GitHub numbers say "public data only" | `gh auth login` with your account, then Refresh numbers on Profile > GitHub |
 | A fetch adds nothing | Loosen the title words or places in the Fetch new jobs dialog, or raise "Posted within". For work that is rarely remote, use Search with AI |
 | The page says the server is not running | Start it with `npm start` and reload |
+
+## Is Jhunt for you?
+
+There are good free tools for a job search, and they make different choices. An honest map:
+
+| If you want | Look at | How Jhunt differs |
+|---|---|---|
+| A bot that applies to hundreds of jobs while you sleep | [AIHawk](https://github.com/feder-cr/Jobs_Applier_AI_Agent) | Jhunt never applies for you. It helps you send fewer, better applications, and you press submit yourself. |
+| An agent toolkit you drive from the terminal | [career-ops](https://github.com/career-ops-hq/career-ops), [ai-job-search](https://github.com/ai-job-search-dev/ai-job-search) | Both are far more widely used than Jhunt. Jhunt puts a dashboard on the same kind of agent, and its fetch and first score use no AI at all. |
+| A self-hosted app you run with Docker | [Dossier](https://github.com/AienTech/dossier), [JobOps](https://github.com/DaKheera47/job-ops), [JobSync](https://github.com/Gsync/jobsync) | Jhunt needs no containers and no database server: Node, Python, and one folder of data. |
+| Only a resume builder | [Reactive Resume](https://github.com/reactive-resume/reactive-resume), [Resume Matcher](https://github.com/srbhr/Resume-Matcher) | Jhunt's editor is simpler, and it sits inside the whole search: finding, scoring, tailoring and tracking. |
+| A hosted tracker with a company behind it | Teal, Huntr | Those keep your data on their servers and charge for the full product. Jhunt is free, and your data stays on your computer. |
+
+Choose Jhunt if you want one calm place for the whole search, on your own machine, with an AI that is not allowed to make things up about you.
+
+## Questions people ask
+
+**Is it really free?** Yes. The code is MIT licensed and there is nothing to buy. The AI work runs through an agent program on your own plan, and the job fetch and the first score use no AI.
+
+**Does it apply to jobs for me?** No, and it never will. It prepares the resume, the cover letter and your answers; you apply on the company's site.
+
+**Does my resume leave my computer?** Nothing is sent to us, because there is no "us" to send it to. When you ask for AI work, the agent you chose sends what it reads to its own provider, as it does for everything else you use it for.
+
+**Do I need an API key?** No. It uses Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use them. A key is optional, for quicker text answers.
+
+**What works without any AI?** Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.
+
+**Is it only for software jobs?** No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark.
+
+**Does it scrape LinkedIn or Indeed?** No. The bookmark saves the one job page you are reading, when you click it.
+
+**Will an ATS read the resumes?** They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably.
 
 ## Documentation
 
