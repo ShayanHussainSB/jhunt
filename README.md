@@ -86,6 +86,8 @@ Or let Jhunt do most of it: the **Extension** card in the dashboard's side bar h
 
 In Firefox, run `npm run extension`, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and choose `dist/firefox/manifest.json`. Firefox keeps an add-on loaded this way until it restarts; a lasting install needs the add-on to be on Mozilla's add-on site. `npm run extension` also writes `dist/jhunt-chrome.zip` and `dist/jhunt-firefox.zip`, the files the two stores take.
 
+**On the application form.** When a job has a tailored resume and you open its application form, the panel becomes an apply kit: it attaches the resume to the form's upload box, fills the box you clicked with your name, email or a link, holds the cover letter, and answers a form question from your saved answers or with your AI. It says which job it thinks the form is for and why (the job you came from, an address you used before, or its title and company), asks when it cannot tell, and never treats the form as a new job. It fills only what you press and never sends the form.
+
 Jhunt must be running for it to save anything. The extension reads the job you open on the job sites it lists, and any other page only when you press its icon. What it reads goes to Jhunt on your own computer and nowhere else. Where a site hides the title or company from it, it asks you to type them. If you start Jhunt on another `PORT`, change the address at the top of `extension/background.js` and in `extension/manifest.json`.
 
 ### Updating and backing up

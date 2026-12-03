@@ -6,6 +6,7 @@ const store = require('../../store')
 const { score, has } = require('../../tools/fetch_jobs.js')
 const { analyze, evidence, lines } = require('../../tools/score_jobs.js')
 const { atsKeywords, atsReport } = require('../../tools/ats.js')
+const { findJob } = require('../services/extension.js')
 const { spawnSync } = require('node:child_process')
 const agents = require('../services/agents.js')
 const runner = require('../services/runner.js')
@@ -103,10 +104,12 @@ function saveJob(b) {
 // A posting you saved with the Save to Jhunt bookmark, from any job page.
 router.post('/api/addjob', json, (req, res) => { const [code, body] = saveJob(req.body); res.status(code).json(body) })
 
-// Is the job at this link in your list, and where does it stand? Asked by the browser extension on a job page.
+// One job as the browser extension shows it.
+const brief = (j) => ({ id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) })
+// Is the job on this page in your list, and where does it stand? Asked by the browser extension.
 router.post('/api/lookup', json, (req, res) => {
-  const keys = store.keysOf({ url: String(req.body.url || '') }), j = keys.length ? store.jobs.list().find((x) => store.keysOf(x).some((k) => keys.includes(k))) : null
-  res.json({ job: j ? { id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) } : null })
+  const [j, how] = findJob({ url: String(req.body.url || ''), title: String(req.body.title || ''), company: String(req.body.company || '') })
+  res.json({ job: j ? brief(j) : null, how })
 })
 
 // What the browser extension shows on a job page before anything is saved: the free script check's reading of the
@@ -115,9 +118,8 @@ router.post('/api/lookup', json, (req, res) => {
 router.post('/api/insight', json, (req, res) => {
   const b = req.body, f = (k, n) => String(b[k] || '').replace(/\s+/g, ' ').trim().slice(0, n)
   const job = { title: f('title', 200), company: f('company', 120), location: f('location', 200), url: f('url', 1000) }
-  const text = String(b.description || '').slice(0, 40000), keys = store.keysOf(job)
-  const j = keys.length ? store.jobs.list().find((x) => store.keysOf(x).some((k) => keys.includes(k))) : null
-  const listed = j ? { id: j.id, title: j.title, company: j.company, status: j.status, fit: j.fit ?? null, scoredBy: j.scoredBy || '', notFit: j.notFit || '', resume: hasResume(j.id) } : null
+  const text = String(b.description || '').slice(0, 40000), [j] = findJob(job)
+  const listed = j ? brief(j) : null
   if (!job.title || text.trim().length < 200) return res.json({ listed, thin: true })
   const ev = evidence(), r = analyze(lines(text), job, ev)
   const resume = readText(path.join(store.masterDir(), 'resume.md')).toLowerCase()
@@ -172,4 +174,4 @@ router.post('/api/assist', json, async (req, res) => {
   res.status(code).json(body)
 })
 
-module.exports = { router, application }
+module.exports = { router, application, brief }

@@ -264,7 +264,7 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   // The browser extension may save a job, look one up and start a tailored resume, and nothing else; no other extension may do anything.
   const ext = { Origin: 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide' }
   assert.deepEqual((await (await post('/api/lookup', { url: 'https://www.initech.example/jobs/1?utm=x' }, ext)).json()).job, { id: 'initech-data-analyst', title: 'Data Analyst', company: 'Initech', status: s.jobs.find((x) => x.id === saved.id).status, fit: j.fit, scoredBy: 'rules', notFit: j.notFit || '', resume: false })
-  assert.deepEqual(await (await post('/api/lookup', { url: 'https://nowhere.example/jobs/9' }, ext)).json(), { job: null })
+  assert.deepEqual(await (await post('/api/lookup', { url: 'https://nowhere.example/jobs/9' }, ext)).json(), { job: null, how: '' })
   assert.deepEqual(await (await post('/api/addjob', { title: 'Data Analyst', company: 'Initech', url: 'https://initech.example/jobs/1' }, ext)).json(), { id: 'initech-data-analyst', existed: true })
   const thin = await (await post('/api/insight', { title: 'Data Analyst', company: 'Initech', url: 'https://initech.example/jobs/1', description: 'short' }, ext)).json()
   assert.deepEqual([thin.thin, thin.listed.id], [true, 'initech-data-analyst']) // too little text to judge, but it knows the job is listed
@@ -280,7 +280,24 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.equal(await status(post('/api/lookup', { url: 'https://initech.example/jobs/1' }, fox)), 403)
   assert.equal(await status(post('/api/lookup?ext=wrong', { url: 'https://initech.example/jobs/1' }, fox)), 403)
   assert.equal((await (await post(`/api/lookup?ext=${token}`, { url: 'https://initech.example/jobs/1' }, fox)).json()).job.id, 'initech-data-analyst')
-  assert.equal(await status(post(`/api/profile?ext=${token}`, { fields: [] }, fox)), 403) // the pass opens the same four things, no more
+  assert.equal(await status(post(`/api/profile?ext=${token}`, { fields: [] }, fox)), 403) // the pass opens what an extension may ask for, no more
+  // A posting on one site sends you to another to apply. The form's address is not the job's, so the job is found by
+  // its title and company, and once you say "this is that job" the new address is remembered.
+  const form = 'https://jobs.initech-careers.example/apply/4411'
+  assert.deepEqual(await (await post('/api/lookup', { url: form }, ext)).json(), { job: null, how: '' })
+  const named = await (await post('/api/lookup', { url: form, title: 'Data Analyst', company: 'Initech, Inc.' }, ext)).json()
+  assert.deepEqual([named.job.id, named.how], ['initech-data-analyst', 'title'])
+  assert.equal(await status(post('/api/ext/link', { id: 'initech-data-analyst', url: 'javascript:alert(1)' }, ext)), 400)
+  assert.equal(await status(post('/api/ext/link', { id: 'initech-data-analyst', url: form }, ext)), 200)
+  assert.deepEqual((await (await post('/api/lookup', { url: `${form}?step=2` }, ext)).json()).how, 'address')
+  // what you send for that job, and nothing about any other
+  const kit = await (await post('/api/ext/kit', { id: 'initech-data-analyst' }, ext)).json()
+  assert.deepEqual([kit.job.id, kit.pdf, Array.isArray(kit.details), Array.isArray(kit.answers), Object.keys(kit).sort().join()], ['initech-data-analyst', '', true, true, 'answers,cover,details,job,pdf,pdfName'])
+  assert.equal(await status(post('/api/ext/kit', { id: '../master' }, ext)), 404)
+  assert.ok((await (await post('/api/ext/jobs', {}, ext)).json()).jobs.some((x) => x.id === 'initech-data-analyst'))
+  assert.equal(await status(post('/api/ext/applied', { id: 'initech-data-analyst' }, ext)), 200)
+  assert.deepEqual([store.jobs.get('initech-data-analyst').status, store.jobs.get('initech-data-analyst').appliedAt], ['applied', new Date().toISOString().slice(0, 10)])
+  store.jobs.update('initech-data-analyst', { status: 'recommended' })
   assert.equal(await status(post(`/api/lookup?ext=${token}`, { url: 'https://initech.example/jobs/1' }, { Origin: 'https://evil.example' })), 403) // and only for an extension
 })
 

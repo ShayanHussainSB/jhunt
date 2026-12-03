@@ -4,9 +4,12 @@ const store = require('../../store')
 
 // The extension loaded from extension/ in Chrome, Edge, Brave or Arc: the key in its manifest fixes this address.
 const ORIGIN = 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide'
-// The four things an extension may ask for, and no more: save the job you are reading, ask whether a job is listed,
-// have a posting read (nothing is stored), and start a tailored resume.
-const MAY = ['/api/addjob', '/api/lookup', '/api/insight', '/api/run']
+// What an extension may ask for, and no more. On a job's page: save the job you are reading, ask whether a job is
+// listed, have a posting read (nothing is stored), and start a tailored resume. On an application form: get what you
+// send for one job (its resume, cover letter and your details), list your open jobs to pick from, remember that this
+// address belongs to a job, have a form question answered, and mark the job applied. It cannot read or change your
+// profile, your other jobs, or anything else.
+const MAY = ['/api/addjob', '/api/lookup', '/api/insight', '/api/run', '/api/answer', '/api/ext/kit', '/api/ext/jobs', '/api/ext/link', '/api/ext/applied']
 
 // The pass. Firefox gives an extension a new address on every computer, so its address cannot be known ahead. The
 // dashboard page hands the pass to the extension in the same browser (extension/dash.js), and a request that carries
@@ -24,4 +27,17 @@ function allowed(req) {
   return origin === ORIGIN || (/^(moz|chrome)-extension:\/\/[\w-]+$/.test(origin) && typeof req.query.ext === 'string' && same(req.query.ext, token()))
 }
 
-module.exports = { ORIGIN, MAY, token, allowed }
+// Which of your jobs is this page about? A job is known by its own address, by any other address you confirmed for
+// it (a posting on LinkedIn sends you to the company's own site to apply), or by its title and company.
+// Returns [job, how] where how is 'address', 'title' or ''.
+function findJob({ url, title, company } = {}) {
+  const jobs = store.jobs.list(), urlKeys = (u) => store.keysOf({ url: u }).filter((k) => k.startsWith('url:'))
+  const mine = urlKeys(url)
+  const byAddress = mine.length ? jobs.find((j) => [j.url, ...(Array.isArray(j.links) ? j.links : [])].some((u) => urlKeys(u).some((k) => mine.includes(k)))) : null
+  if (byAddress) return [byAddress, 'address']
+  const named = store.keysOf({ title, company }).filter((k) => k.startsWith('job:'))
+  const byName = named.length ? jobs.find((j) => store.keysOf(j).some((k) => named.includes(k))) : null
+  return byName ? [byName, 'title'] : [null, '']
+}
+
+module.exports = { ORIGIN, MAY, token, allowed, findJob }

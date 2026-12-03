@@ -5,7 +5,9 @@ const { spawn } = require('node:child_process')
 const express = require('express')
 const extension = require('../services/extension.js')
 const { build } = require('../../tools/build_extension.js')
-const { ROOT, json } = require('../lib.js')
+const { ROOT, json, jobName, today, remember } = require('../lib.js')
+const store = require('../../store')
+const { application, brief } = require('./applications.js')
 
 const router = express.Router()
 const kind = (b) => (b === 'firefox' ? 'firefox' : 'chrome')
@@ -41,6 +43,37 @@ router.post('/api/extension/setup', json, (req, res) => {
     if (!opened) return res.status(502).json({ error: `Jhunt could not open ${app}. Follow the steps below instead.` })
     res.json({ ok: true, browser: app, folder, path: target })
   })
+})
+
+// ---- On an application form: what you send for one job, in one answer. The resume itself is fetched as a file.
+const linkish = (v) => /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v) && !/^\d/.test(v)
+router.post('/api/ext/kit', json, (req, res) => {
+  const a = typeof req.body.id === 'string' ? application(req.body.id) : null, j = a && store.jobs.get(req.body.id)
+  if (!j) return res.status(404).json({ error: 'That job is not in your list.' })
+  const p = store.profile.read()
+  res.json({ job: brief(j), cover: a.cover, pdf: a.resume && a.pdf ? `/files/${j.id}/${encodeURIComponent(a.pdf)}` : '', pdfName: a.pdf || '',
+    details: p.fields.filter((f) => (f.value || '').trim()).map((f) => { const v = f.value.trim(); return { label: f.label, value: v, full: linkish(v) ? `https://${v}` : v } }),
+    answers: p.answers.filter((x) => (x.question || '').trim() && (x.answer || '').trim()).map((x) => ({ question: x.question, answer: x.answer })) })
+})
+// Your open jobs, the ones with a resume ready first: for picking the job a form belongs to when the page does not say.
+router.post('/api/ext/jobs', json, (req, res) => {
+  const rank = { ready: 0, recommended: 1, applied: 2, interview: 3 }
+  res.json({ jobs: store.jobs.list().filter((j) => j.status in rank && !j.notFit).sort((x, y) => rank[x.status] - rank[y.status] || (y.fit ?? 0) - (x.fit ?? 0)).slice(0, 40).map(brief) })
+})
+// "This address is that job's": remembered, so the form is recognised the next time without asking.
+router.post('/api/ext/link', json, (req, res) => {
+  const j = typeof req.body.id === 'string' ? store.jobs.get(req.body.id) : null, url = String(req.body.url || '').slice(0, 1000)
+  if (!j) return res.status(404).json({ error: 'That job is not in your list.' })
+  if (!/^https?:\/\//.test(url) || !URL.canParse(url)) return res.status(400).json({ error: 'Not a web address.' })
+  const links = [...new Set([...(Array.isArray(j.links) ? j.links : []), url])].filter((u) => u !== j.url).slice(-10)
+  store.jobs.update(j.id, { links })
+  res.json({ ok: true })
+})
+router.post('/api/ext/applied', json, (req, res) => {
+  const j = typeof req.body.id === 'string' ? store.jobs.get(req.body.id) : null
+  if (!j) return res.status(404).json({ error: 'That job is not in your list.' })
+  if (j.status !== 'applied') { store.jobs.update(j.id, { status: 'applied', appliedAt: today() }); remember(`${jobName(j)} marked applied`, j.id) }
+  res.json({ ok: true })
 })
 
 module.exports = { router }
