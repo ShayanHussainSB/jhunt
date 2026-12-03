@@ -5,7 +5,8 @@ const express = require('express')
 const store = require('../../store')
 const { score, has } = require('../../tools/fetch_jobs.js')
 const { analyze, evidence, lines } = require('../../tools/score_jobs.js')
-const { atsKeywords } = require('../../tools/ats.js')
+const { atsKeywords, atsReport } = require('../../tools/ats.js')
+const { spawnSync } = require('node:child_process')
 const agents = require('../services/agents.js')
 const runner = require('../services/runner.js')
 const assist = require('../services/assist.js')
@@ -13,7 +14,7 @@ const { answerPrompt } = require('../services/prompts.js')
 const { TEMPLATES, templateOf, pdfPages, pdfOf, rebuildPdf } = require('../services/pdf.js')
 const { trash } = require('../services/cleanup.js')
 const { readLink } = require('../services/link.js')
-const { json, readText, jobName, today, remember, hasResume } = require('../lib.js')
+const { ROOT, json, readText, jobName, today, remember, hasResume } = require('../lib.js')
 
 // Everything the review-and-apply page needs for one job. Keywords come from the agent's list when it wrote one.
 function application(id) {
@@ -123,6 +124,23 @@ router.post('/api/insight', json, (req, res) => {
   const asked = atsKeywords(text, job), have = asked.filter((k) => has(resume, k.toLowerCase()))
   res.json({ listed, fit: r.fit, verdict: r.verdict, matches: r.matches, gaps: r.gaps, notFit: r.notFit || '',
     ats: asked.length >= 4 && resume ? { pct: Math.round(have.length / asked.length * 100), have: have.length, of: asked.length, missing: asked.filter((k) => !have.includes(k)).slice(0, 8) } : null })
+})
+
+// The full ATS check, in one press: the saved resume's PDF is rebuilt if it is missing or older than the resume, read
+// back as text the way an ATS reads it, and weighed with the keywords, the job title and the years the posting asks for.
+router.post('/api/ats', json, (req, res) => {
+  const id = req.body.id, job = typeof id === 'string' ? store.jobs.get(id, { full: true }) : null, dir = job && store.appDir(id)
+  if (!job || !hasResume(id)) return res.status(404).json({ error: 'No resume for that job yet.' })
+  const md = path.join(dir, 'resume.md'), age = (f) => { try { return fs.statSync(f).mtimeMs } catch { return 0 } }
+  let pdf = pdfOf(id), built = null
+  if (!pdf || age(path.join(dir, pdf)) < age(md)) { built = rebuildPdf(id); pdf = pdfOf(id) }
+  const file = pdf ? path.join(dir, pdf) : '', read = file ? spawnSync('python3', [path.join(ROOT, 'tools/pdf_text.py'), file], { encoding: 'utf8', timeout: 60e3 }) : null
+  const byAi = Array.isArray(job.keywords) && job.keywords.length > 0
+  const report = atsReport({ resume: readText(md), pdfText: read && read.status === 0 ? read.stdout : null, pages: file ? pdfPages(file) : 0, job,
+    keywords: (byAi ? job.keywords.map(String) : atsKeywords(job.description, job)).slice(0, 60), years: evidence().years })
+  // why the PDF could not be read back, in words: no PDF could be built, or the reader's library is not installed
+  if (!report.pdf.read) report.pdf.why = !file ? (built?.message || 'The PDF could not be built.') : /pypdf/.test(read?.stderr || '') ? 'Reading the PDF back needs python3 with pypdf (pip install -r requirements.txt).' : 'The PDF could not be read back.'
+  res.json({ ...report, keywordsBy: byAi ? 'ai' : 'script', checkedAt: new Date().toISOString() })
 })
 
 // A job link you pasted. The job is listed straight away when its page can be read, so you see it before any AI run

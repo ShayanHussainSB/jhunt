@@ -162,3 +162,21 @@ test('ATS keywords are read from the posting with no AI: what it needs first, na
   assert.deepEqual(atsKeywords('# Registered Nurse\nSt Mary\nRequirements\n- Active RN licence with BLS and ACLS certification\n- Two years in a step-down unit using Epic for charting', { known: [] }), ['RN', 'BLS', 'ACLS', 'Epic'])
   assert.deepEqual(atsKeywords('', {}), [])
 })
+
+test('the full ATS check weighs keywords by where they are, and reads the PDF back', () => {
+  const { atsReport } = require('../tools/ats.js')
+  const job = { title: 'Senior Backend Engineer', description: '# Senior Backend Engineer\nContoso\nRequirements\n- 5+ years with TypeScript and PostgreSQL\n- Experience with Kafka\nNice to have\n- Kubernetes' }
+  const resume = '# Ada Example\nBackend Engineer\nada@example.com\n## Summary\nBackend engineer who builds billing services.\n## Experience\n### Engineer, Fabrikam\n- Built billing services in TypeScript\n## Skills\n- PostgreSQL, Docker\n## Education\n- BSc'
+  const keywords = ['TypeScript', 'PostgreSQL', 'Kafka', 'Kubernetes']
+  const r = atsReport({ resume, pdfText: 'Ada Example\nBackend Engineer ada@example.com\nSummary\nBackend engineer who builds billing services.\nExperience\nEngineer, Fabrikam\nBuilt billing services in Type-\nscript\nSkills PostgreSQL, Docker\nEducation BSc', pages: 1, job, keywords, years: 6 })
+  assert.deepEqual(r.keywords.map((k) => [k.word, k.need, k.where]), [['TypeScript', true, 'bullet'], ['PostgreSQL', true, 'listed'], ['Kafka', true, 'missing'], ['Kubernetes', false, 'missing']])
+  const part = Object.fromEntries(r.parts.map((p) => [p.key, [p.got, p.of]]))
+  assert.deepEqual(part, { keywords: [27, 60], pdf: [20, 20], title: [10, 10], years: [10, 10] }) // (2*1 + 2*0.6) of 7 weighted; a word broken across lines in the PDF still reads
+  assert.equal(r.score, 67)
+  assert.ok(r.fixes[0].startsWith('Required and missing: Kafka.') && r.fixes[1].startsWith('Only listed, never shown in your work: PostgreSQL.'), r.fixes.join(' | '))
+  // a PDF that lost its text, and a posting that asks for more years than the profile states
+  const bad = atsReport({ resume, pdfText: 'Ada', pages: 3, job: { ...job, description: job.description.replace('5+', '10+') }, keywords, years: 6 })
+  assert.ok(bad.pdf.problems.length >= 4 && bad.fixes[0].includes('almost no text'), bad.pdf.problems.join(' | '))
+  assert.deepEqual(bad.parts.find((p) => p.key === 'years').got, 6)
+  assert.equal(atsReport({ resume, job, keywords, years: 0 }).parts.some((p) => p.key === 'pdf' || p.key === 'years'), false) // what is not known is left out, not counted against you
+})

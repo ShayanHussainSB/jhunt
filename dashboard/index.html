@@ -802,6 +802,10 @@
   @media (max-width: 640px) { .xfeat { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1000px) { .side a.extcard { margin: 0; padding: 7px 10px; background: none; border: 0; } .ec-id > span, .ec-go { display: none; } .ec-ic { width: 28px; height: 28px; } }
   #fuDlg { width: min(640px, 94vw); } #fuText { font-size: 14.5px; line-height: 1.55; }
+  .atsparts { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; } .atsparts li > div:first-child { display: flex; justify-content: space-between; font-size: 14px; } .atsparts span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .atsparts p { margin: 4px 0 0; font-size: 13px; color: var(--muted); } .atsbar { height: 7px; border-radius: 4px; box-shadow: var(--inset); margin-top: 5px; overflow: hidden; } .atsbar i { display: block; height: 100%; border-radius: 4px; background: currentColor; }
+  .atsparts .strong .atsbar { color: var(--strong); } .atsparts .try .atsbar { color: var(--try); } .atsparts .weak .atsbar { color: var(--weak); } .ats b.weak { color: var(--weak); }
+  .atsfix { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
   .ats .rd-top b { font-size: 17px; } .atswas { display: block; font-size: 13px; font-weight: 600; margin: 1px 0 3px; } .atswas.strong { color: var(--strong); } .atswas.weak { color: var(--weak); } .tabs .n.strong { color: var(--strong); } .tabs .n.try { color: var(--try); } .tabs .n.weak { color: var(--weak); } [data-atab] .n { margin-left: 6px; font-weight: 600; }
   .viewsw { margin-right: 10px; } .viewsw button { display: inline-flex; align-items: center; gap: 6px; } .viewsw button[aria-pressed=true] { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
   .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding: 4px 4px 14px; align-items: start; }
@@ -1632,6 +1636,32 @@ function secCard(s) {
     <div class="row"><button type="button" class="btn quiet" data-move="-1">Move up</button><button type="button" class="btn quiet" data-move="1">Move down</button><button type="button" class="btn quiet" data-rmsec>${icon('x', 14)}Remove section</button></div></details>`
 }
 const atsPct = (md) => { const kw = APP?.keywords || [], hay = md.toLowerCase(); return kw.length ? Math.round(kw.filter((k) => mentions(hay, k)).length / kw.length * 100) : null }
+// The ATS card at the top of Tips. Before the full check it shows the live keyword match; after it, the weighed score
+// with what each part earned and what to fix first.
+function atsCard(md, have, miss, pct, was, atsWord) {
+  const R = APP.ats, stale = R && APP.atsFor !== md, tone = (n) => n >= 75 ? 'strong' : n >= 50 ? 'try' : 'weak'
+  const run = (label) => `<div class="row" style="margin-top:14px"><button type="button" class="btn primary" data-atsrun>${icon('target', 16)}${label}</button><span class="meta small grow">One press: saves your edits, rebuilds the PDF, reads it back the way an ATS does, and scores it. No AI.</span></div>`
+  if (!R) return `<section class="ats card pad">${pct === null ? `<div class="rd-top" style="margin:0"><span class="tile">${icon('target', 22)}</span><div><b>ATS check</b><span class="meta small">No keyword list for this job yet, but the PDF can still be read back and checked.</span></div></div>`
+    : `<div class="rd-top" style="margin:0">${pctRing(pct, 64, 'ATS keyword match')}<div><b>ATS keyword match: ${pct}%</b>${was !== null && was !== pct ? `<span class="atswas ${pct > was ? 'strong' : 'weak'}">${pct > was ? 'Up' : 'Down'} from ${was}% on your master resume</span>` : ''}
+        <span class="meta small">${have.length} of ${APP.keywords.length} keywords from the posting are in your resume. ${atsWord}</span></div></div>
+      <p class="meta small" style="margin:10px 0 0">${APP.keywordsBy === 'ai' ? 'Keywords listed by your AI agent when it tailored this resume.' : 'Keywords read from the posting by the free script, no AI.'} This number moves as you edit; nothing here changes your resume.</p>`}
+    ${run('Run the full ATS check')}</section>`
+  return `<section class="ats card pad"><div class="rd-top" style="margin:0">${R.score === null ? `<span class="tile">${icon('target', 22)}</span>` : pctRing(R.score, 64, 'ATS score')}<div><b>ATS score${R.score === null ? '' : `: ${R.score} out of 100`}</b>
+      <span class="meta small">${stale ? '<b class="weak">You have edited since this check. Run it again.</b>' : `Checked ${since(new Date(R.checkedAt).getTime())}. ${R.score >= 75 ? 'Strong: this should pass a keyword filter and parse cleanly.' : R.score >= 50 ? 'Fair: the fixes below would lift it.' : 'Low: start with the first fix below.'}`}</span></div></div>
+    <ul class="atsparts">${R.parts.map((p) => `<li class="${tone(100 * p.got / p.of)}"><div><b>${esc(p.name)}</b><span>${p.got} of ${p.of}</span></div><div class="atsbar"><i style="width:${100 * p.got / p.of}%"></i></div><p>${esc(p.note)}</p></li>`).join('')}</ul>
+    ${R.pdf.read ? '' : `<p class="meta small" style="margin:10px 0 0">${icon('warn', 15, 'try')} The PDF was not read back: ${esc(R.pdf.why || 'it could not be opened')}</p>`}
+    ${R.fixes.length ? `<h4 class="lbl" style="margin:14px 0 6px">Fix first</h4><ol class="atsfix">${R.fixes.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : '<p class="meta small" style="margin:12px 0 0">Nothing to fix. Send it.</p>'}
+    ${run('Run it again')}</section>`
+}
+async function atsRun(btn) {
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Checking…'
+  try {
+    if (dirty) { const text = editorMd(), r = await api('/api/appfile', { id: APP.id, name: 'resume.md', text }); APP.resume = text; APP.pdfPages = r.pages; setDirty(false) } // the check is of the saved resume, so unsaved edits are saved first
+    APP.ats = await api('/api/ats', { id: APP.id }); APP.atsFor = editorMd()
+    toast(APP.ats.score === null ? 'Checked' : `ATS score: ${APP.ats.score} out of 100`)
+  } catch (err) { toast(err.message) }
+  liveUpdate()
+}
 function tipsHtml(j, md) {
   const hay = md.toLowerCase(), have = APP.keywords.filter((k) => mentions(hay, k)), miss = APP.keywords.filter((k) => !have.includes(k))
   const bullets = md.split('\n').filter((l) => l.startsWith('- ')), noNum = bullets.filter((b) => !/\d/.test(b)), long = bullets.filter((b) => b.length > 260)
@@ -1656,10 +1686,7 @@ function tipsHtml(j, md) {
   const chips = (cls, items) => `<ul class="kw ${cls}">${items.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`
   // How many of the posting's keywords the resume holds: what an applicant tracking system's filter looks for first.
   const pct = atsPct(md), was = j && APP.master ? atsPct(APP.master) : null, atsWord = pct >= 75 ? 'Strong. Most keyword filters will let this through.' : pct >= 50 ? 'Fair. Add the missing ones that are true for you.' : 'Low. A keyword filter may drop this before a person reads it.'
-  return `${pct === null ? '' : `<section class="ats card pad"><div class="rd-top" style="margin:0">${pctRing(pct, 64, 'ATS keyword match')}<div><b>ATS keyword match: ${pct}%</b>${was !== null && was !== pct ? `<span class="atswas ${pct > was ? 'strong' : 'weak'}">${pct > was ? 'Up' : 'Down'} from ${was}% on your master resume</span>` : ''}
-      <span class="meta small">${have.length} of ${APP.keywords.length} keywords from the posting are in your resume. ${atsWord}</span></div></div>
-      <p class="meta small" style="margin:10px 0 0">${APP.keywordsBy === 'ai' ? 'Keywords listed by your AI agent when it tailored this resume.' : 'Keywords read from the posting by the free script, no AI. The score moves as you edit; nothing here changes your resume.'}</p>
-      ${miss.length ? `<p class="meta small" style="margin:10px 0 0">Missing: ${esc(miss.slice(0, 8).join(', '))}${miss.length > 8 ? `, and ${miss.length - 8} more below` : ''}. It counts words only: add one only where it is true.</p>` : ''}</section>`}<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
+  return `${atsCard(md, have, miss, pct, was, atsWord)}<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
     <section><h2 class="sec">${icon('wand', 18)}What to change for this job</h2>
       ${j.tips?.length ? `<ul class="tips card pad">${j.tips.map((t) => `<li>${icon('wand', 20, 'none')}<span>${esc(t)}</span></li>`).join('')}</ul>` : `<p class="hint">No advice yet for this job.</p>`}
       <div class="row" style="margin-top:12px"><button class="btn" data-score="${esc(j.id)}" ${busy('score', j.id)}>${qlabel('score', j.id, j.tips?.length ? 'Refresh advice with AI' : 'Get advice from AI')}</button><span class="meta small">Uses your agent's quota.</span></div></section>
@@ -1713,7 +1740,7 @@ function liveUpdate() {
   }
   refreshMinis(md)
   if ($('tipsPane')) $('tipsPane').innerHTML = tipsHtml(S.jobs.find((x) => x.id === APP.id), md)
-  const tipsTab = document.querySelector('[data-atab=tips]'), pct = atsPct(md) // the score is on the tab too, so it is seen from any section
+  const tipsTab = document.querySelector('[data-atab=tips]'), pct = APP.ats && APP.atsFor === md && APP.ats.score !== null ? APP.ats.score : atsPct(md) // the score is on the tab too, so it is seen from any section
   if (tipsTab && pct !== null) tipsTab.innerHTML = `Tips<span class="n ${pct >= 75 ? 'strong' : pct >= 50 ? 'try' : 'weak'}">${pct}%</span>`
   if ($('changesPane')) $('changesPane').innerHTML = changesHtml(md)
 }
@@ -3180,7 +3207,7 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
@@ -3188,6 +3215,7 @@ document.addEventListener('click', (e) => {
   if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON') render(true); return } // a link changes the page itself
   if ('extdlg' in d) { e.preventDefault(); return extDialog() }
   if ('extcheck' in d) return extCheck('asked')
+  if ('atsrun' in d) return atsRun(t)
   if ('extauto' in d) return extSetup(t)
   if ('extmanual' in d) { extAuto = ''; extManual = true; return extDraw() }
   if (d.followup) return followupDialog(d.followup)
