@@ -106,7 +106,7 @@
     const why = L?.notFit || ins.notFit, has = ins.matches || [], gaps = ins.gaps || [], a = ins.ats
     return `${head}
       ${typeof fit === 'number' ? `<div class="score">${ring(fit, fc)}<div><b class="${fc}">${word(fit)}</b><span class="m">${esc(ins.verdict || 'Scored in Jhunt.')}</span></div></div>`
-        : `<div class="note bad">${svg(P.warn)}<div><b>Not enough to score</b>Too little of the posting is on this page. Open the job itself, or select its text and press the Jhunt icon in the toolbar.</div></div>`}
+        : `<div class="note bad">${svg(P.warn)}<div><b>Not enough to score</b>Jhunt found ${(job?.description || '').length ? `only ${job.description.length} characters` : 'none'} of the posting's text on this page. Select the job's text with your mouse and press <b style="display:inline">Read my selection</b>, or open the job on its own page.</div></div><button class="btn wide" data-do="selection">Read my selection</button>`}
       ${why ? `<div class="note bad">${svg(P.warn)}<div><b>Check before you apply</b>${esc(why)}</div></div>` : ''}
       ${a ? `<div class="well ${cls(a.pct / 10)}"><h4>ATS keywords<span>${a.pct}%</span></h4><div class="bar"><i style="width:${a.pct}%"></i></div>
         <div class="m">Your resume has ${a.have} of the ${a.of} keywords this posting asks for.${a.missing.length ? ' Missing:' : ''}</div>${a.missing.length ? `<div class="kw">${a.missing.map((k) => `<span>${esc(k)}</span>`).join('')}</div>` : ''}</div>` : ''}
@@ -171,6 +171,7 @@
     if (d === 'formsave') { const v = (k) => root.querySelector(`[data-f=${k}]`).value.trim(); if (!v('title') || !v('company')) return set({ note: 'Both are needed.' }); save({ ...st.job, title: v('title'), company: v('company') }) }
     if (d === 'tailor') tailor()
     if (d === 'retry') { seenUrl = ''; set({ error: '' }); check() }
+    if (d === 'selection') { const j = grab(); if (!j || String(getSelection()).trim().length <= 200) return set({ note: 'Select more of the posting first: at least a few lines.' }); read(j) }
   })
   root.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS') mem('jhuntWhy', e.target.open ? '1' : '0') }, true) // the choice is kept from job to job
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.open && !st.form) { mem('jhuntFolded', '1'); set({ open: false }) } })

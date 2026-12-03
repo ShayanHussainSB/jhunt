@@ -2263,6 +2263,21 @@ function grabJob(D) {
   for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
     try { const d = JSON.parse(s.textContent); ld = [d].flat().flatMap((x) => (x && x['@graph']) || [x]).find((x) => x && /JobPosting/.test(x['@type'])) || ld } catch (e) {}
   }
+  // The posting's text when no part of the page is recognised by name. First the block under a heading such as
+  // "About the job"; failing that, the block of the page that is most plain reading text and least links and buttons.
+  const prose = () => {
+    const head = [...document.querySelectorAll('h1, h2, h3, h4, strong')].find((e) => /^(about the (job|role|position)|job description|full job description|about this (job|role)|the role|description|what you.ll do|responsibilities)$/i.test(e.textContent.trim()))
+    const busy = (e) => e.querySelectorAll('a, button, input, img, svg, nav, header, footer, form').length // links and controls: what a posting's own text has few of
+    for (let e = head && head.parentElement, i = 0; e && i < 5 && busy(e) * 60 < e.textContent.length; e = e.parentElement, i++) if (e.textContent.length > 300 && e.textContent.length < 30000) return tx(e.innerHTML)
+    let best = null, top = 0
+    for (const e of document.querySelectorAll('article, section, main div, div[class], div[id]')) {
+      const n = e.textContent.length
+      if (n < 300 || n > 30000 || e.querySelectorAll('li, p, br').length < 3) continue
+      const score = n / (1 + busy(e) * 60)
+      if (score > top) { top = score; best = e }
+    }
+    return best ? tx(best.innerHTML) : ''
+  }
   const sel = String(getSelection()).trim(), h = location.hostname, sp = new URLSearchParams(location.search)
   // Job sites rename the parts of their pages often. What a page calls itself changes far less: "Title | Company | LinkedIn",
   // "Company hiring Title in Place", "Title at Company". That is the fallback when no part of the page is recognised.
@@ -2284,7 +2299,7 @@ function grabJob(D) {
       || (ld ? [ld.jobLocationType === 'TELECOMMUTE' ? 'Remote' : ld.jobLocationType, ...[ld.applicantLocationRequirements].flat().map((x) => x && (x.name || x)),
         ...[ld.jobLocation].flat().map((l) => l && l.address && l.address.addressCountry && (l.address.addressCountry.name || l.address.addressCountry))].filter((x) => typeof x === 'string' && x).join(', ') : ''),
     description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text', 1) || tx(ld && ld.description)
-      || q('[class*="jobs-description" i]|[class*="job-description" i]|[class*="jobDescription"]|[id*="job-description" i]|[data-testid*="description" i]|[class*="description" i]', 1),
+      || q('[class*="jobs-description" i]|[class*="job-description" i]|[class*="jobDescription"]|[id*="job-description" i]|[data-testid*="description" i]', 1) || prose(),
     posted: (ld && ld.datePosted) || '', url: location.href,
   }
   const li = location.href.match(/currentJobId=(\d+)|\/jobs\/view\/(\d+)/)
