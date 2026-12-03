@@ -4,6 +4,10 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-04
+
+- Boxes you type or tick in, and switches that are off, have an edge that can be seen against the page (3.3:1; it was 1.3:1).
+- The LinkedIn kit is given the positions your LinkedIn data export holds, and leaves the ones you are happy with as they are. It read them from a place nothing wrote to.
 - A browser extension, in `extension/`: a Save to Jhunt button on the job you are reading on LinkedIn, Indeed, Glassdoor, Wellfound and the common hiring systems, and from the toolbar on any other page. A panel at the right edge reads the posting and shows the fit, what you have, the gaps and an ATS keyword match before you save; then it saves the job and starts a tailored resume, without leaving the page. Where a site hides the title or company, it asks you for them. The panel is drawn in the dashboard's own style and is there at once: its frame appears the moment a job's address opens, and what Jhunt said about a job is kept for the visit. For Chrome, Edge, Brave, Arc and Firefox, built per browser from one source (`npm run extension`); the dashboard sees which browser you are in and shows its steps. It talks only to Jhunt on your own computer. The side bar has an Extension card whose Set it up for me button opens your browser's extensions page and the extension folder side by side, and which turns to Connected by itself once the extension is in.
 - A board view of your jobs, one column per stage. Drag a card to move it, or use its menu.
 - Contacts on a job: the recruiter, the hiring manager, whoever referred you.

@@ -2,7 +2,7 @@
 
 > Jhunt is a free, open-source job search dashboard that runs on your own computer. It finds jobs, scores your fit honestly, tailors ATS resumes with your AI agent and tracks every application. It never applies for you.
 
-Jhunt is a personal job-search workspace: a dashboard at 127.0.0.1 on the owner's own computer, written in Node.js with one npm dependency (Express), Node's built-in SQLite and one HTML file. It is free and MIT licensed. There is no account, no hosted version and no telemetry. Version 1.0.0. Made by Shayan Hussain.
+Jhunt is a personal job-search workspace: a dashboard at 127.0.0.1 on the owner's own computer, written in Node.js with one npm dependency (Express), Node's built-in SQLite and one HTML file. It is free and MIT licensed. There is no account, no hosted version and no telemetry. Version 1.1.0. Made by Shayan Hussain.
 
 ## What Jhunt does
 
