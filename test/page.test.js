@@ -72,3 +72,17 @@ test('the page and the fetch read pay the same way', () => {
   const { payOf } = require('../tools/fetch_jobs.js')
   for (const s of ['\$120k - \$160k', 'USD 90,000 to 110,000 per year', '\$50/hour', '\$8,000 per month', 'EUR 60,000', '', '\$95,000', '6-month contract, \$70k']) assert.deepEqual(payOf(s), page(s), s)
 })
+
+// The Save to Jhunt bookmark (in the page) and the browser extension read a job page with the same code.
+test('the bookmark and the browser extension read a job page the same way', () => {
+  const ext = fs.readFileSync(path.join(__dirname, '../extension/grab.js'), 'utf8')
+  const inPage = html.slice(html.indexOf('function grabJob(D) {\n') + 22, html.indexOf("  window.open(D + '/#save='"))
+  const inExt = ext.slice(ext.indexOf('function jhuntGrab() {\n') + 23, ext.indexOf('  return job\n}'))
+  assert.ok(inPage.length > 500)
+  assert.equal(inExt, inPage)
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../extension/manifest.json'), 'utf8'))
+  for (const f of [manifest.background.service_worker, ...manifest.content_scripts[0].js, ...Object.values(manifest.icons)]) assert.ok(fs.existsSync(path.join(__dirname, '../extension', f)), f)
+  // the server lets in the extension this manifest's key makes, and no other
+  const id = [...require('node:crypto').createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex').slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('')
+  assert.ok(fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8').includes(`'chrome-extension://${id}'`))
+})
