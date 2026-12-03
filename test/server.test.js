@@ -253,6 +253,10 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   const saved = await (await post('/api/addjob', { title: 'Data Analyst', company: 'Initech', url: 'https://www.initech.example/jobs/1', location: 'Remote', description: 'Requirements\n- Reporting experience\n' })).json()
   assert.deepEqual(saved, { id: 'initech-data-analyst' })
   assert.deepEqual(await (await post('/api/addjob', { title: 'data analyst', company: 'Initech Inc', url: 'https://initech.example/other' })).json(), { id: 'initech-data-analyst', existed: true })
+  // A pasted link: one already listed is found by its link, and a page that cannot be read asks for what is missing.
+  assert.equal(await status(post('/api/addlink', { url: 'javascript:alert(1)' })), 400)
+  assert.deepEqual(await (await post('/api/addlink', { url: 'https://www.initech.example/jobs/1' })).json(), { id: 'initech-data-analyst', existed: true })
+  assert.deepEqual(await (await post('/api/addlink', { url: `${base}/api/state?job=1` })).json(), { needs: true, url: `${base}/api/state?job=1` }) // a page with no posting in it
   const s = await settled(), j = s.jobs.find((x) => x.id === saved.id)
   assert.deepEqual([j.source, j.workType, j.status, j.scoredBy], ['initech.example', 'Remote', 'recommended', 'rules']) // the script check ran and replaced the keyword guess
   assert.match(store.jobs.get(saved.id, { full: true }).description, /^# Data Analyst\nInitech, Remote\nhttps:\/\/www\.initech\.example\/jobs\/1\n\nRequirements/)

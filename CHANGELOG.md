@@ -6,6 +6,8 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 - The dashboard tells you when a newer Jhunt is out, with how to update and a link to what changed. It reads one public file on GitHub once a day and installs nothing; `UPDATE_CHECK=0` turns it off.
 - Jobs opens on Recommended, the jobs to act on, not on All.
+- A pasted job link is listed in Recommended straight away, before any AI run, and its resume is then tailored. Where the site will not let its page be read (LinkedIn and Indeed often will not), a dialog asks for the title and company, so the job is never lost.
+- A job opens on its Apply section; the master resume still opens on Edit.
 - Fixed: the server stopped when a resume change waiting in the queue had lost its resume. A run that cannot start is now noted in History and the next one starts.
 - Fixed: the dashboard froze on a run's last known state after one failed check. It now keeps asking, and says so in a bar while the server cannot be reached, also on first load.
 - Fixed: what you were typing (a note, a form question, a LinkedIn edit) was wiped when a run finished, and the page took the keyboard focus every two seconds during a run. The page is now redrawn only when something on it changed, and never while you type in it.

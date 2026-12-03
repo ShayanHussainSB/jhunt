@@ -10,6 +10,7 @@ const assist = require('../services/assist.js')
 const { answerPrompt } = require('../services/prompts.js')
 const { TEMPLATES, templateOf, pdfPages, pdfOf, rebuildPdf } = require('../services/pdf.js')
 const { trash } = require('../services/cleanup.js')
+const { readLink } = require('../services/link.js')
 const { json, readText, jobName, today, remember, hasResume } = require('../lib.js')
 
 // Everything the review-and-apply page needs for one job. Keywords come from the agent's list when it wrote one.
@@ -78,13 +79,13 @@ router.post('/api/delete-resume', json, (req, res) => {
   res.json({ ok: true })
 })
 
-// A posting you saved with the Save to Jhunt bookmark, from any job page.
-router.post('/api/addjob', json, (req, res) => {
-  const b = req.body, f = (k, n) => String(b[k] || '').replace(/\s+/g, ' ').trim().slice(0, n)
+// One job you brought yourself: checked, added to Recommended, and sent to the free script check. [status, body].
+function saveJob(b) {
+  const f = (k, n) => String(b[k] || '').replace(/\s+/g, ' ').trim().slice(0, n)
   const title = f('title', 200), company = f('company', 120), link = f('url', 1000), location = f('location', 200)
   const text = String(b.description || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 40000)
-  if (!title || !company) return res.status(400).json({ error: 'A job needs a title and a company.' })
-  if (!/^https?:\/\//.test(link) || !URL.canParse(link)) return res.status(400).json({ error: 'The job link must be a full web address, starting with http.' })
+  if (!title || !company) return [400, { error: 'A job needs a title and a company.' }]
+  if (!/^https?:\/\//.test(link) || !URL.canParse(link)) return [400, { error: 'The job link must be a full web address, starting with http.' }]
   const host = new URL(link).hostname.replace(/^www\./, ''), source = /(^|\.)linkedin\./.test(host) ? 'LinkedIn' : /(^|\.)indeed\./.test(host) ? 'Indeed' : host
   const { fit, matched } = score({ title, description: text })
   const job = { title, company, url: link, posted: /^\d{4}-\d{2}-\d{2}/.test(b.posted || '') ? b.posted.slice(0, 10) : today(), found: today(),
@@ -93,10 +94,25 @@ router.post('/api/addjob', json, (req, res) => {
     matches: matched.slice(0, 6), gaps: [], status: 'recommended', notes: '',
     ...(text && { description: `# ${title}\n${company}${location ? `, ${location}` : ''}\n${link}\n\n${text}\n` }) }
   const r = store.jobs.add(job, { asked: true }) // you picked this job yourself, so it may come back after a clean-up
-  if (r.existed) return res.json({ id: r.id, existed: true })
+  if (r.existed) return [200, { id: r.id, existed: true }]
   remember(`Saved ${jobName(job)} from ${source}`, r.id)
   runner.enqueue('rules', r.id, 'script')
-  res.json({ id: r.id })
+  return [200, { id: r.id }]
+}
+// A posting you saved with the Save to Jhunt bookmark, from any job page.
+router.post('/api/addjob', json, (req, res) => { const [code, body] = saveJob(req.body); res.status(code).json(body) })
+
+// A job link you pasted. The job is listed straight away when its page can be read, so you see it before any AI run
+// starts. A page that cannot be read comes back as { needs: true }: the page then asks you for what is missing.
+router.post('/api/addlink', json, async (req, res) => {
+  const url = String(req.body.url || '').trim().slice(0, 1000)
+  if (!/^https?:\/\//.test(url) || !URL.canParse(url)) return res.status(400).json({ error: 'The job link must be a full web address, starting with http.' })
+  const keys = store.keysOf({ url }), listed = store.jobs.list().find((j) => store.keysOf(j).some((k) => keys.includes(k)))
+  if (listed) return res.json({ id: listed.id, existed: true })
+  const found = await readLink(url)
+  if (!found.title || !found.company) return res.json({ needs: true, url, ...found })
+  const [code, body] = saveJob({ ...found, url })
+  res.status(code).json(body)
 })
 
 // Quick answers for application forms: one short agent call with every tool turned off, so it can only write text.
