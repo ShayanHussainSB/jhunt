@@ -1446,7 +1446,7 @@ function sideNav(page) {
   const note = { jobs: fetching ? spin('Fetching') : fresh ? `<span class="n new">${fresh} new</span>` : open ? `<span class="n">${open}</span>` : '', resumes: tailored ? `<span class="n">${tailored}</span>` : '', ai: agentBusy ? spin('The AI is working') : '' }
   const row = ([k, l]) => `<a href="#${k}" ${k === page || (page === 'apply' && k === 'jobs') || (page === 'master' && k === 'resumes') ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${note[k] || ''}</a>`
   const of = (keys) => `<div class="sgroup">${PAGES.filter(([k]) => keys.includes(k)).map(row).join('')}</div>`
-  return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history']) + `<div class="sgroup"><a href="#extension" data-extdlg>${icon(extOn ? 'ok' : 'plus')}<span>Browser extension</span><span class="n ${extOn ? 'on' : 'new'}">${extOn ? 'Connected' : 'Add'}</span></a></div>`
+  return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history']) + `<div class="sgroup"><a href="#extension" data-extdlg>${icon(extOn ? 'ok' : 'plus')}<span>Extension</span><span class="n ${extOn ? 'on' : 'new'}">${extOn ? 'Connected' : 'Add'}</span></a></div>`
 }
 // The foot of the side bar: who this is, and how ready the profile is for tailoring. It opens Profile.
 function profileCard(current) {
