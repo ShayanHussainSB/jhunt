@@ -70,6 +70,8 @@ Most behaviour is in markdown, not code: `agent/rules.md` and the files in `agen
 2. Make the change, with a test that fails without it.
 3. Run `npm test`. If you touched the page, look at it in a browser, at phone width too.
 4. Update the docs the change makes wrong: `README.md`, the files in `docs/`, and `CHANGELOG.md` under "Unreleased".
+
+A release is the commit on `main` that raises `version` in `package.json` and gives "Unreleased" in `CHANGELOG.md` that number and a date. Every running copy reads that version once a day and tells its person a newer one is out, so raise it only when `main` is ready for everyone.
 5. Open the pull request and fill in the template. Keep it to one change; two small pull requests are reviewed faster than one large one.
 
 `main` is protected. A change lands through a pull request, the tests must pass on Node 22 and 24, and history is never rewritten.

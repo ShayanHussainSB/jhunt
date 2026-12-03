@@ -15,7 +15,7 @@ const store = require('../store') // the test seeds and checks the same database
 
 let srv
 test.before(async () => {
-  srv = spawn('node', [path.join(__dirname, '../server/index.js')], { env: { ...process.env, PORT, AUTO_FETCH: '0' } })
+  srv = spawn('node', [path.join(__dirname, '../server/index.js')], { env: { ...process.env, PORT, AUTO_FETCH: '0', UPDATE_CHECK: '0' } })
   let err = ''
   srv.stderr.on('data', (d) => { err += d })
   await new Promise((ok, no) => { srv.stdout.once('data', ok); srv.once('exit', () => no(new Error(`the server did not start: ${err}`))) })

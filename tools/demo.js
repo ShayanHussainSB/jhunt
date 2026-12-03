@@ -86,6 +86,7 @@ if (require.main === module) {
   console.log(seed() ? 'Demo data added.' : 'Demo data was already there.')
   process.env.PORT ||= '4748'
   process.env.AUTO_FETCH = '0' // the demo reads no job board
+  process.env.UPDATE_CHECK = '0' // and asks GitHub nothing
   store.close()
   require('node:child_process').spawn(process.execPath, [path.join(__dirname, '..', 'server', 'index.js')], { stdio: 'inherit', env: process.env })
 }

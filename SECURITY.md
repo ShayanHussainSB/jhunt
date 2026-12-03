@@ -29,6 +29,7 @@ Jhunt is built to be used by one person on their own computer. These are the lin
 - **Agents are fenced in.** An AI agent saves data only through `tools/jh.js`, which checks what it is given and has no delete. With Claude Code it can write files only inside the data folder.
 - **API keys are never sent back to the page**, and go only to their own provider.
 - **Nothing is submitted for you.** No application, message or account.
+- **Nothing updates by itself.** Once a day the server downloads one public file from GitHub to read the newest version number, sends nothing with it, and only tells you. `UPDATE_CHECK=0` turns that off.
 
 ## What to know as a user
 

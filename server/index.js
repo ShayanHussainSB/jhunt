@@ -49,6 +49,7 @@ if (require.main === module) {
   createApp().listen(PORT, '127.0.0.1', () => {
     console.log(`Jhunt: http://127.0.0.1:${PORT}`)
     require('./services/runner.js').resume({ auto: process.env.AUTO_FETCH !== '0' }) // AUTO_FETCH=0 turns the automatic fetch off for that run
+    require('./services/update.js').watch() // UPDATE_CHECK=0 turns the daily look for a newer version off
   })
 }
 module.exports = { createApp, PORT }

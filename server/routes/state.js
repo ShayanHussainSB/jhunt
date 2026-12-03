@@ -12,6 +12,7 @@ const apis = require('../services/apis.js')
 const runner = require('../services/runner.js')
 const linkedin = require('../services/linkedin.js')
 const onboarding = require('../services/onboarding.js')
+const update = require('../services/update.js')
 
 const ARCHIVE = path.join(ROOT, 'archive') // resumes exported before this dashboard existed, when the folder is there
 const STATUSES = store.jobs.STATUSES
@@ -40,6 +41,7 @@ function state() {
     linkedin: store.snapshots.get('linkedinKit'),
     linkedinNow: linkedin.now(),
     onboarding: onboardingState(),
+    update: update.view(),
     categories: store.settings.list('categories').filter((c) => c && typeof c === 'object'),
   }
 }

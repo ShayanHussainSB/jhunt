@@ -74,6 +74,8 @@ npm start
 
 Then open http://127.0.0.1:4747. The dashboard only listens on your own computer.
 
+To update later, stop it, run `git pull` and `npm install` in the same folder, and start it again. Your data folder is left as it is. Once a day Jhunt reads the version number on GitHub and shows a bar on the dashboard when a newer one is out; it never updates by itself.
+
 If `pip3` refuses with "externally managed environment" (Homebrew and Debian Pythons do), make a virtual environment first with `python3 -m venv .venv`, turn it on with `source .venv/bin/activate`, run the `pip3` line again, and start the dashboard from that same terminal.
 
 The first time, setup takes three screens and about three minutes, most of it waiting:
@@ -159,7 +161,7 @@ Open Claude Code in this folder and say what you want; `CLAUDE.md` maps it to th
 - **Preferences** (Profile > Documents): what the AI search looks for.
 - **AI** page: which agent does the work, which model each kind of task uses, optional API keys for quick text answers, and what each run took.
 - **Template** (in the resume editor): ten single-column, real-text templates. Six use Georgia, Arial or Verdana; where a font is not installed (most Linux systems) the PDF uses Helvetica or Times and says so.
-- **Environment:** `PORT` changes the port. `AUTO_FETCH=0` turns the automatic fetch off for that run. `JOBHUNT_DATA` puts the data folder somewhere else. `JOBHUNT_TRASH` chooses where deleted things go.
+- **Environment:** `PORT` changes the port. `AUTO_FETCH=0` turns the automatic fetch off for that run. `UPDATE_CHECK=0` turns the daily look for a newer version off. `JOBHUNT_DATA` puts the data folder somewhere else. `JOBHUNT_TRASH` chooses where deleted things go.
 
 ## Troubleshooting
 
