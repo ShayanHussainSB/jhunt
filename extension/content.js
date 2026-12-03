@@ -81,6 +81,7 @@
 
   // st: { on, open, busy, job (what the page says), ins (what Jhunt makes of it), listed, error, note, form, tailoring }
   let st = { on: false }, seenUrl = '', forced = false, drawn = '', shape = ''
+  let last = { title: '', desc: '' }, turn = 0 // the job last read from this page; and a count that lets a newer job overtake an answer still on its way
   const looksLikeJob = (j) => !!j.title && j.description.length > 200
   // An address that is one job's: the panel's frame is drawn for it before the page has finished filling in.
   const jobAddress = () => /\/jobs?\/view\/|currentJobId=|\/viewjob|[?&]v?jk=|\/jobs?\/\d|\/job\/|\/positions?\/|\/remote-jobs\/.+|\/companies\/[^/]+\/jobs\/.+|\/postings\/|\/o\/|\/j\/|gh_jid=/i.test(location.pathname + location.search)
@@ -132,12 +133,13 @@
   const grab = () => { try { return jhuntGrab() } catch { return null } }
 
   async function read(job) {
-    const had = kept(job.url)
+    const mine = ++turn, had = kept(job.url)
+    last = { title: job.title, desc: job.description }
     set({ on: true, open: forced || mem('jhuntFolded') !== '1', job, ins: had, listed: had?.listed || null, error: '', note: '', form: false, tailoring: false, busy: '' })
     const r = await ask({ type: 'insight', job })
-    if (location.href !== seenUrl) return
+    if (mine !== turn) return // another job was opened while Jhunt was answering: this answer is for a job no longer on screen
     if (!r.ok) return had ? null : set({ error: r.error })
-    kept(job.url, r)
+    kept(job.url, { ...r, job: { title: job.title, company: job.company, url: job.url } })
     set({ ins: r, listed: r.listed || null })
   }
   async function refresh() { // after a save the script check reads the posting in Jhunt: show its word once it has it
@@ -177,22 +179,48 @@
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.open && !st.form) { mem('jhuntFolded', '1'); set({ open: false }) } })
 
   // Job sites change the job without loading a new page, so the address is watched: a new one is a new job.
+  // A job site swaps one job for another in two steps: first the address, then, a moment later, the page. Read in
+  // between, the page still holds the job you left. So a new address is not read until the page has let go of the last
+  // job's text and has stopped changing.
   async function check() {
     if (location.href === seenUrl || document.hidden) return
-    const url = seenUrl = location.href, likely = forced || jobAddress()
+    const url = seenUrl = location.href, likely = forced || jobAddress(), mine = ++turn
+    const had = likely ? kept(grab()?.url) : null // a job seen before in this visit is shown at once, from what Jhunt said then
     // the frame goes up at once on a job's address; elsewhere nothing shows until the page proves to hold a job
-    set(likely ? { on: true, open: forced || mem('jhuntFolded') !== '1', job: null, ins: null, listed: null, error: '', note: '', form: false, busy: '', tailoring: false } : { on: false })
-    for (let i = 0; i < 40 && location.href === url; i++) { // the job's text often arrives a moment after the address: look often, for ten seconds
-      const j = grab()
-      if (j && likely && j.title && !st.job?.title) set({ job: j }) // the title, as soon as the page has it
-      if (j && (looksLikeJob(j) || (forced && i >= 8))) return read(j)
+    set(likely ? { on: true, open: forced || mem('jhuntFolded') !== '1', job: had?.job || null, ins: had, listed: had?.listed || null, error: '', note: '', form: false, busy: '', tailoring: false } : { on: false })
+    let before = ''
+    looking = true
+    try { return await look() } finally { if (mine === turn) looking = false }
+    async function look() {
+    for (let i = 0; i < 40 && mine === turn; i++) { // look often, for ten seconds
+      const j = grab(), now = j ? `${j.title}\n${j.description}` : ''
+      const moved = !!j && (!last.desc || j.description !== last.desc), settled = !!now && now === before
+      if (j && likely && !had && j.title && !st.job?.title && (moved || j.title !== last.title)) set({ job: { ...j } }) // the new title, as soon as the page has it
+      // text that is still the last job's after three seconds is taken as it is: two addresses can hold one posting
+      if (j && settled && (looksLikeJob(j) ? moved || i >= 12 : forced && i >= 8)) return read(j)
+      before = now
       await new Promise((r) => setTimeout(r, 250))
     }
-    if (location.href !== url) return
+    if (mine !== turn) return
     if (forced) set({ on: true, open: true, job: grab() || { title: '', company: '', description: '', url }, ins: { thin: true }, listed: null, busy: '', error: '', form: false })
-    else set({ on: false }) // the address looked like a job, the page was not one
+    else if (!had) set({ on: false }) // the address looked like a job, the page was not one
+    }
   }
+  // Some pages change the job and keep the address, and a tab left in the background can change while it is not
+  // looked at. So the page is compared with what was last read, now and then and whenever the tab is shown again: text
+  // that has changed, and stayed changed for two looks, is read afresh.
+  let looking = false, seenText = ''
+  function heal() {
+    if (document.hidden || looking || location.href !== seenUrl || !st.on || st.form || st.busy) return
+    const j = grab(), now = j ? `${j.title}\n${j.description}` : ''
+    if (j && looksLikeJob(j) && j.description !== last.desc && now === seenText) { seenUrl = ''; check() }
+    seenText = now
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); setTimeout(heal, 300); setTimeout(heal, 900) } })
   chrome.runtime.onMessage.addListener((m) => { if (m?.type === 'show') { forced = true; mem('jhuntFolded', ''); seenUrl = ''; check() } })
   window.__jhunt = true
-  check(); setInterval(check, 400)
+  // The address is the first thing to change when another job is opened: the panel clears the moment it does.
+  check(); setInterval(check, 100); setInterval(heal, 1500)
+  try { window.navigation.addEventListener('currententrychange', () => check()) } catch {} // told at once, where the browser can tell
+  window.addEventListener('popstate', () => check())
 })()

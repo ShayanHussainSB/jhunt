@@ -2269,13 +2269,16 @@ function grabJob(D) {
     const head = [...document.querySelectorAll('h1, h2, h3, h4, strong')].find((e) => /^(about the (job|role|position)|job description|full job description|about this (job|role)|the role|description|what you.ll do|responsibilities)$/i.test(e.textContent.trim()))
     const busy = (e) => e.querySelectorAll('a, button, input, img, svg, nav, header, footer, form').length // links and controls: what a posting's own text has few of
     for (let e = head && head.parentElement, i = 0; e && i < 5 && busy(e) * 60 < e.textContent.length; e = e.parentElement, i++) if (e.textContent.length > 300 && e.textContent.length < 30000) return tx(e.innerHTML)
-    let best = null, top = 0
-    for (const e of document.querySelectorAll('article, section, main div, div[class], div[id]')) {
-      const n = e.textContent.length
-      if (n < 300 || n > 30000 || e.querySelectorAll('li, p, br').length < 3) continue
-      const score = n / (1 + busy(e) * 60)
-      if (score > top) { top = score; best = e }
+    // Each paragraph and list item adds its length to the few blocks around it; the block with the most reading
+    // text for its links and buttons is the posting. Only paragraphs are walked, so this stays quick on a heavy page.
+    const sum = new Map()
+    for (const m of new Set([...document.querySelectorAll('p, li'), ...[...document.querySelectorAll('br')].map((x) => x.parentElement)])) {
+      const n = m ? m.textContent.length : 0
+      if (n < 20) continue
+      for (let e = m.parentElement, i = 0; e && i < 4 && e !== document.body && e !== document.documentElement; e = e.parentElement, i++) sum.set(e, (sum.get(e) || 0) + n)
     }
+    let best = null, top = 0
+    for (const [e, n] of sum) { const score = n < 300 || e.textContent.length > 30000 ? 0 : n / (1 + busy(e) * 60); if (score > top) { top = score; best = e } }
     return best ? tx(best.innerHTML) : ''
   }
   const sel = String(getSelection()).trim(), h = location.hostname, sp = new URLSearchParams(location.search)

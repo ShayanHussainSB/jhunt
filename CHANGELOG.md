@@ -22,6 +22,7 @@ What changed in each release, newest first. Versions follow [semantic versioning
 - Fixed: saving the cover letter forgot unsaved resume edits; asking for an AI change forgot them before the request was accepted.
 - Fixed: messages shown while a dialog was open were hidden behind it, and long ones vanished before they could be read.
 - Fixed: titles from job feeds lost characters ("R&D" became "R D", "Men's" became "Men s").
+- Fixed: the extension's panel showed the job you had just left when you opened another, or came back to the tab. A job site changes the address first and the page a moment later, and the panel read in between. It now clears the moment the address changes, waits for the page to let go of the old job, and drops an answer that arrives for a job no longer on screen.
 - Fixed: a remembered filter for a role or source that no job has any more hid every job, with nothing on the page to show why.
 - Fixed: a tailoring run that stopped because the job was not for you could leave an untouched copy of the master resume behind. The job then showed as having a tailored resume, with no PDF and no cover letter, and History said "Resume tailored". The copy is now removed, and History says no resume was made and why.
 - Fixed: clearing the history started a fetch. A resume that fails to load now says so. The Stop button and the claim checkboxes report a failed save. Two arrow icons pointed the wrong way.
