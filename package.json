@@ -1,0 +1,43 @@
+{
+  "name": "jhunt",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first job search workspace: it finds jobs, scores your fit honestly, tailors ATS resumes with an AI agent you already have, and tracks every application. Your data never leaves your computer.",
+  "keywords": [
+    "job-search",
+    "job-hunt",
+    "resume",
+    "ats",
+    "cover-letter",
+    "ai-agent",
+    "claude-code",
+    "local-first",
+    "sqlite",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/ShayanHussainSB/jhunt#readme",
+  "bugs": "https://github.com/ShayanHussainSB/jhunt/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShayanHussainSB/jhunt.git"
+  },
+  "license": "MIT",
+  "author": "Shayan Hussain",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "demo": "node tools/demo.js",
+    "test": "node --test test/*.test.js",
+    "fetch": "node tools/fetch_jobs.js",
+    "fetch:dry": "node tools/fetch_jobs.js --dry",
+    "score": "node tools/score_jobs.js",
+    "github": "node tools/github_sync.js",
+    "pdf": "python3 tools/resume_pdf.py",
+    "jh": "node tools/jh.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,37 @@
+# Security
+
+Jhunt runs on your own computer and holds personal data: your resume, your job history and, if you add them, API keys. Problems that could expose that data are taken seriously.
+
+## Reporting a problem
+
+Please do not open a public issue for a security problem.
+
+Report it privately through GitHub: on the repository's **Security** tab, choose **Report a vulnerability**. If that is not available to you, contact the maintainer, [@ShayanHussainSB](https://github.com/ShayanHussainSB), through the details on that profile.
+
+Include what you can of:
+
+- what the problem is and what it lets someone do
+- the steps to reproduce it, on the demo data (`npm run demo`) rather than your own
+- the version or commit you tested
+
+You will get an answer within a week. Once a fix is released you are credited in the changelog, unless you would rather not be.
+
+## Supported versions
+
+Fixes go into the latest release and the `main` branch.
+
+## What counts
+
+Jhunt is built to be used by one person on their own computer. These are the lines it draws, and a way across any of them is a security problem:
+
+- **The server is local only.** It binds `127.0.0.1`, refuses requests for any other host name, and refuses writes that come from another website. A web page you visit must not be able to read or change your data through it.
+- **Files stay inside the data folder.** No request or agent command may read or write outside it.
+- **Agents are fenced in.** An AI agent saves data only through `tools/jh.js`, which checks what it is given and has no delete. With Claude Code it can write files only inside the data folder.
+- **API keys are never sent back to the page**, and go only to their own provider.
+- **Nothing is submitted for you.** No application, message or account.
+
+## What to know as a user
+
+- Your data, including any API key you add, is stored unencrypted in `data/`. Anyone who can read that folder can read it. Protect it the way you protect the rest of your home folder.
+- Do not expose the dashboard's port to a network. It has no sign-in, because it is not meant to be reachable by anyone but you.
+- A job posting is text written by a stranger, and the AI agent reads it. Its permissions limit what it can do with what it reads, but read what it wrote before you send it anywhere.

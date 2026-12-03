@@ -1,0 +1,21 @@
+# Changelog
+
+What changed in each release, newest first. Versions follow [semantic versioning](https://semver.org).
+
+## Unreleased
+
+Nothing yet.
+
+## 1.0.0 - 2026-12-03
+
+The first public release.
+
+- Setup that builds your profile, master resume and search settings from your resume, and optionally your GitHub and LinkedIn.
+- A free job fetch from 9 public remote job boards and the boards of companies you watch, filtered by title, place, work type, level, job type and pay.
+- A bookmark that saves the job page you are reading, and ready searches on LinkedIn and Indeed that carry your filters.
+- A free script check and an AI score for each posting, with the gaps named. Jobs that are not for you are set aside with the reason.
+- Tailored resumes with every change listed, a live A4 editor, ten ATS-safe templates and real PDFs.
+- Cover letters, saved form answers, interview prep, and quick AI edits on any one piece of text.
+- Four agent programs to choose from (Claude Code, Codex, Gemini CLI, Antigravity), a model per kind of task, and optional API keys for quick text answers.
+- Pipeline tracking, history, and a clean-up that can be undone.
+- A demo with made-up data: `npm run demo`.

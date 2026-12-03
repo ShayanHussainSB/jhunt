@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest something Jhunt should do, or do better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do in your job search that Jhunt makes hard or does not do? Start here, before any solution.
+      placeholder: When I apply to jobs in two countries, I have to change my place filters by hand before every fetch.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How you picture it working. A rough sketch in words is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: instead
+    attributes:
+      label: What you do today instead
+      description: A workaround, another tool, or nothing. It helps to judge how much this matters.
+  - type: checkboxes
+    id: fits
+    attributes:
+      label: Does it fit
+      description: Jhunt keeps a few promises. A request that breaks one is unlikely to be built.
+      options:
+        - label: It keeps your data on your own computer.
+          required: true
+        - label: It does not submit an application, send a message or create an account for you.
+          required: true
+        - label: It does not have the AI write anything about you that your profile does not say.
+          required: true

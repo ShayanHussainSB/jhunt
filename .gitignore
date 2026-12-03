@@ -1,0 +1,25 @@
+# macOS and editor clutter
+.DS_Store
+*~
+
+# local-only settings and tool caches
+.claude/settings.local.json
+.impeccable/
+__pycache__/
+*.pyc
+node_modules/
+
+# resumes you exported before using this, if you keep any here: shown under Older resumes, never committed
+archive/
+
+# Everything personal lives in data/ and is never committed: the database (jobs, profile, history, settings) and your
+# documents (master resume, tailored resumes, cover letters, PDFs, your LinkedIn export).
+/data
+*.pdf
+
+# never committed, whatever made them
+inputs/
+output/
+
+# scratch space for build tooling
+.superpowers/

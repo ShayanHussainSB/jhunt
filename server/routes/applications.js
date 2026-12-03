@@ -1,0 +1,117 @@
+// One application: the resume editor's files, the PDF, quick answers for the form, and saving a job from a job page.
+const fs = require('node:fs')
+const path = require('node:path')
+const express = require('express')
+const store = require('../../store')
+const { score } = require('../../tools/fetch_jobs.js')
+const agents = require('../services/agents.js')
+const runner = require('../services/runner.js')
+const assist = require('../services/assist.js')
+const { answerPrompt } = require('../services/prompts.js')
+const { TEMPLATES, templateOf, pdfPages, pdfOf, rebuildPdf } = require('../services/pdf.js')
+const { trash } = require('../services/cleanup.js')
+const { json, readText, jobName, today, remember, hasResume } = require('../lib.js')
+
+// Everything the review-and-apply page needs for one job. Keywords come from the agent's list when it wrote one.
+function application(id) {
+  const dir = store.appDir(id)
+  if (!dir) return null
+  const job = id === 'master' ? null : store.jobs.get(id, { full: true }), jd = job?.description || ''
+  let keywords = job?.keywords
+  if (!Array.isArray(keywords)) {
+    // ponytail: fallback only knows skills already in the profile, so it cannot name what you lack. Tailoring writes the real list.
+    const hay = jd.toLowerCase()
+    keywords = store.profile.read().skills.flatMap((g) => g.items || []).filter((k) => k.length > 1 && hay.includes(k.toLowerCase()))
+  }
+  const pdf = pdfOf(id)
+  return {
+    id, jd, keywords: [...new Set(keywords.map(String))].slice(0, 60),
+    master: id === 'master' ? '' : readText(path.join(store.masterDir(), 'resume.md')),
+    changes: Array.isArray(job?.changes) ? job.changes : [],
+    template: templateOf(id), pdfPages: pdfPages(path.join(dir, pdf || 'none.pdf')), pdf,
+    resume: readText(path.join(dir, 'resume.md')), cover: readText(path.join(dir, 'cover-letter.md')),
+    prev: readText(path.join(dir, 'resume.prev.md')), prep: readText(path.join(dir, 'interview-prep.md')),
+  }
+}
+
+const router = express.Router()
+
+router.get('/api/application', (req, res) => {
+  const a = application(req.query.id)
+  a ? res.json(a) : res.status(404).json({ error: 'No such application.' })
+})
+
+router.post('/api/appfile', json, (req, res) => {
+  const b = req.body, dir = store.appDir(b.id), bad = (code, error) => res.status(code).json({ error })
+  const prev = dir && path.join(dir, 'resume.prev.md')
+  if (dir && ['undo', 'keep'].includes(b.name) && fs.existsSync(prev)) { // an AI change to the resume: put the old text back, or accept the new
+    if (b.name === 'undo') fs.copyFileSync(prev, path.join(dir, 'resume.md'))
+    fs.rmSync(prev)
+    return res.json(b.name === 'undo' ? rebuildPdf(b.id) : { ok: true })
+  }
+  if (b.id !== 'master' && !store.jobs.get(b.id)) return bad(404, 'No such job.')
+  if (dir && b.name === 'template') {
+    if (!TEMPLATES.includes(b.text)) return bad(400, 'Unknown template.')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'template.txt'), b.text + '\n')
+    return res.json(hasResume(b.id) ? rebuildPdf(b.id) : { ok: true })
+  }
+  if (!dir || !['resume.md', 'cover-letter.md'].includes(b.name) || typeof b.text !== 'string') return bad(400, 'Unknown file.')
+  if (b.name === 'resume.md' && !b.text.trim()) return bad(400, 'The resume cannot be empty.')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, b.name), b.text.slice(0, 200000))
+  if (b.id === 'master' && b.name === 'resume.md') remember('Master resume edited')
+  res.json(b.name === 'resume.md' ? rebuildPdf(b.id) : { ok: true, message: 'Cover letter saved' })
+})
+
+// One tailored resume: its whole folder goes to the Trash, the job stays.
+router.post('/api/delete-resume', json, (req, res) => {
+  const { id } = req.body, dir = id !== 'master' && store.appDir(id)
+  if (!dir) return res.status(400).json({ error: 'Unknown job.' })
+  if (!fs.existsSync(dir)) return res.status(404).json({ error: 'That resume is already gone.' })
+  const { run } = runner.state()
+  if (run.running && run.arg === id) return res.status(409).json({ error: 'A run is working on this resume. Wait for it to finish.' })
+  trash(dir)
+  const job = store.jobs.get(id)
+  if (job) store.jobs.update(id, { claims: [], ...(job.status === 'ready' && { status: 'recommended' }) }) // the claims were about this resume, and nothing is left to send
+  remember(`Tailored resume for ${job ? jobName(job) : id} moved to the Trash`, job?.id)
+  res.json({ ok: true })
+})
+
+// A posting you saved with the Save to Jhunt bookmark, from any job page.
+router.post('/api/addjob', json, (req, res) => {
+  const b = req.body, f = (k, n) => String(b[k] || '').replace(/\s+/g, ' ').trim().slice(0, n)
+  const title = f('title', 200), company = f('company', 120), link = f('url', 1000), location = f('location', 200)
+  const text = String(b.description || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, 40000)
+  if (!title || !company) return res.status(400).json({ error: 'A job needs a title and a company.' })
+  if (!/^https?:\/\//.test(link)) return res.status(400).json({ error: 'The job link must start with http.' })
+  const host = new URL(link).hostname.replace(/^www\./, ''), source = /(^|\.)linkedin\./.test(host) ? 'LinkedIn' : /(^|\.)indeed\./.test(host) ? 'Indeed' : host
+  const { fit, matched } = score({ title, description: text })
+  const job = { title, company, url: link, posted: /^\d{4}-\d{2}-\d{2}/.test(b.posted || '') ? b.posted.slice(0, 10) : today(), found: today(),
+    workType: /remote/i.test(`${location} ${title}`) ? 'Remote' : 'Not stated', location: location || 'Not stated: check the posting', salary: f('salary', 200),
+    legit: `Saved by you from ${source}.`, source, scoredBy: 'keywords', fit, verdict: `${matched.length} of your skills appear in this posting. Keyword match only: the script check reads it next.`,
+    matches: matched.slice(0, 6), gaps: [], status: 'recommended', notes: '',
+    ...(text && { description: `# ${title}\n${company}${location ? `, ${location}` : ''}\n${link}\n\n${text}\n` }) }
+  const r = store.jobs.add(job, { asked: true }) // you picked this job yourself, so it may come back after a clean-up
+  if (r.existed) return res.json({ id: r.id, existed: true })
+  remember(`Saved ${jobName(job)} from ${source}`, r.id)
+  runner.enqueue('rules', r.id, 'script')
+  res.json({ id: r.id })
+})
+
+// Quick answers for application forms: one short agent call with every tool turned off, so it can only write text.
+router.post('/api/answer', json, async (req, res) => {
+  const b = req.body, q = String(b.question || '').trim().slice(0, 2000), letter = String(b.text || '').trim().slice(0, 6000)
+  if (b.mode === 'cover' ? !letter : !q) return res.status(400).json({ error: b.mode === 'cover' ? 'Write or paste a cover letter first.' : 'Paste a question first.' })
+  if (b.id && !/^[a-z0-9-]+$/.test(b.id)) return res.status(400).json({ error: 'Unknown job.' })
+  const [code, body] = await agents.oneShot(answerPrompt(b, q, letter), { action: b.mode === 'cover' ? 'cover' : 'answer' })
+  res.status(code).json(body)
+})
+
+// A quick edit of one piece of your text (shorter, stronger, fix the wording, or a change you ask for). No tools: text in, text out.
+router.post('/api/assist', json, async (req, res) => {
+  const [code, body] = await assist.run(req.body)
+  res.status(code).json(body)
+})
+
+module.exports = { router, application }

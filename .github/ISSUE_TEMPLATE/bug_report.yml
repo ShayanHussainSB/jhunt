@@ -1,0 +1,78 @@
+name: Bug report
+description: Something does not work the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. **Do not paste your own data**: no resume, no job list, no screenshot of your own dashboard. Reproduce the problem on the demo (`npm run demo`) and show that instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+      placeholder: I pressed Fetch new jobs with "Remote" picked, and expected new jobs. Instead the dialog stayed open and nothing was added.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest list of steps that shows the problem, starting from `npm run demo` if you can.
+      placeholder: |
+        1. npm run demo
+        2. Open Jobs
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error text
+      description: What the page said, and anything the terminal running the server printed. Remove anything personal first.
+      render: text
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where is it
+      options:
+        - Setup
+        - Fetching or finding jobs
+        - Scoring
+        - Tailoring a resume or cover letter
+        - Resume editor or PDF
+        - Interview prep
+        - AI page or the agent connection
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: AI agent in use
+      options:
+        - Claude Code
+        - Codex
+        - Gemini CLI
+        - Antigravity
+        - An API key
+        - None, or it does not matter here
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      description: Operating system, the output of `node --version`, and the version or commit of Jhunt.
+      placeholder: macOS 15, Node v24.1.0, Jhunt 1.0.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open issues and this is not already reported.
+          required: true
+        - label: Nothing in this report is my own personal data.
+          required: true

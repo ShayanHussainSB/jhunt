@@ -1,0 +1,12 @@
+{
+  "classic": { "label": "Classic", "about": "Centred name, ruled headings. The safe default.", "font": "Helvetica", "size": 9.5, "name": 18, "align": "center", "side": 16, "top": 13, "color": "#000000", "heading": "rule" },
+  "modern": { "label": "Modern", "about": "Large left-aligned name and navy headings, no lines.", "font": "Helvetica", "size": 9.5, "name": 21, "align": "left", "side": 16, "top": 13, "color": "#1F3A8A", "heading": "plain" },
+  "traditional": { "label": "Traditional", "about": "Times serif, centred, ruled headings.", "font": "Times", "size": 10, "name": 18, "align": "center", "side": 16, "top": 12, "color": "#000000", "heading": "rule" },
+  "compact": { "label": "Compact", "about": "Smaller type and margins to fit more on two pages.", "font": "Helvetica", "size": 9, "name": 16, "align": "center", "side": 13, "top": 11, "color": "#000000", "heading": "rule" },
+  "executive": { "label": "Executive", "about": "Georgia serif, a fine line under your details, headings in title case.", "font": "Georgia", "size": 9.2, "name": 20, "align": "center", "side": 17, "top": 13, "color": "#1A1A1A", "heading": "rule", "case": "title", "rulecolor": "#8A8A8A", "headrule": true },
+  "technical": { "label": "Technical", "about": "Arial, slate accent, a line above each section and dash bullets.", "font": "Arial", "size": 9.2, "name": 22, "align": "left", "side": 15, "top": 12, "color": "#1E3A5F", "namecolor": "#1E3A5F", "heading": "above", "rulecolor": "#B8C2D0", "bullet": "–" },
+  "minimal": { "label": "Minimal", "about": "Quiet grey headings, no lines, more space between sections.", "font": "Helvetica", "size": 9.3, "name": 20, "align": "left", "side": 18, "top": 14, "color": "#5A5A5A", "heading": "plain", "hsize": 0, "gap": 10 },
+  "elegant": { "label": "Elegant", "about": "Georgia, everything centred, headings in title case over a short line.", "font": "Georgia", "size": 9.2, "name": 19, "align": "center", "side": 17, "top": 13, "color": "#222222", "heading": "center", "case": "title", "rulecolor": "#999999" },
+  "bold": { "label": "Bold", "about": "Big name and a strong bar under each heading.", "font": "Helvetica", "size": 9.4, "name": 24, "align": "left", "side": 16, "top": 13, "color": "#000000", "heading": "thick" },
+  "clear": { "label": "Clear", "about": "Verdana for easy reading, teal headings with a hairline.", "font": "Verdana", "size": 8.5, "name": 19, "align": "left", "side": 15, "top": 12, "color": "#0F5E5A", "heading": "rule", "rulecolor": "#0F5E5A" }
+}

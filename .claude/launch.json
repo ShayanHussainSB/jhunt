@@ -1,0 +1,44 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "job-hunt-dashboard",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "server/index.js"
+      ],
+      "port": 4747
+    },
+    {
+      "name": "job-hunt-dashboard-test",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=4748",
+        "AUTO_FETCH=0",
+        "node",
+        "server/index.js"
+      ],
+      "port": 4748
+    },
+    {
+      "name": "job-hunt-setup-preview",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=4749",
+        "AUTO_FETCH=0",
+        "JOBHUNT_DATA=data/setup-preview",
+        "node",
+        "server/index.js"
+      ],
+      "port": 4749
+    },
+    {
+      "name": "jhunt-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/demo.js"
+      ],
+      "port": 4748
+    }
+  ]
+}

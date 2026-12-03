@@ -1,0 +1,71 @@
+# Contributing to Jhunt
+
+Thank you for wanting to help. Bug reports, ideas, documentation fixes and code are all welcome.
+
+By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md). Contributions are accepted under the project's [MIT license](LICENSE).
+
+## Ways to help
+
+- **Report a bug.** Open a [bug report](https://github.com/ShayanHussainSB/jhunt/issues/new?template=bug_report.yml). Say what you did, what you expected and what happened.
+- **Suggest something.** Open a [feature request](https://github.com/ShayanHussainSB/jhunt/issues/new?template=feature_request.yml). Describe the problem first; the solution comes second.
+- **Fix or build something.** For anything larger than a small fix, open an issue first so we can agree on the approach before you spend time on it.
+- **Report a security problem.** Not in a public issue: see [SECURITY.md](SECURITY.md).
+
+**Never paste your own data into an issue or pull request.** No resume, no job list, no screenshot of your dashboard, no `data/` file. Reproduce the problem on the demo (`npm run demo`) and screenshot that instead.
+
+## Run it
+
+Read [docs/architecture.md](docs/architecture.md) first. It is short.
+
+```bash
+git clone https://github.com/ShayanHussainSB/jhunt.git
+cd jhunt
+npm install
+pip3 install -r requirements.txt
+npm test
+```
+
+To try a change without touching your own data, use the demo: a made-up person and made-up jobs in a folder of their own, on port 4748.
+
+```bash
+npm run demo
+```
+
+To walk through setup from the start, point the server at an empty data folder. Delete the folder to start setup again.
+
+```bash
+PORT=4749 AUTO_FETCH=0 JOBHUNT_DATA=data/setup-preview npm start
+```
+
+## Rules of the house
+
+- **Only `store/` runs SQL.** Everything else calls the store. A schema change is a new numbered file in `store/migrations/`; never edit one that has shipped.
+- **No personal details in tracked files.** Not in code, tests, prompts, docs or screenshots. Tests use made-up people and made-up companies. Anything about a real person belongs in `data/`, which git ignores.
+- **Dependencies stay few.** Express is the only one. Reach for Node's standard library first.
+- **The page is one file.** `dashboard/index.html` holds its markup, styles and script. No build step.
+- **Agents write through `jh`.** If the AI needs to save something new, add a checked command or field to `tools/jh.js` and the store. It gets no delete.
+- **Local only.** The server binds `127.0.0.1` and checks `Host` and `Origin`. Keep it that way.
+- **Never destroy.** Deleting from the dashboard moves things to the Trash.
+- **Words in the page** are plain and in sentence case, and say what a button does.
+
+## Tests
+
+`npm test` runs every file in `test/` with Node's test runner. Each file makes its own throwaway data folder by setting `JOBHUNT_DATA` before it loads the store. The same tests run on GitHub for every pull request, on Node 22 and 24.
+
+- Write the test first and watch it fail.
+- Test with made-up agents, not real ones: a small `node -e` program stands in for the AI (see `test/runner.test.js`). No test may spend AI quota or reach a job board.
+- A test that starts a run must wait for it to end.
+
+## Changing what the AI does
+
+Most behaviour is in markdown, not code: `agent/rules.md` and the files in `agent/commands/`. Change the instructions, then try the command on a made-up person in a spare data folder before trusting it with a real one.
+
+## Pull requests
+
+1. Fork the repository and make a branch from `main`.
+2. Make the change, with a test that fails without it.
+3. Run `npm test`. If you touched the page, look at it in a browser, at phone width too.
+4. Update the docs the change makes wrong: `README.md`, the files in `docs/`, and `CHANGELOG.md` under "Unreleased".
+5. Open the pull request and fill in the template. Keep it to one change; two small pull requests are reviewed faster than one large one.
+
+Commit messages are one plain sentence saying what the change does, such as "Let the fetch drop postings that state pay under a floor". No prefixes are needed.

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:weworkremotely.com)",
+      "WebFetch(domain:himalayas.app)",
+      "WebFetch(domain:remotive.com)",
+      "WebFetch(domain:www.workingnomads.com)",
+      "WebFetch(domain:job-boards.greenhouse.io)"
+    ]
+  }
+}
