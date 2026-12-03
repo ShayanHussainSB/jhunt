@@ -1586,6 +1586,7 @@ function profileHead() {
 function showPtab() {
   document.querySelectorAll('.psec').forEach((el) => { el.hidden = el.dataset.sec !== ptab })
   document.querySelectorAll('[data-ptab]').forEach((el) => el.setAttribute('aria-selected', el.dataset.ptab === ptab))
+  wireTabs(document.querySelectorAll('[data-ptab]'), (t) => `profile-${t.dataset.ptab}`, (k) => document.querySelector(`.psec[data-sec="${k.slice(8)}"]`))
   const bar = document.querySelector('#profileForm .savebar'); if (bar) bar.hidden = ['docs', 'github', 'linkedin', 'sources', 'backup'].includes(ptab)
 }
 
@@ -1756,6 +1757,25 @@ function liveUpdate() {
   if (tipsTab && pct !== null) tipsTab.innerHTML = `Tips<span class="n ${pct >= 75 ? 'strong' : pct >= 50 ? 'try' : 'weak'}">${pct}%</span>`
   if ($('changesPane')) $('changesPane').innerHTML = changesHtml(md)
 }
+// Tabs done properly for a keyboard and a screen reader: each tab names its panel, the shown tab is the one Tab
+// reaches, and the arrow keys, Home and End move between the tabs of one list.
+function wireTabs(tabs, keyOf, paneOf) {
+  for (const t of tabs) {
+    const k = keyOf(t), pane = paneOf(k), on = t.getAttribute('aria-selected') === 'true'
+    t.id ||= `tab-${k}`; t.tabIndex = on ? 0 : -1
+    if (!pane) continue
+    pane.id ||= `panel-${k}`; pane.setAttribute('role', 'tabpanel'); pane.setAttribute('aria-labelledby', t.id); t.setAttribute('aria-controls', pane.id)
+  }
+}
+document.addEventListener('keydown', (e) => {
+  const t = e.target.closest?.('[role=tab]'), move = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'first', End: 'last' }[e.key]
+  if (!t || !move || e.altKey || e.ctrlKey || e.metaKey) return
+  const all = [...t.closest('[role=tablist]').querySelectorAll('[role=tab]')].filter((x) => x.offsetParent), i = all.indexOf(t)
+  const next = move === 'first' ? all[0] : move === 'last' ? all.at(-1) : all[(i + move + all.length) % all.length]
+  if (!next || next === t) return
+  e.preventDefault(); next.click(); next.focus() // the same tab is found again after its page is drawn
+  document.getElementById(next.id)?.focus()
+})
 function showAtab() {
   const work = document.querySelector('.work'); if (!work) return
   if (!$('edName')) return fitSheet() // tailoring in progress: only the master preview is on the page
@@ -1767,6 +1787,8 @@ function showAtab() {
   document.querySelectorAll('[data-atab]').forEach((el) => el.setAttribute('aria-selected', el.dataset.atab === tab))
   document.querySelectorAll('[data-pview]').forEach((el) => el.setAttribute('aria-selected', el.dataset.pview === pview))
   $('pagewrap').hidden = pview !== 'live'; $('pdfwrap').hidden = pview !== 'pdf'
+  wireTabs(document.querySelectorAll('[data-atab]'), (t) => `work-${t.dataset.atab}`, (k) => document.querySelector(`[data-pane="${k.slice(5)}"]`))
+  wireTabs(document.querySelectorAll('[data-pview]'), (t) => `view-${t.dataset.pview}`, (k) => $(k === 'view-live' ? 'pagewrap' : 'pdfwrap'))
   if (pview === 'pdf' && $('pdfFrame') && !$('pdfFrame').getAttribute('src')) $('pdfFrame').src = $('pdfFrame').dataset.src
   if ($('edName')) liveUpdate(); else fitSheet()
 }
@@ -1979,9 +2001,9 @@ function fitPay() {
       <div class="fp-y lane-l">Pay not stated</div><div class="fp-lane" style="height:${rows * 17 + 14}px">${lane}</div>
       <div></div><div class="fp-x">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((f) => `<span style="left:${x(f)}%">${f}</span>`).join('')}</div>
       <div></div><div class="axl">Fit score</div></div>
-      <p class="hint" style="margin:12px 0 0">${priced.length} of ${plural(js.length, 'open job')} state their pay; a line shows the range. Click a dot to open the job.</p>
+      <p class="hint" style="margin:12px 0 0">${priced.length} of ${plural(js.length, 'open job')} state their pay; a line shows the range. Click a dot to open the job, or use the table below.</p>
       <details><summary>Show as a table</summary><table class="odds" style="margin-top:10px"><tr><th>Job</th><th>Fit</th><th>Pay a year</th><th>Status</th></tr>${[...js].sort((a, b) => b.fit - a.fit).map((j) => { const p = payOf(j.salary)
-        return `<tr><td>${esc(j.company)}</td><td>${j.fit}${byKeywords(j) ? '?' : ''}</td><td>${p ? `${kfmt(p[0])}${p[1] > p[0] ? `–${kfmt(p[1])}` : ''}` : 'Not stated'}</td><td>${LABEL[j.status]}</td></tr>` }).join('')}</table></details></section>`
+        return `<tr><td><a href="#jobs/all" data-goto="${esc(j.id)}">${esc(j.company)}, ${esc(j.title)}</a></td><td>${j.fit}${byKeywords(j) ? '?' : ''}</td><td>${p ? `${kfmt(p[0])}${p[1] > p[0] ? `–${kfmt(p[1])}` : ''}` : 'Not stated'}</td><td>${LABEL[j.status]}</td></tr>` }).join('')}</table></details></section>`
 }
 
 const openSkills = new Set()
@@ -2025,7 +2047,9 @@ function ages() {
   return `<section class="viz card pad"><h2 class="sec">${icon('clock', 18)}How old your open jobs are</h2>
     <div class="age" style="height:${h}px" role="group" aria-label="Open jobs by days since posted"><div class="old" style="left:${14 / max * 100}%"><span>Over two weeks</span></div>${dots}</div>
       <div class="age-x">${ticks.map((d) => `<span style="left:${d / max * 100}%">${d ? `${d / 7} week${d > 7 ? 's' : ''}` : 'Today'}</span>`).join('')}</div>
-      <p class="hint" style="margin:12px 0 0">${stale.length ? `${plural(stale.length, 'strong fit')} posted over two weeks ago: ${stale.map(([j]) => esc(j.company)).join(', ')}. Apply soon or skip ${stale.length === 1 ? 'it' : 'them'}; older postings fill up and close.` : 'Your strong fits were all posted in the last two weeks.'}</p></section>`
+      <p class="hint" style="margin:12px 0 0">${stale.length ? `${plural(stale.length, 'strong fit')} posted over two weeks ago: ${stale.map(([j]) => esc(j.company)).join(', ')}. Apply soon or skip ${stale.length === 1 ? 'it' : 'them'}; older postings fill up and close.` : 'Your strong fits were all posted in the last two weeks.'}</p>
+      <details><summary>Show as a table</summary><table class="odds" style="margin-top:10px"><tr><th>Job</th><th>Fit</th><th>Posted</th></tr>${[...js].sort((a, b) => a[1] - b[1]).map(([j, d]) =>
+        `<tr><td><a href="#jobs/all" data-goto="${esc(j.id)}">${esc(j.company)}, ${esc(j.title)}</a></td><td>${j.fit}${byKeywords(j) ? '?' : ''}</td><td>${d === 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d} days ago`}</td></tr>`).join('')}</table></details></section>`
 }
 
 const goal = () => { try { return Math.min(30, Math.max(1, Number(localStorage.getItem('weeklyGoal')) || 5)) } catch { return 5 } }
@@ -2070,6 +2094,7 @@ function showTip(e) {
   vtip.style.top = `${r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8}px`
 }
 document.addEventListener('pointerover', showTip)
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !vtip.hidden) vtip.hidden = true })
 document.addEventListener('focusin', showTip)
 document.addEventListener('focusout', () => { vtip.hidden = true })
 addEventListener('scroll', () => { vtip.hidden = true }, true)
@@ -2749,6 +2774,7 @@ const pages = {
           <button type="button" class="btn quiet jmore" data-jmore aria-expanded="${jfMore || !!nMore}">${jfMore || nMore ? 'Fewer filters' : 'More filters'}${nMore ? ` (${nMore})` : ''}</button></div>
         <div class="jsel jsel2">${JSELS.filter(([k]) => MORE.includes(k)).map(([k, opts]) => sel(k, opts)).join('')}${sel('source', [['', 'Source'], ...sources.map((x) => [x, x])])}</div>
         <span class="jsort">${sel('sort', [['fit', 'Best fit first'], ['new', 'Newest posted first'], ['pay', 'Highest pay first'], ['found', 'Recently found first']], 'Sort')}</span></div></section>
+      <h2 class="sr">${jview === 'board' ? 'Jobs by stage' : `${TABS.find(([k]) => k === tab)?.[1] || 'All'} jobs`}</h2>
       <div id="jobList">${b.list}</div>
       <div class="stack" style="margin-top:30px">
         <section><h2 class="sec">${icon('plus', 18)}Found a job yourself?</h2>
