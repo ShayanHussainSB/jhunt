@@ -17,7 +17,7 @@ function createApp() {
     res.set('X-Content-Type-Options', 'nosniff')
     // The page is one file with its script and styles inside it, so those are allowed inline. Everything else is held
     // to this server: should a posting's text ever get past the page's escaping, it can load nothing and send nothing away.
-    res.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'")
+    res.set('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${EXTENSION}; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`) // the one picture from the extension is how the page sees that it is installed
     if (!self.includes(req.headers.host)) return res.status(403).json({ error: 'forbidden' })
     if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ error: 'method not allowed' })
     if (req.method === 'POST' && req.headers.origin) {

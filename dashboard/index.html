@@ -768,6 +768,10 @@
   .contacts { margin-top: 14px; max-width: 760px; } .contacts h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 14px; } .contacts h4 svg { color: var(--accent); }
   .contacts ul { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; } .contacts li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 7px 12px; border-radius: 11px; box-shadow: var(--inset); font-size: 14px; }
   .contactadd input { flex: 1 1 150px; width: auto; font-size: 14px; padding: 7px 11px; }
+  #extDlg { width: min(600px, 94vw); }
+  .extstate { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; box-shadow: var(--inset); } .extstate > div { flex: 1; } .extstate b { display: block; font: 600 16px/1.3 var(--display); } .extstate span { color: var(--muted); font-size: 14px; }
+  .extstate.on { background: rgba(7, 103, 79, .1); box-shadow: none; } .extstate.on svg, .extstate.on b { color: var(--strong); }
+  .side .n.on { color: var(--strong); background: rgba(7, 103, 79, .12); } .extsteps { padding-left: 22px; display: grid; gap: 14px; margin: 14px 0; } .extsteps li > .btn { margin: 0 10px 6px 0; } .extsteps code, #extPath code, .psec code { background: rgba(20, 30, 60, .07); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
   #fuDlg { width: min(640px, 94vw); } #fuText { font-size: 14.5px; line-height: 1.55; }
   .ats .rd-top b { font-size: 17px; } .tabs .n.strong { color: var(--strong); } .tabs .n.try { color: var(--try); } .tabs .n.weak { color: var(--weak); } [data-atab] .n { margin-left: 6px; font-weight: 600; }
   .viewsw { margin-right: 10px; } .viewsw button { display: inline-flex; align-items: center; gap: 6px; } .viewsw button[aria-pressed=true] { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
@@ -952,6 +956,20 @@
   <textarea id="fuText" rows="11" aria-label="Follow-up message"></textarea>
   <div class="row" style="margin-top:12px"><button type="button" class="btn" data-fu="ai">Write it with AI</button><button type="button" class="btn" data-fu="copy">Copy</button><button type="button" class="btn" data-fu="mail">Open in email</button>
     <span class="grow"></span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-fu="sent">I sent it</button></div>
+</dialog>
+<dialog id="extDlg" class="glass" aria-labelledby="extTitle">
+  <h2 id="extTitle">Jhunt browser extension</h2>
+  <p class="hint" style="margin:6px 0 12px">A Save to Jhunt button on the job you are reading, on LinkedIn, Indeed and other job sites. For Chrome, Edge, Brave and Arc.</p>
+  <div id="extState" class="extstate" role="status"></div>
+  <ol class="extsteps" id="extSteps">
+    <li><a class="btn primary" href="/extension.zip" download>Download the extension</a><span>Then open the downloaded file to unzip it. You get a folder called <b>jhunt-extension</b>.</span></li>
+    <li><span>Open <code>chrome://extensions</code> in a new tab <button type="button" class="btn quiet" data-copytext="chrome://extensions" data-copyname="extensions address">Copy</button> and switch on <b>Developer mode</b>, top right. Browsers do not let a page open that address for you.</span></li>
+    <li><span>Press <b>Load unpacked</b> and choose the <b>jhunt-extension</b> folder. Come back here: it connects by itself.</span></li>
+  </ol>
+  <div id="extGo" hidden><p style="margin:14px 0 10px">Open a job and look for the <b>Save to Jhunt</b> button in the bottom right corner. On any other site, press the Jhunt icon in the browser's toolbar.</p>
+    <div class="row"><a class="btn primary" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener">Open LinkedIn jobs</a><a class="btn" href="https://www.indeed.com/" target="_blank" rel="noopener">Open Indeed</a></div></div>
+  <p class="meta small" id="extPath" style="margin-top:14px"></p>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-close>Done</button></div>
 </dialog>
 <div id="toast" class="glass" role="status" hidden></div>
 
@@ -1392,6 +1410,35 @@ function readiness() {
 }
 // The side bar's pages, in two groups: where your search happens, then what runs it and what it has done. Each row
 // carries the one number that says whether it needs you.
+// ---- The browser extension: is it in this browser? It lets this page load one small picture of its own, and
+// whether that picture loads is the answer. Asked on load, and every few seconds while its dialog is open.
+let extOn = false, extTimer
+function extProbe() {
+  return new Promise((done) => {
+    if (!S.extensionId) return done(false)
+    const img = new Image(), end = (ok) => { clearTimeout(t); done(ok) }, t = setTimeout(() => end(false), 1500)
+    img.onload = () => end(true); img.onerror = () => end(false)
+    img.src = `chrome-extension://${S.extensionId}/icons/16.png?${Date.now()}`
+  })
+}
+async function extCheck(say) {
+  const was = extOn
+  extOn = await extProbe()
+  if (extOn !== was) { render(); if ($('extDlg').open) extDraw(); if (extOn && say) toast('Connected. The Jhunt button is now on your job pages.') }
+  else if (say === 'asked' && !extOn) toast('Not found in this browser yet. Finish the steps, then it connects by itself.')
+  return extOn
+}
+function extDraw() {
+  $('extState').className = `extstate ${extOn ? 'on' : ''}`
+  $('extState').innerHTML = extOn ? `${icon('ok', 26)}<div><b>Connected</b><span>The extension is installed in this browser and talking to Jhunt.</span></div>`
+    : `<span class="spin"></span><div><b>Not connected yet</b><span>Waiting for the extension. This turns green by itself when it is in.</span></div><button type="button" class="btn" data-extcheck>Check again</button>`
+  $('extSteps').hidden = extOn; $('extPath').hidden = extOn; $('extGo').hidden = !extOn
+  $('extPath').innerHTML = `No download needed if you prefer: the same folder is already on this computer, at <code>${esc(S.extension || 'extension')}</code> <button type="button" class="btn quiet" data-copytext="${esc(S.extension || 'extension')}" data-copyname="folder path">Copy</button>. Updating Jhunt updates that one too.`
+}
+function extDialog() {
+  extDraw(); $('extDlg').showModal(); extCheck()
+  clearInterval(extTimer); extTimer = setInterval(() => ($('extDlg').open ? extCheck(true) : clearInterval(extTimer)), 3000)
+}
 function sideNav(page) {
   const fresh = S.jobs.filter(isNew).length, open = S.jobs.filter((j) => !CLOSED.includes(j.status)).length, tailored = S.jobs.filter(hasResume).length
   const agentBusy = S.run.running && !['fetch', 'github', 'rules'].includes(S.run.action), fetching = S.run.running && ['fetch', 'rules'].includes(S.run.action)
@@ -1399,7 +1446,7 @@ function sideNav(page) {
   const note = { jobs: fetching ? spin('Fetching') : fresh ? `<span class="n new">${fresh} new</span>` : open ? `<span class="n">${open}</span>` : '', resumes: tailored ? `<span class="n">${tailored}</span>` : '', ai: agentBusy ? spin('The AI is working') : '' }
   const row = ([k, l]) => `<a href="#${k}" ${k === page || (page === 'apply' && k === 'jobs') || (page === 'master' && k === 'resumes') ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${note[k] || ''}</a>`
   const of = (keys) => `<div class="sgroup">${PAGES.filter(([k]) => keys.includes(k)).map(row).join('')}</div>`
-  return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history'])
+  return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history']) + `<div class="sgroup"><a href="#extension" data-extdlg>${icon(extOn ? 'ok' : 'plus')}<span>Browser extension</span><span class="n ${extOn ? 'on' : 'new'}">${extOn ? 'Connected' : 'Add'}</span></a></div>`
 }
 // The foot of the side bar: who this is, and how ready the profile is for tailoring. It opens Profile.
 function profileCard(current) {
@@ -2572,11 +2619,8 @@ const pages = {
       <div class="stack" style="margin-top:30px">
         <section><h2 class="sec">${icon('plus', 18)}Found a job yourself?</h2>
           <form class="row" id="addForm"><input class="grow" id="addUrl" type="url" placeholder="Paste the link to the posting" aria-label="Job link" required><button class="btn">${icon('wand', 16)}Add and tailor a resume</button></form>
-          <div class="saver"><span class="tile">${icon('mark', 22)}</span>
-            <div><p><b>Best: the Jhunt button on LinkedIn, Indeed and other job sites.</b> A browser extension that puts a Save to Jhunt button on the job you are reading, then shows its fit score and tailors its resume from there. For Chrome, Edge, Brave and Arc. It is already on this computer, in the Jhunt folder:</p>
-              <ol><li>Open <code>chrome://extensions</code> in a new tab <button type="button" class="btn quiet" data-copytext="chrome://extensions" data-copyname="extensions address">${icon('copy', 15)}Copy</button> and switch on <b>Developer mode</b>, top right.</li>
-                <li>Press <b>Load unpacked</b> and choose this folder: <code>${esc(S.extension || 'extension')}</code> <button type="button" class="btn quiet" data-copytext="${esc(S.extension || 'extension')}" data-copyname="folder path">${icon('copy', 15)}Copy</button></li>
-                <li>Open any job. The Jhunt button is in the bottom right corner; on other sites, press the Jhunt icon in the toolbar.</li></ol></div></div>
+          <div class="saver"><button type="button" class="btn primary" data-extdlg>${icon('plus', 16)}Get the browser extension</button>
+            <div><p><b>Best: the Jhunt button on LinkedIn, Indeed and other job sites.</b> It puts a Save to Jhunt button on the job you are reading, then shows its fit score and tailors its resume from there. For Chrome, Edge, Brave and Arc.</p></div></div>
           <div class="saver"><a class="btn" href="${esc(bookmarklet())}" data-bm title="Drag this to your bookmarks bar">${icon('plus', 16)}Save to Jhunt</a>
             <div><p><b>Or a bookmark, for any browser.</b> Nothing to install: drag this button to your bookmarks bar once.</p>
               <ol><li>Open a job on LinkedIn or Indeed. On LinkedIn, filter by your location, or by Remote, to see roles open to you.</li>
@@ -3060,12 +3104,14 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
   if ('reload' in d) { APP = null; return render(true) }
   if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON') render(true); return } // a link changes the page itself
+  if ('extdlg' in d) { e.preventDefault(); return extDialog() }
+  if ('extcheck' in d) return extCheck('asked')
   if (d.followup) return followupDialog(d.followup)
   if (d.fu) return followupDo(d.fu, t)
   if (d.addcontact || d.rmcontact) {
@@ -3435,7 +3481,7 @@ new MutationObserver(() => document.querySelectorAll('select:not([data-cs])').fo
 document.querySelectorAll('select').forEach(enhance)
 
 takeSave()
-refresh(true)
+refresh(true).then(() => extCheck())
 </script>
 </body>
 </html>

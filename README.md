@@ -79,7 +79,7 @@ Then open http://127.0.0.1:4747. The dashboard only listens on your own computer
 Jhunt comes with a browser extension that puts a **Save to Jhunt** button on the job you are reading, on LinkedIn, Indeed, Glassdoor, Wellfound and the common hiring systems. It saves the job, shows its fit score, and starts a tailored resume from there. It works in Chrome, Edge, Brave and Arc, and is already on your computer, in the `extension` folder:
 
 1. Open `chrome://extensions` and switch on **Developer mode** (top right).
-2. Press **Load unpacked** and choose the `extension` folder inside the Jhunt folder.
+2. Press **Load unpacked** and choose the `extension` folder inside the Jhunt folder. (The dashboard's **Browser extension** link in the side bar walks you through this, and can also give you the folder as a download.)
 3. Open a job. The button is in the bottom right corner. On any other page, press the Jhunt icon in the toolbar.
 
 Jhunt must be running for it to save anything. The extension reads a page only when you press its button, and sends the job to Jhunt on your own computer and nowhere else. If you start Jhunt on another `PORT`, change the address at the top of `extension/background.js` and in `extension/manifest.json`.

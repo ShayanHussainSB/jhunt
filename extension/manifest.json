@@ -4,20 +4,69 @@
   "version": "1.0.0",
   "description": "Save the job you are reading to Jhunt, the job search workspace running on your own computer. See its fit score and start a tailored resume without leaving the page.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6rLbh2XsV5ZMojDnO0kk1KII2FY7EUlYbxm+r+orCcftfLLR7g+wloGbo1uleUcqYTnPhv+OFLtZQiuCBWETsVob/+ZhIpWOIYuo0yQq7WisqvFO9ZoOG3Rwkdkcpfbd1Ht+BuMoPf81hfseLK+vyzn9O3hzhjXGdUwJXJkxuKIjSj60mFKwM6wYVDSxYpinYDntbAD6eQ1BnFJXnUqZJKQhRYM1n6VQMKzGNvNoN6ZV490ufu34RBFgZ3+eF6xAiJTfnyeTxyygDu9i1/cp1L4/0ulgHUCW8Nar2chyhq6p6GiRjL6SF0fjMTAy5EbtLC5Qr4V7Bvenn3MYC9pd1QIDAQAB",
-  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_title": "Save this job to Jhunt", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
-  "permissions": ["activeTab", "scripting"],
-  "host_permissions": ["http://127.0.0.1:4747/*"],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{
-    "matches": [
-      "https://*.linkedin.com/jobs/*", "https://*.indeed.com/*", "https://*.glassdoor.com/*", "https://wellfound.com/*",
-      "https://*.greenhouse.io/*", "https://jobs.lever.co/*", "https://jobs.ashbyhq.com/*", "https://*.workable.com/*",
-      "https://*.smartrecruiters.com/*", "https://*.myworkdayjobs.com/*", "https://*.bamboohr.com/*", "https://*.recruitee.com/*",
-      "https://*.teamtailor.com/*", "https://*.breezy.hr/*", "https://remotive.com/*", "https://remoteok.com/*",
-      "https://weworkremotely.com/*", "https://himalayas.app/*", "https://jobicy.com/*", "https://www.workingnomads.com/*"
-    ],
-    "js": ["grab.js", "content.js"],
-    "run_at": "document_idle"
-  }]
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Save this job to Jhunt",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:4747/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.linkedin.com/jobs/*",
+        "https://*.indeed.com/*",
+        "https://*.glassdoor.com/*",
+        "https://wellfound.com/*",
+        "https://*.greenhouse.io/*",
+        "https://jobs.lever.co/*",
+        "https://jobs.ashbyhq.com/*",
+        "https://*.workable.com/*",
+        "https://*.smartrecruiters.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.bamboohr.com/*",
+        "https://*.recruitee.com/*",
+        "https://*.teamtailor.com/*",
+        "https://*.breezy.hr/*",
+        "https://remotive.com/*",
+        "https://remoteok.com/*",
+        "https://weworkremotely.com/*",
+        "https://himalayas.app/*",
+        "https://jobicy.com/*",
+        "https://www.workingnomads.com/*"
+      ],
+      "js": [
+        "grab.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/16.png"
+      ],
+      "matches": [
+        "http://127.0.0.1:4747/*",
+        "http://localhost:4747/*"
+      ]
+    }
+  ]
 }

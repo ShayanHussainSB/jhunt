@@ -11,7 +11,7 @@ const { spawn } = require('node:child_process')
 const express = require('express')
 const store = require('../../store')
 const { version } = require('../../package.json')
-const { today, remember } = require('../lib.js')
+const { ROOT, today, remember } = require('../lib.js')
 
 const COLUMNS = ['company', 'title', 'status', 'fit', 'scoredBy', 'location', 'workType', 'salary', 'source', 'posted', 'found', 'appliedAt', 'interviewAt', 'followedUpAt', 'url', 'notes', 'contacts', 'verdict']
 // One CSV cell. A cell that a spreadsheet would run as a formula (=, +, -, @ first) is made plain text.
@@ -49,6 +49,14 @@ router.get('/api/export/:kind', (req, res, next) => {
   tar.stdout.once('data', () => { send(name('tar.gz'), 'application/gzip'); remember('Full backup downloaded') })
   tar.stdout.pipe(res)
   tar.on('close', done)
+})
+
+// The browser extension as one file to download: the extension folder of this copy, zipped as it is.
+router.get('/extension.zip', (req, res) => {
+  const zip = spawn('zip', ['-r', '-q', '-', '.', '-x', '*.DS_Store'], { cwd: path.join(ROOT, 'extension'), stdio: ['ignore', 'pipe', 'ignore'] })
+  zip.on('error', () => { if (!res.headersSent) res.status(500).json({ error: 'This computer has no zip program. Use the extension folder inside the Jhunt folder instead: it is the same thing.' }) })
+  zip.stdout.once('data', () => res.set('Content-Disposition', 'attachment; filename="jhunt-extension.zip"').type('application/zip'))
+  zip.stdout.pipe(res)
 })
 
 module.exports = { router, csv, everything }
