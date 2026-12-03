@@ -20,6 +20,7 @@ What changed in each release, newest first. Versions follow [semantic versioning
 - Fixed: saving the cover letter forgot unsaved resume edits; asking for an AI change forgot them before the request was accepted.
 - Fixed: messages shown while a dialog was open were hidden behind it, and long ones vanished before they could be read.
 - Fixed: titles from job feeds lost characters ("R&D" became "R D", "Men's" became "Men s").
+- Fixed: a remembered filter for a role or source that no job has any more hid every job, with nothing on the page to show why.
 - Fixed: clearing the history started a fetch. A resume that fails to load now says so. The Stop button and the claim checkboxes report a failed save. Two arrow icons pointed the wrong way.
 - Clearing the history asks first. A run still going after an hour is stopped, and Stop ends a run that ignores it.
 - Safer: a Claude Code run can no longer read files outside the Jhunt folder and your data folder, nor the database file where saved API keys sit. The page is served with a content security policy. A model name can no longer start with a dash, and a job's link can only be changed to a web address.

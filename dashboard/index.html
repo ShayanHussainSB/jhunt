@@ -2306,6 +2306,10 @@ const SORTS = { fit: (a, b) => (b.fit ?? -1) - (a.fit ?? -1), new: (a, b) => Str
   pay: (a, b) => (payOf(b.salary)?.[1] ?? -1) - (payOf(a.salary)?.[1] ?? -1), found: (a, b) => String(b.found || '').localeCompare(String(a.found || '')) }
 function jobsBody(tab) { // the part that redraws when a filter changes; the filter controls themselves stay put
   if (jview === 'board') tab = 'all' // the board's columns are the stages
+  // A remembered filter for a role or a source that no job has any more would hide every job, with nothing on the
+  // page to show why: its menu no longer lists it. Such a filter is dropped.
+  if (jf.cat && !cats().some(([k]) => k === jf.cat)) { jf.cat = ''; saveJf() }
+  if (jf.source && !S.jobs.some((j) => (j.source || 'Added by hand') === jf.source)) { jf.source = ''; saveJf() }
   const inTabJobs = S.jobs.filter((j) => inTab(j, tab) || jview === 'board'), shown = inTabJobs.filter((j) => passes(j)).sort(SORTS[jf.sort] || SORTS.fit)
   const chips = cats().map(([k, l]) => [k, l, inTabJobs.filter((j) => passes(j, 'cat') && catsOf(j).includes(k)).length]).filter(([k, , n]) => n || jf.cat === k)
   const any = Object.entries(JF0).some(([k, v]) => k !== 'sort' && jf[k] !== v)
