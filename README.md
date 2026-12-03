@@ -226,7 +226,7 @@ docs/        how it is built
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the code and the few rules of the house, and the [code of conduct](CODE_OF_CONDUCT.md) says how we treat each other. To report a security problem privately, see [SECURITY.md](SECURITY.md).
+Bug reports, ideas and pull requests are welcome. Questions and show-and-tell go in [Discussions](https://github.com/ShayanHussainSB/jhunt/discussions). [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the code and the few rules of the house, and the [code of conduct](CODE_OF_CONDUCT.md) says how we treat each other. To report a security problem privately, see [SECURITY.md](SECURITY.md).
 
 ## License
 
