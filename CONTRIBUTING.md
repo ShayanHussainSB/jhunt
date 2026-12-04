@@ -37,6 +37,21 @@ To walk through setup from the start, point the server at an empty data folder. 
 PORT=4749 AUTO_FETCH=0 JOBHUNT_DATA=data/setup-preview npm start
 ```
 
+## Work on the browser extension
+
+The extension is in `extension/`, one source for every browser. Chrome, Edge, Brave and Arc load that folder as it is: open `chrome://extensions`, switch on Developer mode, press Load unpacked and choose the `extension` folder. After you change a file, press the reload button on Jhunt's card on that page (or **Reload extension** on the dashboard's bar), then reload the job page.
+
+Firefox needs a slightly different manifest, which `npm run extension` (`tools/build_extension.js`) makes. It writes `dist/chrome` and `dist/firefox`, and a zip of each. In Firefox, open `about:debugging#/runtime/this-firefox`, press Load Temporary Add-on and choose `dist/firefox/manifest.json`. Run `npm run extension` again after each change, then press Reload there. The add-on is gone when Firefox restarts. Pull requests build the extension and check the Firefox build with Mozilla's linter; to run that check yourself: `npx web-ext lint --source-dir dist/firefox`.
+
+A few things to keep:
+
+- **It talks only to Jhunt on this computer.** `background.js` makes every request. The server lets the extension ask for a fixed list of routes, `MAY` in `server/services/extension.js`; something new it needs goes on that list, and the list stays short.
+- **The `key` in `manifest.json` stays as it is.** It fixes the Chrome copy's address, which the server trusts.
+- **The update check reads a list of files** twice, as `FILES` in `extension/background.js` and in `server/routes/extension.js`. Keep the two the same, or a change to a file outside them is not offered as a reload.
+- **It fills only what the person presses and never sends a form.**
+
+## The landing page
+
 The landing page is `docs/index.html`, served by GitHub Pages, with the numbers of its story in `docs/story.js` and its 3D scene in `docs/scene.js`. Change a number or the timing of a beat in `story.js` only: the scene and the counters on the page both read from it. Preview it with any static server, for example `npx serve docs`. It loads nothing from another server, so three.js is kept in `docs/vendor/three` (MIT, version 0.183.0). Keep it that way. The page must stay complete without the scene: it is skipped for people who ask for reduced motion and where WebGL is missing.
 
 What search engines and AI assistants read is kept next to the page: the structured data in its `<head>`, `docs/llms.txt` (the project in plain markdown) and `docs/sitemap.xml`. A question added to the page goes in all three places, in the same words; `test/site.test.js` fails until it does. Every claim on the page must be true of the code as it is today.
@@ -54,7 +69,7 @@ What search engines and AI assistants read is kept next to the page: the structu
 
 ## Tests
 
-`npm test` runs every file in `test/` with Node's test runner. Each file makes its own throwaway data folder by setting `JOBHUNT_DATA` before it loads the store. The same tests run on GitHub for every pull request, on Node 22 and 24.
+`npm test` runs every file in `test/` with Node's test runner. To run one file: `node --test test/update.test.js`. Each file makes its own throwaway data folder by setting `JOBHUNT_DATA` before it loads the store. The PDF tests need Python with the packages in `requirements.txt`; without them they skip themselves. The same tests run on GitHub for every pull request, on Node 22 and 24.
 
 - Write the test first and watch it fail.
 - Test with made-up agents, not real ones: a small `node -e` program stands in for the AI (see `test/runner.test.js`). No test may spend AI quota or reach a job board.
@@ -70,9 +85,9 @@ Most behaviour is in markdown, not code: `agent/rules.md` and the files in `agen
 2. Make the change, with a test that fails without it.
 3. Run `npm test`. If you touched the page, look at it in a browser, at phone width too.
 4. Update the docs the change makes wrong: `README.md`, the files in `docs/`, and `CHANGELOG.md` under "Unreleased".
-
-A release is the commit on `main` that raises `version` in `package.json` and gives "Unreleased" in `CHANGELOG.md` that number and a date. Every running copy reads that version once a day and tells its person a newer one is out, so raise it only when `main` is ready for everyone.
 5. Open the pull request and fill in the template. Keep it to one change; two small pull requests are reviewed faster than one large one.
+
+A release is the commit on `main` that raises `version` in `package.json` and in `extension/manifest.json` (`npm run extension` refuses while they differ) and gives "Unreleased" in `CHANGELOG.md` that number and a date. Every running copy reads that version once a day and tells its person a newer one is out, and can update to it with one press, so raise it only when `main` is ready for everyone.
 
 `main` is protected. A change lands through a pull request, the tests must pass on Node 22 and 24, and history is never rewritten.
 

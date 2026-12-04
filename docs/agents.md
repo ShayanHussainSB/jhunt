@@ -79,6 +79,7 @@ How it is kept safe, all in `server/services/apis.js`:
 | `job <id>` | One job in full |
 | `job-add <file.json> [--asked]` | Adds a job; says so when it is already listed or was cleaned away |
 | `job-update <id> <file.json>` | Sets fields on a job |
+| `ats <id>` | The posting's keywords read by a free script, and which of them the master resume has and lacks. Tailoring starts from it |
 | `app-dir <id>` | The folder for that job's documents, with a copy of the master resume |
 | `profile-save`, `doc-save`, `setting-save` | Used by setup: the profile, the three documents, and the word list, categories and job sites for the person's field |
 

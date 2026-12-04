@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jhunt: free, open-source job search dashboard and job tracker</title>
-<meta name="description" content="Jhunt is a free, open-source job search dashboard that runs on your own computer. It finds jobs, scores your fit honestly, tailors ATS resumes with your AI agent and tracks every application. It never applies for you.">
-<meta name="keywords" content="Jhunt, job search dashboard, job application tracker, open-source job tracker, AI resume tailoring, ATS resume builder, cover letter generator, job fit score, interview prep, local-first, self-hosted, Claude Code, Codex, Gemini CLI, remote jobs, Teal alternative, Huntr alternative">
+<title>Jhunt: free, open-source job search dashboard and job application tracker</title>
+<meta name="description" content="Jhunt is a free, open-source job search dashboard, job application tracker and browser extension, all on your own computer. It scores your fit honestly, tailors ATS resumes with your AI agent and never applies for you.">
+<meta name="keywords" content="Jhunt, job search dashboard, job application tracker, open-source job tracker, job search browser extension, AI resume tailoring, ATS resume builder, ATS keyword match, cover letter generator, job fit score, interview prep, local-first, self-hosted, Claude Code, Codex, Gemini CLI, remote jobs, Teal alternative, Huntr alternative">
 <meta name="author" content="Shayan Hussain">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://shayanhussainsb.github.io/jhunt/">
@@ -18,7 +18,7 @@
 <meta property="og:site_name" content="Jhunt">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Jhunt: your job hunt, run from your own computer">
-<meta property="og:description" content="A free, open-source job search dashboard that runs on your own computer. Finds jobs, scores your fit honestly, tailors your resume, and never applies for you.">
+<meta property="og:description" content="A free, open-source job search dashboard and browser extension that run on your own computer. Finds jobs, scores your fit honestly, tailors your ATS resume, and never applies for you.">
 <meta property="og:url" content="https://shayanhussainsb.github.io/jhunt/">
 <meta property="og:image" content="https://shayanhussainsb.github.io/jhunt/images/social.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Jhunt: your job hunt, run from your own computer. The Jobs page shows postings ranked by fit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Jhunt: your job hunt, run from your own computer">
-<meta name="twitter:description" content="A free, open-source job search dashboard that runs on your own computer. Finds jobs, scores your fit honestly, tailors your resume, and never applies for you.">
+<meta name="twitter:description" content="A free, open-source job search dashboard and browser extension that run on your own computer. Finds jobs, scores your fit honestly, tailors your ATS resume, and never applies for you.">
 <meta name="twitter:image" content="https://shayanhussainsb.github.io/jhunt/images/social.png">
 <meta name="twitter:image:alt" content="Jhunt: your job hunt, run from your own computer. The Jobs page shows postings ranked by fit.">
 <script type="application/ld+json">
@@ -38,7 +38,7 @@
     "Jhunt job search dashboard",
     "jhunt"
   ],
-  "description": "Jhunt is a free, open-source job search dashboard that runs on your own computer. It finds jobs, scores your fit honestly, tailors ATS resumes with your AI agent and tracks every application. It never applies for you.",
+  "description": "Jhunt is a free, open-source job search dashboard, job application tracker and browser extension, all on your own computer. It scores your fit honestly, tailors ATS resumes with your AI agent and never applies for you.",
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Job search and job application tracking",
   "operatingSystem": "macOS, Linux",
@@ -64,15 +64,20 @@
     "Filters postings by title, place, work type, level, job type and pay, and gives the reason for each one set aside",
     "Scores how well you fit each job at three depths: a keyword guess, a script check and a full AI read",
     "Tailors an ATS-friendly resume and a cover letter from your own facts, and shows every changed line with its reason",
+    "An ATS keyword match on every resume with the keywords still missing, and a full ATS check that reads the PDF back the way an ATS does, with no AI",
     "Ten single-column resume templates, built as real-text PDFs",
     "Interview prep: likely questions, your real stories for each, and an honest way to talk about gaps",
-    "Tracks every application through a pipeline, and shows which sources and fit scores lead to interviews",
+    "Tracks every application on a list or a board, with contacts and follow-ups, and shows which sources and fit scores lead to interviews",
+    "A browser extension for Chrome, Edge, Brave, Arc and Firefox: on the job page you are reading it shows your fit, the gaps and an ATS keyword match, saves the job and starts a tailored resume; on the application form it attaches your resume and fills the boxes you pick, and never sends the form",
     "A bookmark that saves the job page you are reading, on LinkedIn, Indeed or anywhere else",
+    "Updates itself in one press: it shows what it will do, backs up your database, checks the new version starts and goes back if anything fails",
+    "Backup and export: a full backup that can be put back, your jobs as CSV, everything as JSON, and the database",
+    "Keyboard shortcuts for every page",
     "Works with Claude Code, Codex, Gemini CLI or Antigravity on your own plan, with no API key",
     "Keeps all data in one folder on your own computer, with no account and no hosted service",
     "Never applies to a job for you"
   ],
-  "keywords": "Jhunt, job search dashboard, job application tracker, open-source job tracker, AI resume tailoring, ATS resume builder, cover letter generator, job fit score, interview prep, local-first, self-hosted, Claude Code, Codex, Gemini CLI, remote jobs, Teal alternative, Huntr alternative",
+  "keywords": "Jhunt, job search dashboard, job application tracker, open-source job tracker, job search browser extension, AI resume tailoring, ATS resume builder, ATS keyword match, cover letter generator, job fit score, interview prep, local-first, self-hosted, Claude Code, Codex, Gemini CLI, remote jobs, Teal alternative, Huntr alternative",
   "author": {
     "@type": "Person",
     "name": "Shayan Hussain",
@@ -127,7 +132,7 @@
       "name": "What works without any AI?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent."
+        "text": "Fetching and filtering jobs, the script check, the ATS keyword match and the full ATS check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent."
       }
     },
     {
@@ -135,7 +140,15 @@
       "name": "Is Jhunt only for software jobs?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark."
+        "text": "No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search, the extension or the bookmark."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is there a Jhunt browser extension?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, for Chrome, Edge, Brave, Arc and Firefox. On a job page it shows your fit, the gaps and the ATS keywords you are missing, and saves the job. On the application form it attaches your tailored resume and fills the boxes you pick, and it never sends the form. It is not in an extension store: you load it from your Jhunt folder, or from a zip on each release. It talks only to Jhunt on your own computer."
       }
     },
     {
@@ -143,7 +156,7 @@
       "name": "Does Jhunt scrape LinkedIn or Indeed?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The Save to Jhunt bookmark saves the one job page you are reading, when you click it. Nothing is crawled."
+        "text": "No. The extension reads only the one job page you open, and the Save to Jhunt bookmark saves the page you are reading when you click it. Nothing is crawled."
       }
     },
     {
@@ -175,7 +188,7 @@
       "name": "Will an applicant tracking system read the resumes?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates."
+        "text": "They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates. Each resume shows its ATS keyword match, and a full ATS check reads the PDF back the way an ATS does."
       }
     }
   ]
@@ -188,7 +201,7 @@
   "name": "Jhunt",
   "alternateName": "Jhunt job search dashboard",
   "url": "https://shayanhussainsb.github.io/jhunt/",
-  "description": "A free, open-source job search dashboard that runs on your own computer. Finds jobs, scores your fit honestly, tailors your resume, and never applies for you.",
+  "description": "A free, open-source job search dashboard and browser extension that run on your own computer. Finds jobs, scores your fit honestly, tailors your ATS resume, and never applies for you.",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -202,7 +215,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
   "name": "Jhunt",
-  "description": "A free, open-source job search dashboard that runs on your own computer. Finds jobs, scores your fit honestly, tailors your resume, and never applies for you.",
+  "description": "A free, open-source job search dashboard and browser extension that run on your own computer. Finds jobs, scores your fit honestly, tailors your ATS resume, and never applies for you.",
   "codeRepository": "https://github.com/ShayanHussainSB/jhunt",
   "programmingLanguage": [
     "JavaScript",
@@ -670,7 +683,93 @@
   .word span:hover { text-shadow: calc(var(--lx) * .007em) calc(var(--ly) * .007em) .014em var(--sl), calc(var(--lx) * -.007em) calc(var(--ly) * -.007em) .014em var(--sd); transform: translateY(1.5%); transition-delay: 0s; }
   .js.motion .foot:not(.in) .word span { transform: translateY(42%); }
 
+  /* ---- the browser extension: its panel drawn as extension/content.js draws it (the same colours, radii, shadows and
+     five type sizes), at the right edge of a made-up job site. The two scenes switch with CSS alone; where :has() is
+     missing, both show, one after the other. ---- */
+  .x-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 32px; align-items: center; margin-bottom: 22px; }
+  .x-modes { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .x-say { color: var(--muted); font-size: 16px; max-width: 44em; }
+  .x-win { margin: 0; border-radius: 30px; background: var(--ground); box-shadow: var(--raised); overflow: hidden; }
+  .x-addr { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--well); }
+  .x-addr svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+  .x-addr span { flex: 1; min-width: 0; padding: 8px 14px; border-radius: 12px; background: var(--ground); box-shadow: var(--inset); font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .x-scene { position: relative; min-height: 840px; background: #fff; } /* tall enough for the taller of the two panels */
+  .ext:has([value="form"]:checked) .x-job, .ext:has([value="job"]:checked) .x-form { display: none; }
+  /* the job site itself: plain and white, someone else's page */
+  .x-page { max-width: 620px; padding: clamp(24px, 4vw, 52px); color: #14213D; }
+  .x-page h3 { font-size: clamp(22px, 2.2vw, 28px); line-height: 1.2; }
+  .x-page .x-meta { margin-top: 6px; color: #556074; font-size: 15px; }
+  .x-page h4 { margin: 26px 0 8px; font: 600 16px/1.3 var(--body); }
+  .x-page p, .x-page li { font-size: 15px; line-height: 1.6; color: #3A4457; }
+  .x-page ul { margin: 0; padding-left: 20px; display: grid; gap: 2px; }
+  .x-apply { display: inline-block; margin-top: 18px; padding: 10px 22px; border-radius: 6px; background: #14213D; color: #fff; font-size: 15px; font-weight: 600; }
+  .x-field { display: grid; gap: 6px; margin-top: 16px; font-size: 14px; font-weight: 600; color: #3A4457; }
+  .x-field > span { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 12px; border: 1px solid #B9C0CD; border-radius: 6px; font-weight: 400; color: #14213D; }
+  .x-field.on > span { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(36, 71, 249, .2); } /* the box you clicked */
+  .x-field.file > span { border-style: dashed; color: #07674F; font-weight: 500; }
+  .x-field.tall > span { min-height: 88px; align-items: flex-start; color: #556074; }
+  .x-field svg { width: 16px; height: 16px; flex: none; }
+  /* the panel */
+  .x-host { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .x-card { --muted: #4F5B75; --line: rgba(20, 33, 61, .1); --track: #9AA6BC; --chrome: #F1F4F9;
+    width: 356px; margin-right: 14px; display: flex; flex-direction: column; background: var(--ground); border: 1px solid rgba(255, 255, 255, .9); border-radius: 22px; box-shadow: 0 22px 60px rgba(20, 33, 61, .32), 0 2px 8px rgba(20, 33, 61, .12); overflow: hidden;
+    font: 14px/1.5 var(--body); letter-spacing: -.006em; color: var(--ink); text-align: left; }
+  .x-card svg { flex: none; }
+  .x-card .h { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 16px; }
+  .x-card .logo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; box-shadow: var(--raised-sm); color: var(--accent); background: var(--chrome); flex: none; }
+  .x-card .h > b { font: 700 16px/1 var(--display); letter-spacing: -.011em; flex: 1; }
+  .x-card .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--accent); background: rgba(36, 71, 249, .1); }
+  .x-card .fold { display: flex; padding: 6px; color: var(--muted); }
+  .x-card .bd { padding: 2px 16px 16px; display: grid; gap: 14px; }
+  .x-card .sg { display: flex; gap: 4px; padding: 4px; border-radius: 13px; box-shadow: var(--inset); margin: 0 16px 12px; }
+  .x-card .sg span { flex: 1; padding: 6px 10px; border-radius: 10px; text-align: center; color: var(--muted); font-weight: 500; }
+  .x-card .sg .on { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
+  .x-card .job b { display: block; font: 600 16px/1.3 var(--display); letter-spacing: -.011em; }
+  .x-card .m { color: var(--muted); font-size: 13px; }
+  .x-card .lnk { color: var(--accent); text-decoration: underline; font-size: 13px; }
+  .x-card .how { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+  .x-card .score { display: grid; grid-template-columns: 68px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--ground); box-shadow: var(--raised-sm); }
+  .x-card .ring { display: block; } .x-card .ring text { font: 700 24px var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .x-card .c-strong { color: var(--strong); } .x-card .c-try { color: var(--try); } .x-card .c-weak { color: var(--weak); }
+  .x-card .score b { display: block; font: 600 16px/1.2 var(--display); letter-spacing: -.011em; } .x-card .score .m { display: block; margin-top: 3px; line-height: 1.4; }
+  .x-card .well { border-radius: 14px; padding: 12px 14px; box-shadow: var(--inset); display: grid; gap: 7px; }
+  .x-card .well h4 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font: 600 14px/1.2 var(--display); color: var(--ink); } .x-card .well h4 span { font-variant-numeric: tabular-nums; }
+  .x-card .meter { height: 7px; border-radius: 4px; background: rgba(154, 166, 188, .35); overflow: hidden; } .x-card .meter i { display: block; height: 100%; border-radius: 4px; background: currentColor; }
+  .x-card .kw { display: flex; flex-wrap: wrap; gap: 6px; } .x-card .kw span { padding: 2px 9px; border-radius: 9px; font-size: 13px; font-weight: 500; color: #A82B45; background: rgba(184, 50, 78, .09); }
+  .x-card .box { border-radius: 14px; box-shadow: var(--raised-sm); background: var(--ground); }
+  .x-card .sum { display: flex; align-items: center; gap: 8px; padding: 11px 14px; font: 600 14px/1.2 var(--display); }
+  .x-card .sum svg { color: var(--muted); margin-left: auto; } .x-card .box.open .sum svg { transform: rotate(90deg); }
+  .x-card .sum .n { color: var(--muted); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .x-card .lists { padding: 0 14px 12px; display: grid; gap: 10px; }
+  .x-card h5 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+  .x-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+  .x-card li { display: grid; grid-template-columns: 14px 1fr; gap: 7px; font-size: 13px; line-height: 1.4; } .x-card li::before { content: "+"; font-weight: 700; color: var(--strong); } .x-card .gaps li::before { content: "\2013"; color: var(--weak); }
+  .x-card .xb { background: var(--chrome); border: 1px solid rgba(255, 255, 255, .9); border-radius: 11px; padding: 8px 14px; min-height: 38px; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; box-shadow: var(--raised-sm); font-weight: 500; }
+  .x-card .xb.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; } .x-card .xb.wide { width: 100%; min-height: 44px; }
+  .x-card .row { display: flex; gap: 9px; } .x-card .row > * { flex: 1 1 0; }
+  .x-card .q { font-size: 13px; padding: 8px 11px; border-radius: 11px; box-shadow: var(--inset); } .x-card .q small { display: block; color: var(--muted); font-size: 11.5px; letter-spacing: 0; }
+  .x-card .sec { display: grid; gap: 8px; } .x-card .sec > h4 { margin: 0; font: 600 14px/1.2 var(--display); display: flex; align-items: center; gap: 7px; } .x-card .sec > h4 svg { color: var(--accent); }
+  .x-card .chips { display: flex; flex-wrap: wrap; gap: 6px; } .x-card .chipb { border: 1px solid rgba(255, 255, 255, .9); background: var(--chrome); border-radius: 10px; padding: 5px 10px; box-shadow: var(--raised-sm); max-width: 100%; min-width: 0; display: grid; }
+  .x-card .chipb small { font-size: 11.5px; letter-spacing: 0; color: var(--muted); line-height: 1.2; } .x-card .chipb span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .x-card .chipb.done { background: rgba(7, 103, 79, .1); }
+  /* it moves the way the real panel moves: it slides in, the ring draws its arc, the keyword bar fills */
+  .js.motion .x-win.in .x-card { animation: x-in .5s var(--out) .25s both; }
+  .js.motion .x-win.in .arc { animation: x-arc 1s var(--out) .6s both; }
+  .js.motion .x-win.in .meter i { animation: x-grow 1s var(--out) .75s both; }
+  @keyframes x-in { from { opacity: 0; transform: translateX(18px); } }
+  @keyframes x-arc { from { stroke-dasharray: 0 170; } }
+  @keyframes x-grow { from { width: 0; } }
+  .x-facts { margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); }
+  .x-facts li { padding-top: 18px; border-top: 1px solid var(--line); font-size: 15.5px; color: var(--muted); }
+  .x-facts b { display: block; margin-bottom: 6px; font: 600 18px/1.3 var(--display); color: var(--ink); }
+  /* staying up to date, under the install steps */
+  .keep { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .keep h3 { font-size: 21px; line-height: 1.25; }
+  .keep p { margin-top: 8px; font-size: 16px; color: var(--muted); }
+
+  @media (max-width: 1100px) and (min-width: 901px) { .links a[href="#fit"] { display: none; } } /* all six links fit the bar from here up */
   @media (max-width: 900px) {
+    .x-top, .x-facts { grid-template-columns: minmax(0, 1fr); }
+    .x-facts { gap: 18px; }
     .ways > nav.links, .steps a:not([aria-current]), .tag.reason { display: none; }
     .ways { justify-items: start; }
     .ways > nav.steps { background: none; padding: 0; }
@@ -722,10 +821,13 @@
     body { font-size: 16px; }
     .acts .btn { flex: 1 1 0; justify-content: center; padding: 15px 12px; white-space: nowrap; }
     .close .acts .btn { flex-basis: 100%; }
-    .job { grid-template-columns: minmax(0, 1fr); }
-    .ring { display: flex; align-items: center; gap: 14px; width: auto; text-align: left; }
-    .reqs li { grid-template-columns: 22px minmax(0, 1fr); }
-    .reqs em { grid-column: 2; text-align: left; }
+  }
+  @media (max-width: 640px) { /* the panel sits under the job's title, as wide as the window allows, as it does on a small screen */
+    .x-scene { min-height: 0; padding-bottom: 12px; }
+    .x-page { padding: 20px 18px 84px; }
+    .x-page .x-more { display: none; }
+    .x-host { position: relative; top: auto; transform: none; margin-top: -64px; padding-left: 10px; }
+    .x-card { width: auto; margin-right: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -747,6 +849,7 @@
       </nav>
       <nav class="links" id="nav" aria-label="On this page">
         <a href="#try">Try it</a>
+        <a href="#extension">Extension</a>
         <a href="#promises">What it will not do</a>
         <a href="#start">Install</a>
         <a href="#fit">Is it for you</a>
@@ -979,6 +1082,88 @@
       </div>
     </section>
 
+    <section class="ext" id="extension" style="padding-top: 0">
+      <div class="wrap">
+        <div class="head" data-rise>
+          <h2>Your fit, on the job page you are reading</h2>
+          <p>The Jhunt browser extension puts a panel at the right edge of a job posting. It reads the posting and tells you how well you fit before you save anything. On the application form, it hands you what you prepared, and never sends the form.</p>
+        </div>
+        <div class="x-top" data-rise>
+          <fieldset class="x-modes"><legend class="sr">Show the panel on</legend><div class="seg"><label><input type="radio" name="xmode" value="job" checked><span>On the job posting</span></label><label><input type="radio" name="xmode" value="form"><span>On the application form</span></label></div></fieldset>
+          <p class="x-say x-job">It shows a fit score from 1 to 10 with the verdict, how many of the posting's keywords your resume holds and which are missing, and why: what you have and the gaps. One press saves the job, and the next starts a tailored resume.</p>
+          <p class="x-say x-form">It knows the form is for the job you came from. It attaches your tailored PDF, fills the box you clicked with one of your details, holds your cover letter, and answers a form question from your saved answers first, then with your AI. You press send. Then one press marks it applied.</p>
+        </div>
+        <figure class="x-win" data-rise style="--i: 1" aria-label="The Jhunt panel at the right edge of a made-up job site">
+          <div class="x-addr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span class="x-job">careers.fabrikam.example/jobs/senior-backend-engineer-payments</span><span class="x-form">careers.fabrikam.example/jobs/senior-backend-engineer-payments/apply</span></div>
+
+          <div class="x-scene x-job">
+            <div class="x-page">
+              <h3>Senior Backend Engineer, Payments</h3>
+              <p class="x-meta">Fabrikam · Remote, worldwide · $145k a year</p>
+              <span class="x-apply">Apply</span>
+              <div class="x-more">
+                <h4>About the role</h4>
+                <p>You will build the services that move money for Fabrikam's customers: card payments, payouts and the ledger behind them.</p>
+                <h4>What you will bring</h4>
+                <ul><li>6 or more years building backend services in TypeScript or Go</li><li>Event-driven systems on Kafka</li><li>PostgreSQL at scale</li><li>PCI DSS experience</li><li>Infrastructure as code with Terraform</li><li>gRPC between services</li></ul>
+                <h4>How we work</h4>
+                <p>Fully remote, with two weeks a year together in person.</p>
+              </div>
+            </div>
+            <div class="x-host">
+              <div class="x-card">
+                <div class="h"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="2.4" fill="currentColor" stroke="none"/><path d="M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6"/></svg></span><b>Jhunt</b><span class="chip">Not saved yet</span><span class="fold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span></div>
+                <div class="bd">
+                  <div class="job"><b>Senior Backend Engineer, Payments</b><span class="m">Fabrikam</span></div>
+                  <div class="score"><svg class="ring c-strong" width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="Fit 9 out of 10"><circle cx="34" cy="34" r="27" fill="none" stroke="var(--track)" stroke-width="6" opacity=".5"/><circle class="arc" cx="34" cy="34" r="27" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="152.68 169.65" transform="rotate(-90 34 34)"/><text x="34" y="42" text-anchor="middle" fill="currentColor">9</text></svg><div><b class="c-strong">Strong fit</b><span class="m">Event-driven payment services in TypeScript are your last three years. PCI DSS is the one real gap.</span></div></div>
+                  <div class="well c-strong"><h4>ATS keywords<span>79%</span></h4><div class="meter"><i style="width: 79%"></i></div><div class="m">Your resume has 11 of the 14 keywords this posting asks for. Missing:</div><div class="kw"><span>PCI DSS</span><span>Terraform</span><span>gRPC</span></div></div>
+                  <div class="box open"><div class="sum">Why this score<span class="n">3 for, 2 against</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></div><div class="lists">
+                    <div><h5>You have</h5><ul><li>7 years of backend work in TypeScript and Go</li><li>Event-driven services on Kafka and PostgreSQL</li><li>Led a team of 4 through a billing rebuild</li></ul></div>
+                    <div><h5>Gaps</h5><ul class="gaps"><li>No PCI DSS work in your profile</li><li>Terraform is asked for and is not in your profile</li></ul></div></div></div>
+                  <span class="xb primary wide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="2.4" fill="currentColor" stroke="none"/><path d="M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6"/></svg>Save to Jhunt</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="x-scene x-form">
+            <div class="x-page">
+              <h3>Apply: Senior Backend Engineer, Payments</h3>
+              <p class="x-meta">Fabrikam · Remote, worldwide</p>
+              <div class="x-field">Full name<span>Ada Example</span></div>
+              <div class="x-field on">Email<span>ada@example.com</span></div>
+              <div class="x-field file">Resume<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>Ada-Example-Fabrikam.pdf</span></div>
+              <div class="x-more">
+                <div class="x-field">Phone<span></span></div>
+                <div class="x-field tall">Why do you want to work on payments at Fabrikam?<span>Type your answer</span></div>
+              </div>
+            </div>
+            <div class="x-host">
+              <div class="x-card">
+                <div class="h"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="2.4" fill="currentColor" stroke="none"/><path d="M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6"/></svg></span><b>Jhunt</b><span class="chip">Application form</span><span class="fold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span></div>
+                <div class="sg"><span>The job</span><span class="on">Apply kit</span></div>
+                <div class="bd">
+                  <div class="job"><b>Senior Backend Engineer, Payments</b><span class="m">Fabrikam</span><span class="how m">You came here from its posting.<span class="lnk">Not this job?</span></span></div>
+                  <div class="q"><small>A press below fills the box you clicked:</small>Email</div>
+                  <div class="sec"><h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9.5 13h5M9.5 16.5h5"/></svg>Resume</h4><div class="row"><span class="xb primary">Attached</span><span class="xb">Download</span></div><div class="m">Ada-Example-Fabrikam.pdf</div></div>
+                  <div class="sec"><h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>Your details</h4><div class="chips"><span class="chipb done"><small>Email</small><span>ada@example.com</span></span><span class="chipb"><small>Phone</small><span>+1 555 0142</span></span></div></div>
+                  <div class="box"><div class="sum">Cover letter<span class="n">212 words</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></div></div>
+                  <div class="sec"><h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/></svg>A question on the form</h4><div class="m">Answers the question of the box you clicked, from your saved answers first, then with your AI.</div><span class="xb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 9.5-9.5M14.5 5.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6zM18.5 12.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z"/></svg>Answer it</span></div>
+                  <span class="xb wide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg>I sent it: mark applied</span>
+                  <div class="m">Jhunt fills only what you press, and never sends the form.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+        <ul class="x-facts" data-rise>
+          <li><b>Chrome, Edge, Brave, Arc and Firefox</b>One extension, built for each browser from the same source. The dashboard sees which browser you are in and shows its steps.</li>
+          <li><b>It talks only to your own Jhunt</b>It reads only the job you open, and sends it to Jhunt on your own computer, at 127.0.0.1. Nothing goes anywhere else.</li>
+          <li><b>Added from your Jhunt folder</b>It is not in the Chrome Web Store or on Firefox Add-ons. The Extension card in the dashboard opens your browser's extensions page next to the extension folder, and you press Load unpacked. Each <a href="https://github.com/ShayanHussainSB/jhunt/releases">release</a> also carries a Chrome zip and a Firefox zip. Firefox keeps it until Firefox restarts.</li>
+        </ul>
+      </div>
+    </section>
+
     <section class="wont" id="promises">
       <div class="wrap">
         <div class="head" data-rise>
@@ -990,7 +1175,7 @@
             <h3><span>Apply for you.</span></h3>
             <button type="button" class="try" data-no="0">Apply to all 38 for me</button>
             <p class="no" aria-live="polite" data-say="No. Nothing in Jhunt can submit an application. It stops at the page with your PDF, your letter and your answers, and you press send on the company's own site."></p>
-            <p class="how"><b>How that is held</b>The page ends at Mark applied, a button you press after you have applied yourself.</p>
+            <p class="how"><b>How that is held</b>The page ends at Mark applied, a button you press after you have applied yourself. On the company's form, the extension fills only what you press and never sends it.</p>
           </li>
           <li data-rise style="--i: 1">
             <h3><span>Make things up.</span></h3>
@@ -1002,7 +1187,7 @@
             <h3><span>Hold your data.</span></h3>
             <button type="button" class="try" data-no="2">Sync my data to your cloud</button>
             <p class="no" aria-live="polite" data-say="No. There is no cloud and no account. Your data is one folder on your computer. When you ask for AI work, the agent you chose sends what it reads to its own provider, and nowhere else."></p>
-            <p class="how"><b>How that is held</b>The dashboard listens on 127.0.0.1 only, and git ignores the folder. Delete it and it is gone.</p>
+            <p class="how"><b>How that is held</b>The dashboard listens on 127.0.0.1 only, the extension talks to nothing else, and git ignores the folder. Delete it and it is gone.</p>
           </li>
         </ol>
       </div>
@@ -1018,6 +1203,10 @@
             <li><button type="button" data-part="demo" aria-pressed="false"><b>Look around on made-up data</b><span>The demo opens the real dashboard with a made-up person and ten made-up jobs. No resume and no AI agent needed.</span></button></li>
             <li><button type="button" data-part="own" aria-pressed="false"><b>Use your own resume</b><span>Setup is three screens: add your resume, watch your profile being built, check it and go. This part needs Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use it.</span></button></li>
           </ol>
+          <div class="keep">
+            <h3>Staying up to date</h3>
+            <p>When a new Jhunt is out, the dashboard says so. Press Update and it first lists what it will do. Press it again and it copies your database, moves to the new version, checks that the new version starts, and only then restarts. If any step fails, it goes back and Jhunt keeps running. Then the extension offers to reload itself, in one press. This works when you got Jhunt with git clone, as here.</p>
+          </div>
         </div>
         <div data-rise style="--i: 1">
           <div class="term" id="term" data-part="get">
@@ -1077,13 +1266,14 @@
           <details name="faq"><summary>Does Jhunt apply to jobs for me?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No, and it never will. It prepares the resume, the cover letter and your answers; you apply on the company's site.</p></details>
           <details name="faq"><summary>Does my resume leave my computer?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Nothing is sent to the makers of Jhunt, because they run no server to send it to. When you ask for AI work, the agent you chose sends what it reads to its own provider, as it does for everything else you use it for.</p></details>
           <details name="faq"><summary>Do I need an API key?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. Jhunt uses Claude Code, Codex, Gemini CLI or Antigravity, signed in the way you already use them. A key is optional, for quicker text answers.</p></details>
-          <details name="faq"><summary>What works without any AI?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.</p></details>
-          <details name="faq"><summary>Is Jhunt only for software jobs?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark.</p></details>
-          <details name="faq"><summary>Does Jhunt scrape LinkedIn or Indeed?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. The Save to Jhunt bookmark saves the one job page you are reading, when you click it. Nothing is crawled.</p></details>
+          <details name="faq"><summary>What works without any AI?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Fetching and filtering jobs, the script check, the ATS keyword match and the full ATS check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.</p></details>
+          <details name="faq"><summary>Is Jhunt only for software jobs?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search, the extension or the bookmark.</p></details>
+          <details name="faq"><summary>Is there a Jhunt browser extension?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes, for Chrome, Edge, Brave, Arc and Firefox. On a job page it shows your fit, the gaps and the ATS keywords you are missing, and saves the job. On the application form it attaches your tailored resume and fills the boxes you pick, and it never sends the form. It is not in an extension store: you load it from your Jhunt folder, or from a zip on each release. It talks only to Jhunt on your own computer.</p></details>
+          <details name="faq"><summary>Does Jhunt scrape LinkedIn or Indeed?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>No. The extension reads only the one job page you open, and the Save to Jhunt bookmark saves the page you are reading when you click it. Nothing is crawled.</p></details>
           <details name="faq"><summary>Is Jhunt an alternative to Teal or Huntr?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes, if you want a job tracker that is free and keeps your data on your own computer. Teal and Huntr are hosted services with paid plans. Jhunt is open source, runs locally and has no account.</p></details>
           <details name="faq"><summary>How is Jhunt different from career-ops or ai-job-search?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Those are agent toolkits you drive from the terminal, and both are far more widely used. Jhunt puts a dashboard on the same kind of agent, and its job fetch and first score use no AI at all.</p></details>
           <details name="faq"><summary>Does it work with Claude Code, Codex and Gemini CLI?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>Yes. Jhunt starts whichever of Claude Code, Codex, Gemini CLI or Antigravity you choose on its AI page, and you can pick a different model for each kind of task.</p></details>
-          <details name="faq"><summary>Will an applicant tracking system read the resumes?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates.</p></details>
+          <details name="faq"><summary>Will an applicant tracking system read the resumes?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><p>They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates. Each resume shows its ATS keyword match, and a full ATS check reads the PDF back the way an ATS does.</p></details>
         </div>
       </div>
     </section>
@@ -1095,11 +1285,13 @@
           <p>For people, search engines and AI assistants that want it straight.</p>
         </div>
         <dl class="sheet" data-rise>
-          <div><dt>What Jhunt is</dt><dd>A free, open-source, local-first job search dashboard and job application tracker. It finds job postings, scores your fit, tailors ATS-friendly resumes and cover letters with an AI agent, prepares interview notes and tracks every application.</dd></div>
+          <div><dt>What Jhunt is</dt><dd>A free, open-source, local-first job search dashboard and job application tracker. It finds job postings, scores your fit, tailors ATS-friendly resumes and cover letters with an AI agent, prepares interview notes and tracks every application on a list or a board, with contacts and follow-ups.</dd></div>
           <div><dt>Who it is for</dt><dd>Job seekers in any profession, and first of all developers who already use an AI coding agent.</dd></div>
           <div><dt>Where it runs</dt><dd>On your own computer, at 127.0.0.1, on macOS or Linux. It needs Node.js 22.13 or newer and Python 3. There is no account and no hosted version.</dd></div>
           <div><dt>Which AI it uses</dt><dd>The agent program you already have: Claude Code, Codex, Gemini CLI or Antigravity, signed in to your own plan. No API key is needed. One is optional, for quicker text answers.</dd></div>
-          <div><dt>Where the jobs come from</dt><dd>Nine public remote job boards: We Work Remotely, Remotive, Remote OK, Himalayas, Jobicy, Working Nomads, Jobspresso, Crypto Currency Jobs and Hacker News "Who is hiring". Also the Ashby, Greenhouse and Lever boards of companies you watch, an AI search, and a bookmark that saves any job page, LinkedIn and Indeed included.</dd></div>
+          <div><dt>Where the jobs come from</dt><dd>Nine public remote job boards: We Work Remotely, Remotive, Remote OK, Himalayas, Jobicy, Working Nomads, Jobspresso, Crypto Currency Jobs and Hacker News "Who is hiring". Also the Ashby, Greenhouse and Lever boards of companies you watch, an AI search, the browser extension, and a bookmark that saves any job page, LinkedIn and Indeed included.</dd></div>
+          <div><dt>On the job page</dt><dd>A browser extension for Chrome, Edge, Brave, Arc and Firefox. On a posting it shows your fit, the gaps and an ATS keyword match, and saves the job. On the application form it attaches your tailored resume and fills the boxes you pick. It never sends a form. It is loaded from your Jhunt folder, not from an extension store.</dd></div>
+          <div><dt>Your data, kept and carried</dt><dd>One folder on your computer. Profile has a full backup that can be put back, your jobs as a CSV spreadsheet, everything as JSON, and the SQLite database itself. Update copies the database before it changes anything.</dd></div>
           <div><dt>What it will not do</dt><dd>Apply to a job for you, invent experience, numbers, employers or dates, or send your data to its makers.</dd></div>
           <div><dt>What it costs</dt><dd>Nothing. The code is MIT licensed. The AI work runs on your own agent's plan, and the job fetch and first score use no AI.</dd></div>
           <div><dt>Where the code is</dt><dd><a href="https://github.com/ShayanHussainSB/jhunt">github.com/ShayanHussainSB/jhunt</a>, version 1.1.0. Built with Node.js, Express, SQLite and one HTML file.</dd></div>
@@ -1152,6 +1344,7 @@
         <p class="col">This page</p>
         <a href="#top">The story</a>
         <a href="#try">Try it</a>
+        <a href="#extension">Extension</a>
         <a href="#start">Install</a>
         <a href="#about">Plain facts</a>
       </div>

@@ -1,6 +1,6 @@
 # Jhunt
 
-> Jhunt is a free, open-source job search dashboard that runs on your own computer. It finds jobs, scores your fit honestly, tailors ATS resumes with your AI agent and tracks every application. It never applies for you.
+> Jhunt is a free, open-source job search dashboard, job application tracker and browser extension, all on your own computer. It scores your fit honestly, tailors ATS resumes with your AI agent and never applies for you.
 
 Jhunt is a personal job-search workspace: a dashboard at 127.0.0.1 on the owner's own computer, written in Node.js with one npm dependency (Express), Node's built-in SQLite and one HTML file. It is free and MIT licensed. There is no account, no hosted version and no telemetry. Version 1.1.0. Made by Shayan Hussain.
 
@@ -10,10 +10,15 @@ Jhunt is a personal job-search workspace: a dashboard at 127.0.0.1 on the owner'
 - Filters postings by title, place, work type, level, job type and pay, and gives the reason for each one set aside.
 - Scores how well you fit each job at three depths: a keyword guess, a script check and a full AI read.
 - Tailors an ATS-friendly resume and a cover letter from your own facts, and shows every changed line with its reason.
+- An ATS keyword match on every resume with the keywords still missing, and a full ATS check that reads the PDF back the way an ATS does, with no AI.
 - Ten single-column resume templates, built as real-text PDFs.
 - Interview prep: likely questions, your real stories for each, and an honest way to talk about gaps.
-- Tracks every application through a pipeline, and shows which sources and fit scores lead to interviews.
+- Tracks every application on a list or a board, with contacts and follow-ups, and shows which sources and fit scores lead to interviews.
+- A browser extension for Chrome, Edge, Brave, Arc and Firefox: on the job page you are reading it shows your fit, the gaps and an ATS keyword match, saves the job and starts a tailored resume; on the application form it attaches your resume and fills the boxes you pick, and never sends the form.
 - A bookmark that saves the job page you are reading, on LinkedIn, Indeed or anywhere else.
+- Updates itself in one press: it shows what it will do, backs up your database, checks the new version starts and goes back if anything fails.
+- Backup and export: a full backup that can be put back, your jobs as CSV, everything as JSON, and the database.
+- Keyboard shortcuts for every page.
 - Works with Claude Code, Codex, Gemini CLI or Antigravity on your own plan, with no API key.
 - Keeps all data in one folder on your own computer, with no account and no hosted service.
 - Never applies to a job for you.
@@ -28,7 +33,7 @@ Jhunt is a personal job-search workspace: a dashboard at 127.0.0.1 on the owner'
 
 - macOS or Linux (Windows is untested), Node.js 22.13 or newer, Python 3.
 - For the AI work: Claude Code, Codex, Gemini CLI or Antigravity, signed in to the person's own plan. No API key is needed.
-- Fetching and filtering jobs, the script score, tracking, the resume editor and the PDFs work with no AI at all.
+- Fetching and filtering jobs, the script score, the ATS keyword match and full ATS check, tracking, the resume editor and the PDFs work with no AI at all.
 
 ```bash
 git clone https://github.com/ShayanHussainSB/jhunt.git
@@ -41,7 +46,19 @@ npm start      # your own search, at http://127.0.0.1:4747
 
 ## Where the jobs come from
 
-Nine public remote job boards (We Work Remotely, Remotive, Remote OK, Himalayas, Jobicy, Working Nomads, Jobspresso, Crypto Currency Jobs and Hacker News "Who is hiring"), the Ashby, Greenhouse and Lever boards of companies the person watches, an AI search run by their own agent, and a bookmark that saves the one job page they are reading. Nothing is crawled or scraped from LinkedIn or Indeed.
+Nine public remote job boards (We Work Remotely, Remotive, Remote OK, Himalayas, Jobicy, Working Nomads, Jobspresso, Crypto Currency Jobs and Hacker News "Who is hiring"), the Ashby, Greenhouse and Lever boards of companies the person watches, an AI search run by their own agent, the browser extension, and a bookmark that saves the one job page they are reading. Nothing is crawled or scraped from LinkedIn or Indeed.
+
+## The browser extension
+
+Jhunt has a browser extension for Chrome, Edge, Brave, Arc and Firefox, built for each browser from one source in the `extension/` folder. It talks only to Jhunt on the person's own computer (127.0.0.1:4747) and reads only the job page they open.
+
+- On a job posting (LinkedIn, Indeed, Glassdoor, Wellfound, the common hiring systems, or any page from the toolbar), a panel at the right edge reads the posting and shows, before anything is saved: a fit score from 1 to 10 with a verdict, an ATS keyword match (how many of the posting's keywords the resume holds, and which are missing), and why: what the person has and the gaps. One press saves the job to Jhunt; then one press starts a tailored resume.
+- On the application form it becomes an apply kit. It knows the form is for the job the person came from. It attaches the tailored resume PDF to the form's upload box, fills the box the person clicked with one of their details, holds the cover letter, answers a form question from saved answers first and then with their AI, and marks the job applied when they say so. It fills only what the person presses and never sends a form.
+- It is not on the Chrome Web Store or Firefox Add-ons. It is loaded from the `extension` folder inside the Jhunt folder (Load unpacked; in Firefox, Load Temporary Add-on, which lasts until Firefox restarts). The Extension card in the dashboard opens the browser's extensions page and that folder side by side. From 1.1.0 each GitHub release also carries `jhunt-chrome-<version>.zip` and `jhunt-firefox-<version>.zip`: https://github.com/ShayanHussainSB/jhunt/releases
+
+## Staying up to date
+
+When a newer Jhunt is out, the dashboard says so (it reads one public file on GitHub once a day and installs nothing by itself). One press of Update first lists what it will do and changes nothing. A second press copies the database to a backup, moves the Jhunt folder forward to the new version, installs packages if needed, starts the new version once on an empty test folder to check it works, and only then restarts Jhunt. If any step fails, the folder goes back to where it was and Jhunt keeps running. This needs a Jhunt folder made with git clone. After it, an extension loaded from the Jhunt folder offers to reload itself in one press.
 
 ## How Jhunt compares
 
@@ -71,15 +88,19 @@ No. Jhunt uses Claude Code, Codex, Gemini CLI or Antigravity, signed in the way 
 
 ### What works without any AI?
 
-Fetching and filtering jobs, the script check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.
+Fetching and filtering jobs, the script check, the ATS keyword match and the full ATS check, tracking, the resume editor and the PDFs. Setup, the deeper score, tailoring and interview prep use the agent.
 
 ### Is Jhunt only for software jobs?
 
-No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search or the bookmark.
+No. Setup reads your resume and picks titles, a word list and job sites for your field. The free fetch reads remote job boards only, so for local work use the AI search, the extension or the bookmark.
+
+### Is there a Jhunt browser extension?
+
+Yes, for Chrome, Edge, Brave, Arc and Firefox. On a job page it shows your fit, the gaps and the ATS keywords you are missing, and saves the job. On the application form it attaches your tailored resume and fills the boxes you pick, and it never sends the form. It is not in an extension store: you load it from your Jhunt folder, or from a zip on each release. It talks only to Jhunt on your own computer.
 
 ### Does Jhunt scrape LinkedIn or Indeed?
 
-No. The Save to Jhunt bookmark saves the one job page you are reading, when you click it. Nothing is crawled.
+No. The extension reads only the one job page you open, and the Save to Jhunt bookmark saves the page you are reading when you click it. Nothing is crawled.
 
 ### Is Jhunt an alternative to Teal or Huntr?
 
@@ -95,17 +116,18 @@ Yes. Jhunt starts whichever of Claude Code, Codex, Gemini CLI or Antigravity you
 
 ### Will an applicant tracking system read the resumes?
 
-They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates.
+They are one column of real text in common fonts, with no tables, images or text boxes, which is what applicant tracking systems read reliably. There are ten templates. Each resume shows its ATS keyword match, and a full ATS check reads the PDF back the way an ATS does.
 
 ## Links
 
-- [Landing page](https://shayanhussainsb.github.io/jhunt/): the story of one search, a small Jhunt to try in the page, and the install steps
+- [Landing page](https://shayanhussainsb.github.io/jhunt/): the story of one search, a small Jhunt to try in the page, the browser extension, and the install steps
 - [Source code](https://github.com/ShayanHussainSB/jhunt): the repository, MIT licensed
 - [README](https://github.com/ShayanHussainSB/jhunt#readme): setup, daily use, commands, settings and troubleshooting
 - [Architecture](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/architecture.md): the parts, and how a button press becomes an AI run
 - [Data](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/data.md): the database and the data folder
 - [Agents](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/agents.md): how the AI is connected and what it may do
 - [Resumes](https://github.com/ShayanHussainSB/jhunt/blob/main/docs/resumes.md): the master resume, tailoring and the honesty rules
+- [Releases](https://github.com/ShayanHussainSB/jhunt/releases): each version, with the extension zips for Chrome and Firefox
 - [Changelog](https://github.com/ShayanHussainSB/jhunt/blob/main/CHANGELOG.md)
 - [Contributing](https://github.com/ShayanHussainSB/jhunt/blob/main/CONTRIBUTING.md)
 - [Discussions](https://github.com/ShayanHussainSB/jhunt/discussions): questions and ideas
