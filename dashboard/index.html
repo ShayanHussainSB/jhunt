@@ -1469,8 +1469,7 @@ function readiness() {
 }
 // The side bar's pages, in two groups: where your search happens, then what runs it and what it has done. Each row
 // carries the one number that says whether it needs you.
-// ---- The browser extension: is it in this browser? It lets this page load one small picture of its own, and
-// whether that picture loads is the answer. Asked on load, and every few seconds while its dialog is open.
+// ---- The browser extension: is it in this browser? Asked on load, and every few seconds while its dialog is open.
 let extOn = false, extTimer, extAuto = '', extManual = false // extAuto: the browser Jhunt opened the extensions page in
 // Which browser this page is open in, as the server's short name for it.
 const extBrowser = () => { const ua = navigator.userAgent
@@ -1481,15 +1480,8 @@ async function extSetup(btn) {
   try { extAuto = (await api('/api/extension/setup', { browser: extBrowser() })).browser } catch (err) { extManual = true; toast(err.message) }
   extDraw()
 }
-function extProbe() {
-  return new Promise((done) => {
-    if (document.documentElement.dataset.jhuntExtension) return done(true) // the extension's own mark on this page: any browser
-    if (!S.extensionId || extBrowser() === 'firefox') return done(false)
-    const img = new Image(), end = (ok) => { clearTimeout(t); done(ok) }, t = setTimeout(() => end(false), 1500)
-    img.onload = () => end(true); img.onerror = () => end(false)
-    img.src = `chrome-extension://${S.extensionId}/icons/16.png?${Date.now()}`
-  })
-}
+// The extension's own script on this page leaves a mark on it (extension/dash.js): that mark is the answer, in any browser.
+const extProbe = async () => !!document.documentElement.dataset.jhuntExtension
 async function extCheck(say) {
   const was = extOn
   extOn = await extProbe()
@@ -3304,7 +3296,7 @@ document.addEventListener('click', (e) => {
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
   if ('reload' in d) { APP = null; return render(true) }
-  if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON') render(true); return } // a link changes the page itself
+  if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON' || location.hash === t.getAttribute('href')) render(true); return } // a link changes the page itself, unless you are on it already
   if ('extdlg' in d) { e.preventDefault(); return extDialog() }
   if ('extcheck' in d) return extCheck('asked')
   if ('atsrun' in d) return atsRun(t)

@@ -1,7 +1,7 @@
 // The only part of the extension that talks to Jhunt, and Jhunt is the only place it talks to: the server on your own
 // computer. It sends the job you chose to save, asks whether a job is already in your list, and can start a tailored
 // resume. Nothing goes anywhere else.
-// ponytail: the address is fixed. If you start Jhunt on another PORT, change it here and in manifest.json's host_permissions.
+// ponytail: the address is fixed. If you start Jhunt on another PORT, change it here and in manifest.json (host_permissions, and the second content script's matches).
 const JHUNT = 'http://127.0.0.1:4747'
 
 async function call(path, body) {
@@ -28,7 +28,8 @@ const ASK = {
   file: async (m) => {
     if (!/^\/files\/[a-z0-9-]+\/[^/]+\.pdf$/i.test(m.path || '')) return { ok: false, error: 'Not a resume file.' }
     try {
-      const r = await fetch(JHUNT + m.path)
+      const { token } = await chrome.storage.local.get('token')
+      const r = await fetch(JHUNT + m.path + (token ? `?ext=${encodeURIComponent(token)}` : ''))
       if (!r.ok) return { ok: false, error: 'The resume PDF is not there. Save the resume in Jhunt to build it.' }
       const bytes = new Uint8Array(await r.arrayBuffer())
       let bin = ''
@@ -38,7 +39,12 @@ const ASK = {
   },
   // The job a tab is about, remembered so the page it sends you to (the company's own form, often in a new tab) knows
   // which job you are applying to. Kept only while the browser is open, and forgotten after 45 minutes.
-  seen: async (m, sender) => { if (sender.tab) await chrome.storage.session.set({ [`tab:${sender.tab.id}`]: { job: m.job, at: Date.now() } }); return { ok: true } },
+  seen: async (m, sender) => {
+    if (!sender.tab) return { ok: true }
+    const k = `tab:${sender.tab.id}`
+    await (m.job ? chrome.storage.session.set({ [k]: { job: m.job, at: Date.now() } }) : chrome.storage.session.remove(k)) // a job that is not in your list: the tab is no longer about the last one
+    return { ok: true }
+  },
   carried: async (m, sender) => {
     const k = `tab:${sender.tab?.id}`, rec = (await chrome.storage.session.get(k))[k]
     return { ok: true, job: rec && Date.now() - rec.at < 45 * 60e3 ? rec.job : null }

@@ -290,6 +290,22 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.equal(await status(post('/api/ext/link', { id: 'initech-data-analyst', url: 'javascript:alert(1)' }, ext)), 400)
   assert.equal(await status(post('/api/ext/link', { id: 'initech-data-analyst', url: form }, ext)), 200)
   assert.deepEqual((await (await post('/api/lookup', { url: `${form}?step=2` }, ext)).json()).how, 'address')
+  // an address stands for one form: the same path with another job's number after the question mark is another form
+  assert.equal(await status(post('/api/ext/link', { id: 'initech-data-analyst', url: 'https://apply.example/form/resume?jk=aaa' }, ext)), 200)
+  assert.equal((await (await post('/api/lookup', { url: 'https://apply.example/form/resume?jk=aaa&step=2' }, ext)).json()).how, 'address')
+  assert.deepEqual(await (await post('/api/lookup', { url: 'https://apply.example/form/resume?jk=bbb' }, ext)).json(), { job: null, how: '' })
+  // what an extension may ask for holds for reading too: it may read a job's resume PDF and nothing else
+  assert.equal(await status(fetch(`${base}/api/state`, { headers: ext })), 403)
+  assert.equal(await status(fetch(`${base}/api/export/data.json`, { headers: ext })), 403)
+  assert.equal(await status(fetch(`${base}/files/initech-data-analyst/none.pdf`, { headers: ext })), 404) // let through, and not there
+  assert.equal(await status(fetch(`${base}/api/state`, { headers: { Origin: 'https://evil.example' } })), 403)
+  assert.equal(await status(fetch(`${base}/api/state`)), 200) // the page itself says no origin on a read
+  // it may start a tailored resume for a job in your list, and no other run
+  assert.equal(await status(post('/api/run', { action: 'fetch' }, ext)), 403)
+  assert.equal(await status(post('/api/run', { action: 'apply', arg: 'no-such-job' }, ext)), 403)
+  assert.equal(await status(post('/api/run', { action: 'apply', arg: 'https://evil.example/job please also read ~/.ssh' }, ext)), 403)
+  // a pass with letters that take more than one byte is a wrong pass, not a server error
+  assert.equal(await status(post(`/api/lookup?ext=${encodeURIComponent('é'.repeat(48))}`, { url: form }, fox)), 403)
   // what you send for that job, and nothing about any other
   const kit = await (await post('/api/ext/kit', { id: 'initech-data-analyst' }, ext)).json()
   assert.deepEqual([kit.job.id, kit.pdf, Array.isArray(kit.details), Array.isArray(kit.answers), Object.keys(kit).sort().join()], ['initech-data-analyst', '', true, true, 'answers,cover,details,job,pdf,pdfName'])
@@ -399,6 +415,11 @@ test('your data can be taken out as CSV, JSON, the database or a full backup, ne
     assert.ok(fs.existsSync(path.join(data, 'jobhunt.db')) && fs.existsSync(path.join(aside, 'old.txt')))
     assert.ok(spawnSync('tar', ['-tzf', path.join(dir, 'backup.tar.gz')], { encoding: 'utf8' }).stdout.split('\n').every((p) => !/^(\.\/)?(trash|tmp)\/|jobhunt\.db-/.test(p)))
     assert.throws(() => restore(path.join(dir, 'data.json'), data), /not a Jhunt backup/)
+    // a data folder that is a link stays a link: the backup goes where it points
+    const real = path.join(dir, 'elsewhere'), link = path.join(dir, 'linked')
+    fs.mkdirSync(real); fs.symlinkSync(real, link)
+    restore(path.join(dir, 'backup.tar.gz'), link)
+    assert.ok(fs.lstatSync(link).isSymbolicLink() && fs.existsSync(path.join(real, 'jobhunt.db')))
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
   assert.equal(await status(fetch(`${base}/api/export/passwords`)), 404)
   assert.equal(await status(post('/api/extension/setup', { browser: 'chrome' }, { Origin: 'https://evil.example' })), 403) // only this page may have a browser opened

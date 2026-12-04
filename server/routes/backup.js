@@ -40,7 +40,7 @@ router.get('/api/export/:kind', (req, res, next) => {
   if (kind === 'data.json') return send(name('json'), 'application/json', JSON.stringify(everything(), null, 2))
   if (!['jhunt.db', 'backup.tar.gz'].includes(kind)) return next()
   const dir = tmp(), db = store.snapshot(path.join(dir, 'jobhunt.db')), done = () => fs.rmSync(dir, { recursive: true, force: true })
-  if (kind === 'jhunt.db') { send(name('db'), 'application/vnd.sqlite3'); return fs.createReadStream(db).on('close', done).pipe(res) }
+  if (kind === 'jhunt.db') { send(name('db'), 'application/vnd.sqlite3'); res.on('close', done); return fs.createReadStream(db).pipe(res) }
   // Everything in the data folder by name, with the copy of the database in place of the live one. The Trash, scratch
   // files and the demo's data stay behind.
   const keep = fs.readdirSync(store.dataDir()).filter((f) => !/^jobhunt\.db/.test(f) && !['trash', 'tmp', 'demo'].includes(f) && !f.startsWith('.'))
@@ -49,6 +49,7 @@ router.get('/api/export/:kind', (req, res, next) => {
   tar.stdout.once('data', () => { send(name('tar.gz'), 'application/gzip'); remember('Full backup downloaded') })
   tar.stdout.pipe(res)
   tar.on('close', done)
+  res.on('close', () => { tar.kill(); done() })
 })
 
 module.exports = { router, csv, everything }

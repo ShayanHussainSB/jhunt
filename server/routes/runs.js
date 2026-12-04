@@ -5,6 +5,7 @@ const agents = require('../services/agents.js')
 const apis = require('../services/apis.js')
 const runner = require('../services/runner.js')
 const { json, hasResume } = require('../lib.js')
+const { isExtension } = require('../services/extension.js')
 
 const router = express.Router()
 const IDS = (max) => new RegExp(`^[a-z0-9-]+( [a-z0-9-]+){0,${max - 1}}$`)
@@ -12,6 +13,8 @@ const IDS = (max) => new RegExp(`^[a-z0-9-]+( [a-z0-9-]+){0,${max - 1}}$`)
 router.post('/api/run', json, (req, res) => {
   const b = req.body, arg = String(b.arg || '').slice(0, 2000), agent = b.agent || agents.conf().agent
   const bad = (error) => res.status(400).json({ error })
+  // the browser extension may start one thing: a tailored resume for one job in your list
+  if (isExtension(req) && !(b.action === 'apply' && IDS(1).test(arg) && store.jobs.get(arg))) return res.status(403).json({ error: 'forbidden' })
   // 'onboard' rebuilds the whole profile, so only the setup steps may start it
   if (b.action === 'onboard' || (!runner.SCRIPTS[b.action] && (!Object.hasOwn(runner.PROMPTS, b.action) || !Object.hasOwn(agents.AGENTS, agent)))) return bad('Unknown action or agent.')
   if (b.action === 'revise' && !(arg.includes(' :: ') && hasResume(arg.split(' :: ')[0]))) return bad('Write what you want changed first.')

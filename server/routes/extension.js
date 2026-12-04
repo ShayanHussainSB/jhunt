@@ -15,7 +15,7 @@ const kind = (b) => (b === 'firefox' ? 'firefox' : 'chrome')
 // The pass, for the extension's own script on this page. A browser says where a request comes from: only one made
 // from this page itself gets it.
 router.get('/api/extension/pair', (req, res) => {
-  if (!['same-origin', undefined].includes(req.headers['sec-fetch-site'])) return res.status(403).json({ error: 'forbidden' })
+  if (!req.headers.origin && !['same-origin', undefined].includes(req.headers['sec-fetch-site'])) return res.status(403).json({ error: 'forbidden' })
   res.set('Cache-Control', 'no-store').json({ token: extension.token() })
 })
 

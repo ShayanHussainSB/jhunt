@@ -8,6 +8,7 @@ const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 
 function restore(file, data = path.resolve(process.env.JOBHUNT_DATA || path.join(__dirname, '..', 'data'))) {
+  if (fs.existsSync(data)) data = fs.realpathSync(data) // a data folder that is a link: the restore goes where it points, and the link stays
   if (!file || !fs.existsSync(file)) throw new Error('Give the backup file: node tools/restore.js <jhunt-YYYY-MM-DD.tar.gz>')
   const list = spawnSync('tar', ['-tzf', file], { encoding: 'utf8' })
   if (list.status !== 0 || !/(^|\n)(\.\/)?jobhunt\.db(\n|$)/.test(list.stdout)) throw new Error('That file is not a Jhunt backup: it has no jobhunt.db in it.')

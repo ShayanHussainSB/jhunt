@@ -188,7 +188,7 @@
     if (!r.ok) return had ? null : set({ error: r.error })
     kept(job.url, { ...r, job: { title: job.title, company: job.company, url: job.url } })
     set({ ins: r, listed: r.listed || null })
-    if (r.listed) ask({ type: 'seen', job: r.listed }) // the page this one sends you to will know which job it is for
+    ask({ type: 'seen', job: r.listed || null }) // the page this one sends you to will know which job it is for, or that it is for none of yours
   }
   async function refresh() { // after a save the script check reads the posting in Jhunt: show its word once it has it
     for (let i = 0; i < 6 && st.listed; i++) {
@@ -215,13 +215,14 @@
   }
   // ---- What kind of page this is. A form is known by its boxes: an upload beside a name or an email, or three such boxes.
   let page = '', lastField = null, userMode = false, kitTurn = 0
+  let noKit = false, forcedTry = false, doneLooks = 0 // you said the form is for no job of yours; the toolbar button's one try; how often this address was read for "sent"
   const boxes = () => [...document.querySelectorAll('input, textarea, select')].filter((e) => !host.contains(e) && e.type !== 'hidden' && (e.type === 'file' || e.offsetParent))
   const words = (e) => `${e.name || ''} ${e.id || ''} ${e.autocomplete || ''} ${e.getAttribute('aria-label') || ''} ${e.placeholder || ''}`
   const fileInput = () => { const all = boxes().filter((e) => e.type === 'file'); return all.find((e) => /resume|cv|curriculum/i.test(`${words(e)} ${fieldName(e)}`)) || all.find((e) => !/cover|photo|avatar|image/i.test(`${words(e)} ${fieldName(e)} ${e.accept || ''}`)) || null }
   function pageKind() {
     const all = boxes(), named = all.filter((e) => /name|e-?mail|phone|resume|\bcv\b|cover|linkedin/i.test(words(e))).length
     if ((all.some((e) => e.type === 'file') && named >= 1) || named >= 3) return 'form'
-    if (all.length < 2 && /thank(s| you) for applying|application (has been |was |is )?(submitted|received|sent|complete)|we(.ve| have) received your application|successfully applied/i.test((document.body?.innerText || '').slice(0, 5000))) return 'done'
+    if (all.length < 2 && (page === 'form' || doneLooks++ < 5) && /thank(s| you) for applying|application (has been |was |is )?(submitted|received|sent|complete)|we(.ve| have) received your application|successfully applied/i.test((document.body?.innerText || '').slice(0, 5000))) return 'done'
     return ''
   }
   // What a box on the form asks for, in the form's own words: its label, or failing that the text just before it.
@@ -296,7 +297,7 @@
     const kind = pageKind()
     if (kind === page) return
     page = kind
-    if (kind === 'form') return whichJob(!!st.ins || looksLikeJob(grab() || { description: '' })) // a page that is both a posting and a form shows the job first
+    if (kind === 'form') return noKit ? null : whichJob(!!st.ins || looksLikeJob(grab() || { description: '' })) // a page that is both a posting and a form shows the job first
     if (kind === 'done') { const c = st.listed ? { job: st.listed } : await ask({ type: 'carried' }); return set({ on: true, open: true, mode: 'done', listed: c.job || null, kit: null, pick: null, error: '', note: '' }) }
     if (st.mode === 'kit' || st.mode === 'done') set(st.ins ? { mode: 'fit' } : { on: false, mode: 'fit' })
   }
@@ -323,7 +324,7 @@
     if (d === 'applied') ask({ type: 'applied', id: st.listed.id }).then((r) => set(r.ok ? { did: 'applied', note: 'Marked applied in Jhunt.' } : { error: r.error }))
     if (d === 'notthis') pickJob()
     if (d === 'pick') openKit(st.pick.find((j) => j.id === b.dataset.id), 'picked')
-    if (d === 'newjob') { forced = true; set({ mode: 'fit', pick: null }); seenUrl = ''; check() }
+    if (d === 'newjob') { forced = true; set({ mode: 'fit', pick: null }); seenUrl = ''; check(); noKit = true } // said once, it stays said for this address
     if (d === 'rekit') { set({ error: '' }); page = ''; watchPage() }
     if (d === 'fold') { mem('jhuntFolded', '1'); set({ open: false }) }
     if (d === 'unfold') { mem('jhuntFolded', ''); set({ open: true }) }
@@ -345,7 +346,7 @@
     const url = seenUrl = location.href, likely = forced || jobAddress(), mine = ++turn
     const had = likely ? kept(grab()?.url) : null // a job seen before in this visit is shown at once, from what Jhunt said then
     // the frame goes up at once on a job's address; elsewhere nothing shows until the page proves to hold a job
-    page = ''; lastField = null; userMode = false // a new address: what kind of page it is, is looked at afresh
+    page = ''; lastField = null; userMode = false; noKit = false; doneLooks = 0 // a new address: what kind of page it is, is looked at afresh
     set(likely ? { on: true, open: forced || mem('jhuntFolded') !== '1', job: had?.job || null, ins: had, listed: had?.listed || null, error: '', note: '', form: false, busy: '', tailoring: false, mode: 'fit', kit: null, pick: null, how: '', answer: undefined, did: '' } : { on: false, mode: 'fit', kit: null, pick: null, ins: null, listed: null, answer: undefined, did: '' })
     setTimeout(watchPage, 350)
     let before = ''
@@ -378,9 +379,9 @@
     seenText = now
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { check(); setTimeout(heal, 300); setTimeout(heal, 900) } })
-  chrome.runtime.onMessage.addListener((m) => { if (m?.type === 'show') { forced = true; mem('jhuntFolded', ''); seenUrl = ''; check() } })
+  chrome.runtime.onMessage.addListener((m) => { if (m?.type === 'show') { forced = true; forcedTry = false; mem('jhuntFolded', ''); seenUrl = ''; check() } })
   // the toolbar button on a form: say which job it is for, even where the page gave no sign
-  const onForce = () => { if (forced && pageKind() === 'form' && !st.kit && !st.pick) { page = 'form'; whichJob(false) } }
+  const onForce = () => { if (forced && !forcedTry && !noKit && pageKind() === 'form' && !st.kit && !st.pick) { forcedTry = true; page = 'form'; whichJob(false) } } // once for each press
   setInterval(onForce, 1200)
   window.__jhunt = true
   // The address is the first thing to change when another job is opened: the panel clears the moment it does.

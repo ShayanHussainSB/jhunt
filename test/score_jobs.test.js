@@ -180,3 +180,11 @@ test('the full ATS check weighs keywords by where they are, and reads the PDF ba
   assert.deepEqual(bad.parts.find((p) => p.key === 'years').got, 6)
   assert.equal(atsReport({ resume, job, keywords, years: 0 }).parts.some((p) => p.key === 'pdf' || p.key === 'years'), false) // what is not known is left out, not counted against you
 })
+
+test('a strange posting cannot make the keyword reading think for ever', () => {
+  const { atsKeywords } = require('../tools/ats.js')
+  const t0 = Date.now()
+  atsKeywords('# Engineer\nCo\nRequirements\n- Experience with x' + '+'.repeat(400) + '_ and y' + '#'.repeat(400) + '_ and ' + 'A.b/'.repeat(300) + '_\n- ' + 'Aa'.repeat(2000) + '!', { known: [] })
+  assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`)
+  assert.ok(atsKeywords('# E\nCo\nRequirements\n- Experience with C++, C#, Node.js and CI/CD', { known: [] }).join().includes('Node.js')) // and the names it is for are still read
+})

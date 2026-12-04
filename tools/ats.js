@@ -20,14 +20,15 @@ const STOP = new Set(`a an the and or of in on at to for with by from as is are 
   monday tuesday wednesday thursday friday january february march april june july august september october november december
   us usa uk eu emea apac latam europe america american european canada india asia africa australia germany france spain
   inc llc ltd gmbh co corp pto usd eur gbp ceo cto cfo coo vp hr faq tbd asap eoe`.split(/\s+/))
-const SHAPED = /(?<![\w.+#/-])(?:[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+|[A-Za-z][A-Za-z0-9]*(?:[.+#/][A-Za-z0-9+#]+)+\+*|[A-Za-z]\+\+|[A-Z]#|[A-Z]{2,6}[0-9]*|[A-Z][a-z]*[0-9]+[A-Za-z0-9]*)(?![\w+#])/g
+// Every piece of this can be read one way only, so a strange posting cannot make it think for ever.
+const SHAPED = /(?<![\w.+#/-])(?:[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)+|[A-Za-z][A-Za-z0-9]*(?:[./][A-Za-z0-9]+)+[+#]{0,2}|[A-Za-z]\+\+|[A-Z]#|[A-Z]{2,6}[0-9]*|[A-Z][a-z]*[0-9]+[A-Za-z0-9]*)(?![\w+#])/g
 const PHRASE = new RegExp(`(?:${SHAPED.source})(?: [A-Z][A-Za-z0-9]+){1,2}(?![\\w+#])`, 'g') // "GitHub Actions", "PCI DSS": a name of two or three words
 const MIDLINE = /(?<=[a-z,;:(] )[A-Z][a-z]{2,}(?: [A-Z][a-z]{2,})?(?![\w])/g
 
 // The keywords of one posting, the ones it needs first. `company` and `title` keep the employer's own name and the
 // job title's words from counting as skills.
 function atsKeywords(description, { company = '', title = '', known = knownSkills(), max = 30 } = {}) {
-  const ls = lines(String(description || '')), sec = sections(ls)
+  const ls = lines(String(description || '').slice(0, 60000)), sec = sections(ls)
   const parts = sec.need.length + sec.nice.length ? [sec.need, sec.nice] : [ls.length > 5 ? ls.slice(3) : ls, []] // no "requirements" part: the whole text, without its heading lines
   const own = `${company} ${title}`.toLowerCase(), whole = ls.join('\n').toLowerCase(), found = new Map() // lower-case word -> { word, rank }
   const add = (word, rank) => {

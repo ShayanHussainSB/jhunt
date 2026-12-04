@@ -23,7 +23,8 @@
     "storage"
   ],
   "host_permissions": [
-    "http://127.0.0.1:4747/*"
+    "http://127.0.0.1:4747/*",
+    "http://localhost:4747/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -70,15 +71,6 @@
     }
   ],
   "web_accessible_resources": [
-    {
-      "resources": [
-        "icons/16.png"
-      ],
-      "matches": [
-        "http://127.0.0.1:4747/*",
-        "http://localhost:4747/*"
-      ]
-    },
     {
       "resources": [
         "fonts/InterVariable.woff2"

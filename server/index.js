@@ -17,13 +17,13 @@ function createApp() {
     res.set('X-Content-Type-Options', 'nosniff')
     // The page is one file with its script and styles inside it, so those are allowed inline. Everything else is held
     // to this server: should a posting's text ever get past the page's escaping, it can load nothing and send nothing away.
-    res.set('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${extension.ORIGIN}; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`) // the one picture from the extension is how the page sees that it is installed
+    res.set('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`)
     if (!self.includes(req.headers.host)) return res.status(403).json({ error: 'forbidden' })
     if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ error: 'method not allowed' })
-    if (req.method === 'POST' && req.headers.origin) {
+    if (req.headers.origin) { // a request that says where it comes from: this page itself, the Jhunt extension for what it may ask, and nobody else
       let from = ''
       try { from = new URL(req.headers.origin).host } catch {}
-      // The Jhunt browser extension may ask for four things and no more (services/extension.js says which, and how it is known).
+      // The Jhunt browser extension may ask for a short list of things and no more (services/extension.js says which, and how it is known).
       const ext = extension.allowed(req)
       if (!self.includes(from) && !ext) return res.status(403).json({ error: 'forbidden' })
     }

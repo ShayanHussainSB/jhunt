@@ -7,20 +7,26 @@ Jhunt is a small local web app. One Node process serves one HTML page, keeps eve
 ```
 server/
   index.js            the Express app: local-only guard, setup gate, routes, error handling
-  routes/             one file per area: state, onboarding, jobs, applications, profile, runs, linkedin, cleanup
-  services/           agents (the AI CLIs), runner (the run queue), onboarding, prompts, pdf, linkedin, cleanup
+  routes/             one file per area: state, onboarding, jobs, applications, profile, runs, linkedin, cleanup,
+                      backup (exports), extension (its setup, and what it may ask for on a form)
+  services/           agents (the AI CLIs), runner (the run queue), onboarding, prompts, pdf, linkedin, cleanup,
+                      extension (who it is and what it may ask), link (reads a pasted job link), update (is a newer version out)
   lib.js              small helpers the routes share
 store/                the storage layer: the only code that runs SQL
   db.js               opens data/jobhunt.db, applies migrations
   migrations/         numbered .sql files
   jobs.js profile.js kv.js log.js files.js keys.js
 dashboard/index.html  the whole page: markup, styles and script in one file
+extension/            the browser extension: the panel on a job page and on an application form (content.js),
+                      the page reader shared with the bookmark (grab.js), the only part that talks to the
+                      server (background.js), and the font both it and the dashboard use (fonts/)
 tools/
   jh.js               how an AI agent reads and saves data
   fetch_jobs.js       the free job fetch (no AI)
   score_jobs.js       the free script check (no AI)
   build_extension.js  the browser extension built per browser, from extension/, into dist/
   ats.js              ATS keywords read from a posting, and a resume's match against them (no AI)
+  restore.js          puts a full backup back as the data folder (npm run restore)
   github_sync.js      GitHub and npm numbers (no AI)
   resume_pdf.py       markdown resume to PDF
   pdf_text.py         PDF to text (a resume, a LinkedIn profile)
