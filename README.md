@@ -181,6 +181,7 @@ Open Claude Code in this folder and say what you want; `CLAUDE.md` maps it to th
 - **Preferences** (Profile > Documents): what the AI search looks for.
 - **AI** page: which agent does the work, which model each kind of task uses, optional API keys for quick text answers, and what each run took.
 - **Template** (in the resume editor): ten single-column, real-text templates. Six use Georgia, Arial or Verdana; where a font is not installed (most Linux systems) the PDF uses Helvetica or Times and says so.
+- **Keyboard:** press `?` in the dashboard for the shortcuts. `g` then `j` goes to Jobs, `/` searches, `j` and `k` step through jobs.
 - **Environment:** `PORT` changes the port. `AUTO_FETCH=0` turns the automatic fetch off for that run. `UPDATE_CHECK=0` turns the daily look for a newer version off. `JOBHUNT_DATA` puts the data folder somewhere else. `JOBHUNT_TRASH` chooses where deleted things go.
 
 ## Troubleshooting

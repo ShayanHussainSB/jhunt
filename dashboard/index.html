@@ -826,6 +826,13 @@
   .kempty { color: var(--muted); font-size: 13px; text-align: center; margin: 22px 0; } .kmore { display: block; text-align: center; font-size: 13px; padding: 6px; }
   .saver .tile { flex: none; }
   dialog #toast { bottom: auto; top: 14px; box-shadow: 0 8px 28px rgba(20, 33, 61, .22); background: rgba(255, 255, 255, .92); }
+  /* ---- keyboard shortcuts: their dialog, the key caps, and the job the j and k keys are on */
+  #keysDlg { width: min(560px, 94vw); } .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; } .keys h3 { font: 600 14px/1.3 var(--display); margin: 0 0 8px; color: var(--muted); }
+  .keys dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; align-items: center; } .keys dt { white-space: nowrap; } .keys dd { margin: 0; font-size: 14px; }
+  kbd { display: inline-block; min-width: 24px; text-align: center; padding: 2px 7px; border-radius: 7px; font: 600 12.5px/1.5 var(--body); color: var(--ink); background: #F1F4F9; border: 1px solid rgba(255, 255, 255, .9); box-shadow: var(--raised-sm); }
+  .keyhint { margin-left: auto; border: 0; background: none; padding: 0; cursor: pointer; } .keyhint kbd { color: var(--muted); }
+  .job.ksel, .kcard.ksel { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 640px) { .keys { grid-template-columns: 1fr; } } @media (max-width: 1000px) { .keyhint { display: none; } }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink); padding: 11px 18px; border-radius: 14px; font-weight: 500; z-index: 5; max-width: 92vw; }
 
   @media (min-width: 1001px) { [data-atab=preview] { display: none; } }
@@ -1008,6 +1015,12 @@
   <div class="mdl-body" id="extBody"></div>
   <footer class="mdl-foot"><p class="say" id="extSay" role="status"></p><button type="button" class="btn" data-extcheck id="extAgain">Check again</button><button type="button" class="btn primary" data-close>Done</button></footer>
 </div></dialog>
+<dialog id="keysDlg" class="glass" aria-labelledby="keysTitle">
+  <h2 id="keysTitle">Keyboard shortcuts</h2>
+  <p class="hint" style="margin:6px 0 14px">They work anywhere except while you are typing in a box.</p>
+  <div class="keys" id="keysList"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" data-close>Done</button></div>
+</dialog>
 <div id="toast" class="glass" role="status" hidden></div>
 
 <script>
@@ -2951,7 +2964,7 @@ function render(force) {
   const aj = page === 'apply' && S.jobs.find((j) => j.id === sub)
   const heading = page === 'master' ? 'Master resume' : page === 'apply' ? (aj ? aj.company : 'Application') : PAGES.find(([k]) => k === page)[1]
   ensureTemplates()
-  put($('brand'), `${icon('mark', 26)}<span>Jhunt</span>`)
+  put($('brand'), `${icon('mark', 26)}<span>Jhunt</span><button type="button" class="keyhint" data-keys aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><kbd>?</kbd></button>`)
   let navHtml = sideNav(page) + profileCard(page === 'profile') // Profile sits at the foot of the side bar, as a card
   let titleHtml = `${esc(heading)}<small>${page === 'master' ? 'Your base resume. Every tailored resume starts from a copy of it.' : page === 'apply' ? esc(aj?.title || '') : subtitle[page]}</small>`
   document.title = `${heading} - Jhunt`
@@ -2998,6 +3011,7 @@ function render(force) {
   drawn = key; drawnSig = stateSig; redrawDue = false
   if (page === 'profile') showPtab()
   if (['apply', 'master'].includes(page) && $('sheet')) showAtab()
+  if (page === 'jobs' && ksel) document.getElementById(`job-${ksel}`)?.classList.add('ksel') // the job the j and k keys are on stays marked across a redraw
 }
 
 const KEEP = ['askQ', 'reviseText', 'focus', 'addUrl', 'histFilter']
@@ -3285,7 +3299,7 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-keys],[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
@@ -3294,6 +3308,7 @@ document.addEventListener('click', (e) => {
   if ('extdlg' in d) { e.preventDefault(); return extDialog() }
   if ('extcheck' in d) return extCheck('asked')
   if ('atsrun' in d) return atsRun(t)
+  if ('keys' in d) return keysDialog()
   if ('extauto' in d) return extSetup(t)
   if ('extmanual' in d) { extAuto = ''; extManual = true; return extDraw() }
   if (d.followup) return followupDialog(d.followup)
@@ -3539,6 +3554,57 @@ document.addEventListener('change', (e) => { // who the follow-up is written to
   if (e.target.id !== 'fuWho') return
   const j = S.jobs.find((x) => x.id === FU?.id); FU.to = j.contacts[e.target.value]; $('fuText').value = followupText(j, FU.to)
 })
+// A card that changes column on the board is seen to go: it slides from where it was to where it is now, and settles.
+const cardBox = (id) => document.querySelector(`.kcard[data-kid="${CSS.escape(id)}"]`)?.getBoundingClientRect() || null
+function landed(id, from) {
+  const card = document.querySelector(`.kcard[data-kid="${CSS.escape(id)}"]`)
+  if (!card) return
+  card.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (REDUCED()) return
+  const to = card.getBoundingClientRect(), dx = from ? from.left - to.left : 0, dy = from ? from.top - to.top : 0
+  card.style.zIndex = 5; card.style.position = 'relative'
+  card.animate([{ transform: `translate(${dx}px, ${dy}px) scale(1.03)`, boxShadow: '0 16px 34px rgba(36, 71, 249, .28)' }, { transform: 'none', boxShadow: '0 0 0 2px rgba(36, 71, 249, .5)', offset: 0.8 }, { transform: 'none' }],
+    { duration: from ? 520 : 380, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  setTimeout(() => { card.style.zIndex = ''; card.style.position = '' }, 600)
+}
+// ---- Keyboard shortcuts. Two keys go to a page (g then a letter); one key acts on the page you are on.
+const GO = { o: 'overview', j: 'jobs', r: 'resumes', p: 'profile', a: 'ai', h: 'history' }
+const KEYS = [['Go to', [['g o', 'Overview'], ['g j', 'Jobs'], ['g r', 'Resumes'], ['g p', 'Profile'], ['g a', 'AI'], ['g h', 'History']]],
+  ['Anywhere', [['/', 'Search jobs, or the history'], ['f', 'Fetch new jobs'], ['?', 'Show these shortcuts'], ['Esc', 'Close a dialog or menu']]],
+  ['On Jobs', [['j', 'Next job'], ['k', 'Job before'], ['Enter', 'Open the job you are on'], ['b', 'Switch list and board'], ['1 to 7', 'All, Recommended, Ready, Applied, Interview, Closed, Not a fit']]]]
+function keysDialog() {
+  $('keysList').innerHTML = KEYS.map(([title, rows]) => `<section><h3>${title}</h3><dl>${rows.map(([k, what]) => `<dt>${k.split(' ').map((x) => (x === 'to' ? 'to' : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${what}</dd>`).join('')}</dl></section>`).join('')
+  if (!$('keysDlg').open) $('keysDlg').showModal()
+}
+let goKey = 0, ksel = '' // when g was pressed; the job the j and k keys are on
+function stepJob(by) {
+  const cards = [...document.querySelectorAll('#jobList .job.card, #jobList .kcard')]
+  if (!cards.length) return
+  const at = cards.findIndex((c) => c.id === `job-${ksel}`), next = cards[Math.max(0, Math.min(cards.length - 1, at < 0 ? 0 : at + by))]
+  cards.forEach((c) => c.classList.toggle('ksel', c === next))
+  ksel = next.id.slice(4)
+  next.scrollIntoView({ block: 'center', inline: 'nearest', behavior: REDUCED() ? 'auto' : 'smooth' })
+}
+document.addEventListener('keydown', (e) => {
+  const t = e.target, typing = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)
+  if (e.ctrlKey || e.metaKey || e.altKey || typing || inSetup() || !loaded) return
+  if (document.querySelector('dialog[open]') || csOpen) return // a dialog or an open menu has the keys
+  const k = e.key, page = route()[0], took = () => { e.preventDefault(); goKey = 0 }
+  if (Date.now() - goKey < 1200 && GO[k]) { took(); location.hash = `#${GO[k]}`; return }
+  if (k === 'g') { goKey = Date.now(); return }
+  if (k === '?') { took(); return keysDialog() }
+  if (k === 'f') { took(); return fetchDialog() }
+  if (k === '/') {
+    took()
+    if (page !== 'history' && page !== 'jobs') location.hash = '#jobs'
+    return setTimeout(() => ($('histFilter') || $('jobFilter'))?.focus(), 60)
+  }
+  if (page !== 'jobs') return
+  if (k === 'j' || k === 'k') { took(); return stepJob(k === 'j' ? 1 : -1) }
+  if (k === 'b') { took(); jview = jview === 'board' ? 'list' : 'board'; try { localStorage.setItem('jobsView', jview) } catch {} return render(true) }
+  if (/^[1-7]$/.test(k) && jview !== 'board') { took(); location.hash = `#jobs/${TABS[k - 1][0]}`; return }
+  if (k === 'Enter' && ksel && document.getElementById(`job-${ksel}`) && t === document.body) { took(); location.hash = `#apply/${ksel}` }
+})
 // Drag a card on the board to another stage.
 document.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.kcard'); if (!c) return; e.dataTransfer.setData('text/jhunt-job', c.dataset.kid); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging') })
 document.addEventListener('dragend', (e) => { e.target.closest?.('.kcard')?.classList.remove('dragging'); document.querySelectorAll('.kcol.over').forEach((c) => c.classList.remove('over')) })
@@ -3548,7 +3614,8 @@ document.addEventListener('drop', (e) => {
   e.preventDefault()
   const j = S.jobs.find((x) => x.id === id), status = c.dataset.kcol
   if (!j || j.status === status) return
-  api('/api/job', { id, status }).then(() => { toast(`${j.company} moved to ${LABEL[status]}`); refresh(true) }, (err) => toast(err.message))
+  const from = cardBox(id)
+  api('/api/job', { id, status }).then(async () => { toast(`${j.company} moved to ${LABEL[status]}`); await refresh(true); landed(id, from) }, (err) => toast(err.message))
 })
 $('page').addEventListener('change', async (e) => {
   const d = e.target.dataset
@@ -3560,9 +3627,11 @@ $('page').addEventListener('change', async (e) => {
   }
   if (!d.status && !d.notes) return
   try {
+    const from = d.status && cardBox(d.status)
     if (d.status) { await api('/api/job', { id: d.status, status: e.target.value }); toast(`Marked ${LABEL[e.target.value].toLowerCase()}`) }
     if (d.notes) { await api('/api/job', { id: d.notes, notes: e.target.value }); toast('Note saved') }
-    e.target.blur(); refresh(true)
+    e.target.blur(); await refresh(true)
+    if (d.status) landed(d.status, from)
   } catch (err) { toast(err.message) }
 })
 setInterval(() => { if (!S.run.running && !down && !document.hidden) refresh() }, 60000) // a quiet page still notices what the server did by itself
