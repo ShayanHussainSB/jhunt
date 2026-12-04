@@ -60,6 +60,8 @@ function sendFile(req, res, base, prefix) {
 const router = express.Router()
 router.get('/', (req, res) => res.type('html').send(fs.readFileSync(path.join(ROOT, 'dashboard/index.html'))))
 router.get('/api/state', (req, res) => res.json(state()))
+// The one font, kept with the extension (which carries it too) and served from here: nothing is fetched from the internet.
+router.get('/fonts/InterVariable.woff2', (req, res) => res.set('Cache-Control', 'public, max-age=2592000').type('font/woff2').send(fs.readFileSync(path.join(ROOT, 'extension/fonts/InterVariable.woff2'))))
 router.get(/^\/files\/master\//, (req, res) => sendFile(req, res, store.masterDir(), '/files/master/'))
 router.get(/^\/files\//, (req, res) => sendFile(req, res, path.join(store.dataDir(), 'applications'), '/files/'))
 router.get(/^\/archive\//, (req, res) => sendFile(req, res, ARCHIVE, '/archive/'))

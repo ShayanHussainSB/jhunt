@@ -13,7 +13,8 @@ const BROWSERS = ['chrome', 'firefox']
 function manifestFor(browser, m = JSON.parse(fs.readFileSync(path.join(SRC, 'manifest.json'), 'utf8'))) {
   if (browser !== 'firefox') return m
   const { key, web_accessible_resources, ...rest } = m // the key fixes a Chrome address; Firefox makes its own
-  return { ...rest, background: { scripts: [m.background.service_worker] }, browser_specific_settings: { gecko: { id: 'jhunt@jhunt.local', strict_min_version: '128.0' } } }
+  const fonts = web_accessible_resources.filter((w) => w.resources.some((r) => r.startsWith('fonts/'))).map(({ use_dynamic_url, ...w }) => w) // the page may load the panel's font, nothing else
+  return { ...rest, web_accessible_resources: fonts, background: { scripts: [m.background.service_worker] }, browser_specific_settings: { gecko: { id: 'jhunt@jhunt.local', strict_min_version: '128.0' } } }
 }
 // One browser's extension as a folder, ready to load. Returns the folder.
 function build(browser, out = path.join(ROOT, 'dist', browser)) {

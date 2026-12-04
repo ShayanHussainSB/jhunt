@@ -87,6 +87,6 @@ test('the bookmark and the browser extension read a job page the same way', () =
   assert.ok(fs.readFileSync(path.join(__dirname, '../server/services/extension.js'), 'utf8').includes(`'chrome-extension://${id}'`))
   // Firefox is built from the same source: its own background page and id, and none of the Chrome-only parts
   const ff = require('../tools/build_extension.js').manifestFor('firefox')
-  assert.deepEqual([ff.background, ff.key, ff.web_accessible_resources, ff.browser_specific_settings.gecko.id], [{ scripts: ['background.js'] }, undefined, undefined, 'jhunt@jhunt.local'])
+  assert.deepEqual([ff.background, ff.key, ff.web_accessible_resources.map((w) => w.resources.join()), ff.browser_specific_settings.gecko.id], [{ scripts: ['background.js'] }, undefined, ['fonts/InterVariable.woff2'], 'jhunt@jhunt.local'])
   assert.deepEqual(ff.content_scripts, manifest.content_scripts)
 })

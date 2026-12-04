@@ -78,6 +78,34 @@
         "http://127.0.0.1:4747/*",
         "http://localhost:4747/*"
       ]
+    },
+    {
+      "resources": [
+        "fonts/InterVariable.woff2"
+      ],
+      "matches": [
+        "https://*.bamboohr.com/*",
+        "https://*.breezy.hr/*",
+        "https://*.glassdoor.com/*",
+        "https://*.greenhouse.io/*",
+        "https://*.indeed.com/*",
+        "https://*.linkedin.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.recruitee.com/*",
+        "https://*.smartrecruiters.com/*",
+        "https://*.teamtailor.com/*",
+        "https://*.workable.com/*",
+        "https://himalayas.app/*",
+        "https://jobicy.com/*",
+        "https://jobs.ashbyhq.com/*",
+        "https://jobs.lever.co/*",
+        "https://remoteok.com/*",
+        "https://remotive.com/*",
+        "https://wellfound.com/*",
+        "https://weworkremotely.com/*",
+        "https://www.workingnomads.com/*"
+      ],
+      "use_dynamic_url": true
     }
   ]
 }

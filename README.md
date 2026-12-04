@@ -259,3 +259,5 @@ Bug reports, ideas and pull requests are welcome. Questions and show-and-tell go
 ## License
 
 [MIT](LICENSE). Use it, change it, share it.
+
+The Inter font in `extension/fonts` is by The Inter Project Authors, under the SIL Open Font License 1.1; its licence is in that folder.

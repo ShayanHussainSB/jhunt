@@ -7,6 +7,8 @@ What changed in each release, newest first. Versions follow [semantic versioning
 ## 1.1.0 - 2026-12-04
 
 - Tabs work from the keyboard and say what they are to a screen reader: each names the panel it shows, and the arrow keys, Home and End move between them. The two charts of dots on Overview have the same jobs as links in a table, for anyone who cannot hit a small dot. The Jobs page has its headings in order, and a tooltip goes away with Escape.
+- One font everywhere: Inter, carried inside Jhunt (`extension/fonts`, SIL Open Font License) and used by the dashboard and the extension's panel, so Jhunt reads the same on every computer. Nothing is loaded from the internet for it.
+- A tooltip on a chart's dot stays while the pointer is on it, and for a moment on the way to it.
 - Icons drawn for what they stand for, where a stand-in was used: list and board, download, people, the extension, a spreadsheet, JSON, a database. The dashboard has an icon in the browser's tab. A card on the board no longer repeats its column's name in a raised menu, and a message shown while a dialog is open sits at the dialog's top, clear of its buttons.
 - Boxes you type or tick in, and switches that are off, have an edge that can be seen against the page (3.3:1; it was 1.3:1).
 - The LinkedIn kit is given the positions your LinkedIn data export holds, and leaves the ones you are happy with as they are. It read them from a place nothing wrote to.

@@ -23,8 +23,8 @@
     :host { all: initial; position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 2147483647; color-scheme: light;
       --ground: #E9EDF4; --ink: #14213D; --muted: #4F5B75; --accent: #2447F9; --line: rgba(20, 33, 61, .1); --strong: #07674F; --try: #815304; --weak: #B8324E; --track: #9AA6BC;
       --sd: #C9D1DE; --sl: #FFFFFF; --raised-sm: 3px 3px 7px var(--sd), -3px -3px 7px var(--sl); --inset: inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
-      --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-      font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+      --display: "Jhunt Inter", "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      font: 14px/1.5 "Jhunt Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss03"; letter-spacing: -0.011em; color: var(--ink); }
     * { box-sizing: border-box; } button, a, input { font: inherit; color: inherit; }
     .btn { background: #F1F4F9; border: 1px solid rgba(255, 255, 255, .9); border-radius: 11px; padding: 8px 14px; min-height: 38px; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; box-shadow: var(--raised-sm); font-weight: 500; transition: box-shadow .15s, transform .12s, color .15s, background-color .15s; }
     .btn:hover { color: var(--accent); } .btn:active { box-shadow: var(--inset); transform: translateY(1px); } .btn:disabled { opacity: .6; cursor: default; }
@@ -82,6 +82,10 @@
   // hand one over, so there it is a plain style element inside the panel.
   try { const sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); root.adoptedStyleSheets = [sheet] } catch { const s = document.createElement('style'); s.textContent = CSS; root.append(s) }
   root.append(frame)
+  // The dashboard's font, carried in the extension. A page's own fonts do not reach into the panel, and a font named
+  // inside the panel is not looked up, so it is given to the page under a name no site uses. Where a site refuses it,
+  // the panel falls back to the computer's own font.
+  try { const inter = new FontFace('Jhunt Inter', `url(${chrome.runtime.getURL('fonts/InterVariable.woff2')})`, { weight: '100 900' }); inter.load().then(() => document.fonts.add(inter), () => {}) } catch {}
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   const STALE = { ok: false, error: 'The Jhunt extension was updated. Reload this page.' }

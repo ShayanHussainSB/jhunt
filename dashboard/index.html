@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jhunt</title>
+<link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%232447F9%22/%3E%3Cg transform=%22translate%2816 16%29 scale%284%29%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2213%22 r=%227.5%22/%3E%3Ccircle cx=%2211%22 cy=%2213%22 r=%222.4%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
@@ -15,11 +16,16 @@
     --inset: inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
     /* a box you type or tick in: the well, and an edge that can be seen against the page by anyone (3.3:1) */
     --edge: #75819A; --field: var(--inset), inset 0 0 0 1px var(--edge);
-    --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    /* Inter is served by this dashboard itself (extension/fonts), so Jhunt reads the same on every computer and loads
+       nothing from the internet. Its larger cut is used by itself at heading sizes. What follows it is the fallback. */
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Inter", "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   }
+  @font-face { font-family: "Inter"; src: url("/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
   * { box-sizing: border-box; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
   body {
-    margin: 0; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh;
+    margin: 0; color: var(--ink); font: 15px/1.5 var(--body); font-feature-settings: "cv11", "ss03"; -webkit-font-smoothing: antialiased; letter-spacing: -0.011em; /* Inter is drawn a little wide at text sizes: this is the spacing its maker gives for 15px */ min-height: 100vh;
     background: radial-gradient(520px 460px at 0 0, rgba(36, 71, 249, .3), transparent 65%),
       radial-gradient(460px 460px at 60px 100%, rgba(11, 127, 98, .26), transparent 65%), var(--ground);
     background-attachment: fixed;
@@ -63,7 +69,7 @@
   .side .n { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
   .top { display: flex; align-items: center; gap: 16px; padding: 12px 0 22px; }
   .top h1 { font-weight: 700; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; flex: 1; min-width: 0; }
-  .top h1 small { display: block; font: 400 14px/1.4 system-ui, sans-serif; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+  .top h1 small { display: block; font: 400 14px/1.4 var(--body); letter-spacing: 0; color: var(--muted); margin-top: 6px; }
   .foot { margin-top: 40px; color: var(--muted); font-size: 14px; }
 
   /* ---- run status: one calm line, details on request */
@@ -114,7 +120,7 @@
   @media (max-width: 1000px) { .qcard { width: 256px; } .qact button { width: 40px; height: 40px; } }
   @media (max-width: 700px) { .runline { flex-wrap: wrap; row-gap: 8px; } .runtext { flex: 1 1 calc(100% - 40px); } .runtime { text-align: left; margin-right: auto; padding-left: 30px; } .qhead span { order: 3; flex-basis: 100%; } .qhead b { flex: 1; } }
   @media (prefers-reduced-motion: reduce) { .runbar i, .runbar.over i { transition: none; animation: none; } }
-  .run pre { margin: 12px 0 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 system-ui, sans-serif; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .run pre { margin: 12px 0 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 var(--body); color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 
   /* ---- pipeline: a real sequence, drawn as a track with stations */
   .track { display: grid; grid-template-columns: repeat(5, 1fr); padding: 22px 8px 16px; position: relative; z-index: 0; }
@@ -139,7 +145,7 @@
   .ringword small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
   .strong { color: var(--strong); } .try { color: var(--try); } .weak { color: var(--weak); } .none { color: var(--muted); }
   .job h3 { font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-  .badge { display: inline-block; font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; color: #fff; background: var(--accent); padding: 4px 8px; border-radius: 8px; vertical-align: 3px; margin-left: 8px; }
+  .badge { display: inline-block; font: 600 12px/1 var(--body); letter-spacing: 0; color: #fff; background: var(--accent); padding: 4px 8px; border-radius: 8px; vertical-align: 3px; margin-left: 8px; }
   .badge.old { background: var(--try); }
   .job .meta { margin: 2px 0 8px; font-size: 14px; }
   .verdict { margin: 0 0 12px; max-width: 70ch; }
@@ -148,7 +154,7 @@
   .lists li { padding-left: 18px; position: relative; margin-bottom: 3px; }
   .lists li::before { position: absolute; left: 0; font-weight: 700; }
   .have li::before { content: "+"; color: var(--strong); } .gap li::before { content: "\2212"; color: var(--weak); }
-  .lists h4, h4.lbl { font: 600 13px/1.4 system-ui, sans-serif; color: var(--muted); margin: 0 0 4px; }
+  .lists h4, h4.lbl { font: 600 13px/1.4 var(--body); color: var(--muted); margin: 0 0 4px; }
   .job select { padding: 8px 10px; font-size: 14px; margin-left: auto; }
   .job details { margin-top: 12px; }
   summary { cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; }
@@ -217,7 +223,7 @@
   .yr { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; outline-offset: 3px; border-radius: 4px; }
   .yr i { display: block; width: min(34px, 100%); min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; }
   .yr:hover i, .yr:focus-visible i { background: #4A67FA; }
-  .yr em { position: absolute; font: 600 12px/1 system-ui, sans-serif; font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; transform: translateY(-5px); }
+  .yr em { position: absolute; font: 600 12px/1 var(--body); font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; transform: translateY(-5px); }
   .yr .tip { display: none; position: absolute; bottom: calc(100% + 6px); background: var(--ink); color: #fff; padding: 6px 9px; border-radius: 8px; font-size: 13px; white-space: nowrap; z-index: 3; pointer-events: none; }
   .yr .tip b { font-variant-numeric: tabular-nums; }
   .yr:hover .tip, .yr:focus-visible .tip { display: block; }
@@ -231,7 +237,7 @@
   .repo + .repo { border-top: 1px solid var(--line); }
   .repo h3 { font: 600 15px/1.35 var(--display); } .repo h3 a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--track); }
   .repo .meta { font-size: 13px; margin-top: 2px; }
-  .tag { display: inline-block; font: 500 12px/1 system-ui, sans-serif; color: var(--muted); padding: 3px 7px; border-radius: 7px; box-shadow: var(--inset); margin-left: 6px; vertical-align: 2px; }
+  .tag { display: inline-block; font: 500 12px/1 var(--body); color: var(--muted); padding: 3px 7px; border-radius: 7px; box-shadow: var(--inset); margin-left: 6px; vertical-align: 2px; }
   /* ---- LinkedIn tab: white cards like a LinkedIn profile, on the dashboard's ground */
   .li { max-width: 860px; display: grid; gap: 16px; }
   .li-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(20, 33, 61, .08), 0 6px 18px rgba(20, 33, 61, .06); padding: 20px 22px; position: relative; }
@@ -262,7 +268,7 @@
   .li-coname { margin: 0 0 6px; font-weight: 650; font-size: 16px; }
   .li-pos + .li-pos { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
   .li-role { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
-  .li-role h3 { font: 600 15.5px/1.35 system-ui, sans-serif; } .li-role p { margin: 1px 0 0; }
+  .li-role h3 { font: 600 15.5px/1.35 var(--body); } .li-role p { margin: 1px 0 0; }
   .li-add { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #F3F7F5; border: 1px solid #D7E8E0; }
   .li-add > b { display: block; color: var(--strong); margin-bottom: 4px; }
   .li-addrow { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 14px; padding: 3px 0; }
@@ -272,7 +278,7 @@
   .li-skills li.top { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .li-feat { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .li-fcard { border: 1px solid #E3E8F0; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-  .li-fcard h3 { font: 600 15px/1.35 system-ui, sans-serif; } .li-fcard p { margin: 0; } .li-fcard .btn { align-self: flex-start; margin-top: auto; padding-left: 0; }
+  .li-fcard h3 { font: 600 15px/1.35 var(--body); } .li-fcard p { margin: 0; } .li-fcard .btn { align-self: flex-start; margin-top: auto; padding-left: 0; }
   @media (max-width: 700px) { .li-actions { position: static; padding: 12px 22px 0; justify-content: flex-start; } .li-avatar { width: 96px; height: 96px; font-size: 34px; margin-top: -52px; } .li-banner { height: 96px; } .li-card { padding: 16px; } .li-top { padding: 0 0 16px; } }
   /* ---- History: stacked day columns, category chips, and a timeline grouped by day */
   .hchart { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 180px; padding-top: 20px; border-bottom: 1px solid var(--track); }
@@ -366,7 +372,7 @@
   .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .chip { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; gap: 11px; align-items: center; min-height: 54px; padding: 8px 12px 8px 9px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: #F1F4F9; box-shadow: var(--raised-sm); cursor: pointer; text-align: left; color: var(--ink); }
   .chip .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; box-shadow: var(--inset); color: var(--accent); }
-  .chip b { display: block; font: 500 12px/1.3 system-ui, sans-serif; color: var(--muted); }
+  .chip b { display: block; font: 500 12px/1.3 var(--body); color: var(--muted); }
   .chip .v { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip .cp { color: var(--track); } .chip .cp .yes, .chip.done .cp .no { display: none; } .chip.done .cp .yes { display: block; }
   .chip:hover .cp { color: var(--accent); } .chip.done .cp, .chip.done .ic { color: var(--strong); }
@@ -377,7 +383,7 @@
   .changed { border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: #FFF1B8; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .changed span { flex: 1 1 200px; font-size: 14px; }
   .prep h3 { font-size: 17px; font-weight: 600; margin: 24px 0 8px; } .prep h3:first-child { margin-top: 0; }
-  .prep h4 { font: 600 15px/1.4 system-ui, sans-serif; margin: 14px 0 4px; }
+  .prep h4 { font: 600 15px/1.4 var(--body); margin: 14px 0 4px; }
   .prep p, .prep ul { margin: 0 0 8px; max-width: 72ch; } .prep ul { padding-left: 20px; } .prep li { margin-bottom: 4px; }
   /* ---- overview charts: fit against pay, skills asked for, posting age, this week */
   .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; align-items: start; }
@@ -391,7 +397,7 @@
   .ovmore { margin-top: auto; padding-top: 12px; align-self: flex-start; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; } .ovmore:hover { text-decoration: underline; }
   .sechead .ovmore { padding: 0; margin: 0; }
   .ov .goal { margin: 0; } .ov .heatwrap { margin-bottom: 8px; } .ov .heatm, .ov .heat { grid-auto-columns: minmax(13px, 1fr); }
-  #vtip { position: fixed; z-index: 60; max-width: 280px; background: var(--ink); color: #fff; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.45; pointer-events: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
+  #vtip { position: fixed; z-index: 60; max-width: 280px; background: var(--ink); color: #fff; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.45; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
   #vtip b { display: block; font-size: 14px; }
   .lg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
   .lg span { display: inline-flex; align-items: center; gap: 7px; }
@@ -639,7 +645,7 @@
   .seccard > summary { display: flex; align-items: center; gap: 9px; list-style: none; cursor: pointer; }
   .seccard > summary::-webkit-details-marker { display: none; }
   .seccard > summary svg:first-child { color: var(--accent); }
-  .seccard > summary .cnt { margin-left: auto; font: 400 13px/1.3 system-ui, sans-serif; color: var(--muted); }
+  .seccard > summary .cnt { margin-left: auto; font: 400 13px/1.3 var(--body); color: var(--muted); }
   .sc-chev { color: var(--muted); transition: transform .2s cubic-bezier(.16, 1, .3, 1); } .seccard[open] .sc-chev { transform: rotate(180deg); }
   .seccard[open] > summary { margin-bottom: 12px; }
   @media (min-width: 1001px) { .mtabs { display: none; } }
@@ -2096,9 +2102,12 @@ function weekGoal() {
 const vtip = Object.assign(document.createElement('div'), { id: 'vtip', hidden: true })
 vtip.setAttribute('role', 'tooltip')
 document.body.append(vtip)
+let tipGoing // the tip does not vanish the instant the pointer leaves its dot: there is time to move onto the tip itself
 function showTip(e) {
+  if (vtip.contains(e.target)) return clearTimeout(tipGoing) // the pointer is on the tip: it stays
   const el = e.target.closest?.('[data-tip]')
-  if (!el) { vtip.hidden = true; return }
+  clearTimeout(tipGoing)
+  if (!el) { tipGoing = setTimeout(() => { vtip.hidden = true }, 250); return }
   vtip.innerHTML = el.dataset.tip
   vtip.hidden = false
   const r = el.getBoundingClientRect(), w = vtip.offsetWidth, h = vtip.offsetHeight
