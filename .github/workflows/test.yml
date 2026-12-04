@@ -28,3 +28,15 @@ jobs:
       - run: pip install -r requirements.txt
       - run: npm ci
       - run: npm test
+
+  # The extension, built for each browser, and the Firefox build checked by Mozilla's own linter: the checks
+  # Firefox Add-ons runs on a submitted add-on.
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node tools/build_extension.js
+      - run: npx --yes web-ext@8 lint --source-dir dist/firefox --output text
