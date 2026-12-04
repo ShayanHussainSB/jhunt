@@ -48,7 +48,7 @@
     .well { border-radius: 14px; padding: 12px 14px; box-shadow: var(--inset); display: grid; gap: 7px; }
     .well h4 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font: 600 14px/1.2 var(--display); color: var(--ink); } .well h4 span { font-variant-numeric: tabular-nums; }
     .bar { height: 7px; border-radius: 4px; background: rgba(154, 166, 188, .35); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; background: currentColor; }
-    .kw { display: flex; flex-wrap: wrap; gap: 6px; } .kw span { padding: 2px 9px; border-radius: 9px; font-size: 13px; font-weight: 500; color: var(--weak); background: rgba(184, 50, 78, .09); }
+    .kw { display: flex; flex-wrap: wrap; gap: 6px; } .kw span { padding: 2px 9px; border-radius: 9px; font-size: 13px; font-weight: 500; color: #A82B45; background: rgba(184, 50, 78, .09); } /* a shade darker than --weak: 5:1 on its tint */
     details { border-radius: 14px; box-shadow: var(--raised-sm); background: var(--ground); } summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 11px 14px; font: 600 14px/1.2 var(--display); border-radius: 14px; }
     summary::-webkit-details-marker { display: none; } summary svg { color: var(--muted); transition: transform .2s; margin-left: auto; } details[open] summary svg { transform: rotate(90deg); }
     summary .n { color: var(--muted); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; } .lists { padding: 0 14px 12px; display: grid; gap: 10px; }
@@ -118,7 +118,7 @@
     <div class="sk" style="height:74px;border-radius:14px"></div><div class="sk" style="height:44px;border-radius:11px"></div>`
 
   // ---- On an application form: what you send for this job, each a press away from the box you clicked on the form.
-  const HOW = { page: 'the job on this page', address: 'you applied from this address before', followed: 'followed from the job you were reading', title: 'matched by its title and company', picked: 'you picked it' }
+  const HOW = { page: 'It is the job on this page.', address: 'You applied from this address before.', followed: 'You came here from its posting.', title: 'Matched by its title and company.', picked: 'You picked it.' }
   function kitBody() {
     const { kit: K, listed: L } = st
     if (st.mode === 'done') return `<div class="note good">${svg(P.ok)}<div><b>It looks like your application went through</b>${L ? `${esc(L.title)}, ${esc(L.company)}` : 'Jhunt could not tell which job this was for.'}</div></div>
@@ -130,7 +130,7 @@
     if (!K) return `<div class="job"><div class="sk" style="height:17px;width:78%"></div><div class="sk" style="height:12px;width:44%;margin-top:7px"></div></div><div class="sk" style="height:60px;border-radius:14px"></div><div class="sk" style="height:90px;border-radius:14px"></div>`
     const target = fieldName(lastField), hasFile = !!fileInput()
     return `<div class="job"><b>${esc(K.job.title)}</b><span class="m">${esc(K.job.company)}</span>
-        <span class="how m">${HOW[st.how] ? `Known because ${HOW[st.how]}.` : ''}<button class="link" data-do="notthis">Not this job?</button></span></div>
+        <span class="how m">${HOW[st.how] || ''}<button class="link" data-do="notthis">Not this job?</button></span></div>
       <div class="q" role="status"><small>${target ? 'A press below fills the box you clicked:' : 'Click a box on the form, then press something below to fill it.'}</small>${target ? esc(target) : 'Until then, a press copies.'}</div>
       <div class="sec"><h4>${svg(P.file, 16)}Resume</h4>${K.pdf ? `<div class="row"><button class="btn primary" data-do="attach" ${hasFile ? '' : 'disabled title="This page has no upload box yet"'}>${st.did === 'attach' ? 'Attached' : 'Attach to this form'}</button><button class="btn" data-do="download">Download</button></div><div class="m">${esc(K.pdfName)}</div>`
         : `<div class="m">No tailored resume for this job yet.</div>${st.tailoring ? '<button class="btn" disabled>Tailoring…</button>' : `<button class="btn" data-do="tailor">${svg(P.wand, 16)}Tailor resume</button>`}`}</div>

@@ -828,9 +828,24 @@
   .saver .tile { flex: none; }
   dialog #toast { bottom: auto; top: 14px; box-shadow: 0 8px 28px rgba(20, 33, 61, .22); background: rgba(255, 255, 255, .92); }
   /* ---- keyboard shortcuts: their dialog, the key caps, and the job the j and k keys are on */
-  #keysDlg { width: min(560px, 94vw); } .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; } .keys h3 { font: 600 14px/1.3 var(--display); margin: 0 0 8px; color: var(--muted); }
-  .keys dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; align-items: center; } .keys dt { white-space: nowrap; } .keys dd { margin: 0; font-size: 14px; }
-  kbd { display: inline-block; min-width: 24px; text-align: center; padding: 2px 7px; border-radius: 7px; font: 600 12.5px/1.5 var(--body); color: var(--ink); background: #F1F4F9; border: 1px solid rgba(255, 255, 255, .9); box-shadow: var(--raised-sm); }
+  #keysDlg { width: min(700px, 94vw); padding: 0; overflow: hidden; }
+  .khead { display: flex; align-items: center; gap: 14px; padding: 20px 20px 16px 22px; }
+  .khead .ktile { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; color: #fff; background: var(--accent); box-shadow: 0 6px 16px rgba(36, 71, 249, .32), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .khead h2 { margin: 0; } .khead p { margin: 3px 0 0; color: var(--muted); font-size: 14px; } .khead .btn { margin-left: auto; align-self: flex-start; }
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; padding: 4px 22px 8px; max-height: min(62vh, 560px); overflow-y: auto; }
+  .keys .wide { grid-column: 1 / -1; }
+  .keys h3 { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font: 600 14px/1.3 var(--display); color: var(--ink); } .keys h3 svg { color: var(--accent); }
+  .keys ul { margin: 0; padding: 0; list-style: none; }
+  .keys li { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 6px 8px; margin: 0 -8px; border-radius: 11px; transition: background-color .2s; }
+  .keys li + li { box-shadow: 0 -1px 0 var(--line); } .keys li:hover, .keys li.hit { background: rgba(255, 255, 255, .7); box-shadow: none; } .keys li:hover + li, .keys li.hit + li { box-shadow: none; }
+  .keys .ki { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: var(--muted); background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(20, 33, 61, .07); transition: color .2s, background-color .2s; }
+  .keys li.hit .ki { color: #fff; background: var(--accent); }
+  .keys .kdo { flex: 1; min-width: 0; font-size: 14px; } .keys .kdo small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+  .keys .kc { display: flex; align-items: center; gap: 5px; flex: none; } .keys .kc i { font: 500 12px var(--body); font-style: normal; color: var(--muted); }
+  .kfoot { display: flex; align-items: center; gap: 12px; padding: 14px 22px; margin-top: 8px; border-top: 1px solid var(--line); background: rgba(255, 255, 255, .45); } .kfoot p { margin: 0; flex: 1; font-size: 13px; color: var(--muted); }
+  kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 8px; font: 600 12.5px/1 var(--body); color: var(--ink); background: linear-gradient(#FDFEFF, #E8EDF5); border: 1px solid rgba(20, 33, 61, .14); box-shadow: 0 2px 0 rgba(20, 33, 61, .16), inset 0 1px 0 #fff; transition: transform .08s, box-shadow .08s, color .15s, background .15s; }
+  kbd.down { transform: translateY(2px); color: var(--accent); background: linear-gradient(#EEF2FF, #DDE5FF); border-color: rgba(36, 71, 249, .35); box-shadow: 0 0 0 rgba(20, 33, 61, 0), inset 0 1px 0 rgba(255, 255, 255, .7); }
+  @media (prefers-reduced-motion: reduce) { kbd, .keys li, .keys .ki { transition: none; } }
   .keyhint { margin-left: auto; border: 0; background: none; padding: 0; cursor: pointer; } .keyhint kbd { color: var(--muted); }
   .job.ksel, .kcard.ksel { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 640px) { .keys { grid-template-columns: 1fr; } } @media (max-width: 1000px) { .keyhint { display: none; } }
@@ -1022,11 +1037,10 @@
   <div id="updBody" style="margin-top:10px" role="status"></div>
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-updgo id="updGo" hidden>Update</button></div>
 </dialog>
-<dialog id="keysDlg" class="glass" aria-labelledby="keysTitle">
-  <h2 id="keysTitle">Keyboard shortcuts</h2>
-  <p class="hint" style="margin:6px 0 14px">They work anywhere except while you are typing in a box.</p>
+<dialog id="keysDlg" class="glass" aria-labelledby="keysTitle" aria-describedby="keysSay">
+  <div class="khead"><span class="ktile" id="keysTile"></span><div><h2 id="keysTitle">Keyboard shortcuts</h2><p id="keysSay">They work on every page, except while you are typing in a box.</p></div><button type="button" class="btn quiet" data-close aria-label="Close" id="keysX"></button></div>
   <div class="keys" id="keysList"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" data-close>Done</button></div>
+  <div class="kfoot"><p>Press a key now to find it in the list.</p><button type="button" class="btn primary" data-close>Done</button></div>
 </dialog>
 <div id="toast" class="glass" role="status" hidden></div>
 
@@ -1047,6 +1061,10 @@ const P = {
   profile: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 4v3.5h3.5M12 8v4.3l2.8 1.7"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+  keyboard: '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M6.5 13h.01M17.5 13h.01" stroke-width="2.2"/><path d="M9.5 15h5"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  up: '<path d="M12 19V5.5M6.5 11 12 5.5l5.5 5.5"/>', down: '<path d="M12 5v13.5M6.5 13l5.5 5.5 5.5-5.5"/>',
+  enter: '<path d="M19 5.5V12a3 3 0 0 1-3 3H6"/><path d="m9.5 11.5-3.5 3.5 3.5 3.5"/>',
   open: '<path d="M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M13 4h7v7M20 4l-9 9"/>',
   wand: '<path d="m5 19 10-10M15 5l.7 1.8 1.8.7-1.8.7L15 10l-.7-1.8-1.8-.7 1.8-.7zM19 12l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
@@ -3636,13 +3654,26 @@ function landed(id, from) {
 }
 // ---- Keyboard shortcuts. Two keys go to a page (g then a letter); one key acts on the page you are on.
 const GO = { o: 'overview', j: 'jobs', r: 'resumes', p: 'profile', a: 'ai', h: 'history' }
-const KEYS = [['Go to', [['g o', 'Overview'], ['g j', 'Jobs'], ['g r', 'Resumes'], ['g p', 'Profile'], ['g a', 'AI'], ['g h', 'History']]],
-  ['Anywhere', [['/', 'Search jobs, or the history'], ['f', 'Fetch new jobs'], ['?', 'Show these shortcuts'], ['Esc', 'Close a dialog or menu']]],
-  ['On Jobs', [['j', 'Next job'], ['k', 'Job before'], ['Enter', 'Open the job you are on'], ['b', 'Switch list and board'], ['1 to 7', 'All, Recommended, Ready, Applied, Interview, Closed, Not a fit']]]]
+// Each group: its title, its icon, and its rows of [keys, what they do, icon, more]. "g o" is g then o; "1 to 7" a range.
+const KEYS = [['Go to a page', 'compass', [['g o', 'Overview', 'overview'], ['g j', 'Jobs', 'jobs'], ['g r', 'Resumes', 'resumes'], ['g p', 'Profile', 'profile'], ['g a', 'AI', 'ai'], ['g h', 'History', 'history']]],
+  ['Anywhere', 'spark', [['/', 'Search', 'search', 'Jobs, or the history on its page'], ['f', 'Fetch new jobs', 'inbox'], ['?', 'Show these shortcuts', 'keyboard'], ['Esc', 'Close a dialog or menu', 'x']]],
+  ['On the Jobs page', 'jobs', [['j', 'Next job', 'down'], ['k', 'Job before', 'up'], ['Enter', 'Open the job you are on', 'enter'], ['b', 'Switch list and board', 'board'], ['1 to 7', 'Pick a list', 'list', 'All, Recommended, Ready to apply, Applied, Interview, Closed, Not a fit']]]]
+const capsOf = (k) => { const p = k.split(' '); return p.includes('to') ? p.map((x) => (x === 'to' ? '<i>to</i>' : `<kbd>${esc(x)}</kbd>`)).join('') : p.map((x) => `<kbd>${esc(x)}</kbd>`).join('<i>then</i>') }
 function keysDialog() {
-  $('keysList').innerHTML = KEYS.map(([title, rows]) => `<section><h3>${title}</h3><dl>${rows.map(([k, what]) => `<dt>${k.split(' ').map((x) => (x === 'to' ? 'to' : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${what}</dd>`).join('')}</dl></section>`).join('')
+  put($('keysTile'), icon('keyboard', 24)); put($('keysX'), icon('x'))
+  $('keysList').innerHTML = KEYS.map(([title, ic, rows], i) => `<section${i === 2 ? ' class="wide"' : ''}><h3>${icon(ic, 18)}${title}</h3><ul>${rows.map(([k, what, ri, more]) => `<li data-k="${esc(k)}"><span class="ki">${icon(ri, 17)}</span><span class="kdo">${what}${more ? `<small>${more}</small>` : ''}</span><span class="kc" aria-label="${esc(k.replace(' ', k.includes('to') ? ' ' : ' then '))}">${capsOf(k)}</span></li>`).join('')}</ul></section>`).join('')
   if (!$('keysDlg').open) $('keysDlg').showModal()
 }
+// With the list open, a key you press lights up where it is in the list, and does nothing else.
+$('keysDlg').addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || ['Tab', 'Shift', 'Escape'].includes(e.key) || (e.key === 'Enter' && e.target.closest('button'))) return
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, num = /^[1-7]$/.test(k)
+  const caps = [...$('keysList').querySelectorAll('kbd')].filter((c) => c.textContent.toLowerCase() === k.toLowerCase() || (num && c.closest('[data-k="1 to 7"]')))
+  if (!caps.length) return
+  e.preventDefault()
+  for (const c of caps) { c.classList.add('down'); c.closest('li').classList.add('hit'); setTimeout(() => { c.classList.remove('down'); c.closest('li').classList.remove('hit') }, 420) }
+  caps[0].closest('li').scrollIntoView({ block: 'nearest' })
+})
 let goKey = 0, ksel = '' // when g was pressed; the job the j and k keys are on
 function stepJob(by) {
   const cards = [...document.querySelectorAll('#jobList .job.card, #jobList .kcard')]
