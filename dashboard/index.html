@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jhunt</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%232447F9%22/%3E%3Cg transform=%22translate%2816 16%29 scale%284%29%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2213%22 r=%227.5%22/%3E%3Ccircle cx=%2211%22 cy=%2213%22 r=%222.4%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --ground: #E9EDF4; --ink: #14213D; --muted: #4F5B75; --accent: #2447F9; --line: rgba(20, 33, 61, .1);
@@ -814,9 +815,11 @@
   .kcol { border-radius: 16px; padding: 10px; box-shadow: var(--inset); min-height: 150px; } .kcol.over { outline: 2px dashed var(--accent); outline-offset: 2px; }
   .kcol h3 { display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 2px 4px 10px; } .kcol h3 svg { color: var(--accent); } .kcol h3 .n { margin-left: auto; color: var(--muted); font-weight: 500; }
   .kcard { padding: 11px 12px; margin-bottom: 10px; cursor: grab; display: grid; gap: 5px; } .kcard.dragging { opacity: .45; } .kcard a { color: var(--ink); text-decoration: none; line-height: 1.3; } .kcard a:hover { color: var(--accent); }
-  .kcard select, .kcard .cs { font-size: 13px; padding: 5px 8px; margin-top: 3px; width: 100%; } .kfit { font-weight: 600; margin-left: 4px; } .kfit.strong { color: var(--strong); } .kfit.try { color: var(--try); } .kfit.weak { color: var(--weak); }
+  .kcard select, .kcard .cs { font-size: 12.5px; padding: 3px 6px 3px 2px; margin-top: 2px; width: auto; justify-self: start; background: none; border-color: transparent; box-shadow: none; color: var(--muted); min-height: 0; }
+  .kcard .cs:hover, .kcard .cs[aria-expanded=true] { color: var(--accent); box-shadow: var(--raised-sm); background: #F1F4F9; } .kcard:hover { box-shadow: var(--raised); } .kcard:active { cursor: grabbing; } .kfit { font-weight: 600; margin-left: 4px; } .kfit.strong { color: var(--strong); } .kfit.try { color: var(--try); } .kfit.weak { color: var(--weak); }
   .kempty { color: var(--muted); font-size: 13px; text-align: center; margin: 22px 0; } .kmore { display: block; text-align: center; font-size: 13px; padding: 6px; }
   .saver .tile { flex: none; }
+  dialog #toast { bottom: auto; top: 14px; box-shadow: 0 8px 28px rgba(20, 33, 61, .22); background: rgba(255, 255, 255, .92); }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink); padding: 11px 18px; border-radius: 14px; font-weight: 500; z-index: 5; max-width: 92vw; }
 
   @media (min-width: 1001px) { [data-atab=preview] { display: none; } }
@@ -1033,6 +1036,15 @@ const P = {
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/>',
   lines: '<path d="M5 6.5h14M5 11h14M5 15.5h9"/>',
+  list: '<path d="M9 6.5h10.5M9 12h10.5M9 17.5h10.5"/><path d="M4.75 6.5h.5M4.75 12h.5M4.75 17.5h.5" stroke-width="2.4"/>',
+  board: '<rect x="3.5" y="4.5" width="5" height="15" rx="1.5"/><rect x="9.5" y="4.5" width="5" height="9.5" rx="1.5"/><rect x="15.5" y="4.5" width="5" height="12.5" rx="1.5"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  clip: '<path d="M19 11.5 12.2 18.3a4.2 4.2 0 0 1-6-6l7-7a2.8 2.8 0 0 1 4 4l-6.9 6.9a1.4 1.4 0 0 1-2-2l6.2-6.2"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17 14.2a5.5 5.5 0 0 1 3.5 4.8"/>',
+  puzzle: '<path d="M5 8.5h4V7a2 2 0 1 1 4 0v1.5h4.5V13H19a2 2 0 1 1 0 4h-1.5v2.5H5z"/>',
+  table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/>',
+  database: '<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  braces: '<path d="M9 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.8 2-2 2.5 1.2.5 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5M15 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.8 2 2 2.5-1.2.5-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5"/>',
   box: '<path d="M12 3.5 20 8v8l-8 4.5L4 16V8z"/><path d="m4 8 8 4.5L20 8M12 12.5v8"/>',
   spark: '<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.3l-1.8-5.7L4.5 10.8 10.2 9z"/>',
   cap: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.3 3.4 2 5.5 2s4-.7 5.5-2v-4M21.5 9.5v5"/>',
@@ -1138,7 +1150,7 @@ const badges = (j) => `${isNew(j) ? '<span class="badge">New</span>' : ''}${isOl
 // The people at a company you are in touch with: a recruiter, the hiring manager, someone who referred you.
 function contactsHtml(j) {
   const id = esc(j.id), list = j.contacts || []
-  return `<div class="contacts"><h4>${icon('chat', 15)}People at ${esc(j.company)}</h4>
+  return `<div class="contacts"><h4>${icon('people', 16)}People at ${esc(j.company)}</h4>
     ${list.length ? `<ul>${list.map((c, i) => `<li><span><b>${esc(c.name || c.email || 'Contact')}</b>${c.role ? `, ${esc(c.role)}` : ''}${c.email ? ` <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${safeUrl(c.link) ? ` <a href="${esc(c.link)}" target="_blank" rel="noopener">Profile</a>` : ''}${c.note ? `<span class="meta small"> ${esc(c.note)}</span>` : ''}</span>
       <button type="button" class="li-cp" data-rmcontact="${id}:${i}" aria-label="Remove ${esc(c.name || 'contact')}">${icon('x', 15)}</button></li>`).join('')}</ul>` : '<p class="meta small" style="margin:0 0 8px">Nobody yet. Add the recruiter or hiring manager, and follow-ups are written to them by name.</p>'}
     <div class="row contactadd"><input data-cf="name" placeholder="Name" aria-label="Contact name"><input data-cf="role" placeholder="Role, e.g. recruiter" aria-label="Contact role"><input data-cf="reach" placeholder="Email or profile link" aria-label="Contact email or profile link"><button type="button" class="btn" data-addcontact="${id}">${icon('plus', 16)}Add person</button></div></div>`
@@ -1497,7 +1509,7 @@ function extSteps(path, step) {
       <p>Opens ${fox ? "Firefox's add-ons page" : `${name}'s extensions page`} and the extension's folder, side by side. ${fox ? 'You press one button and pick one file.' : 'You switch on one setting and drag the folder in.'} About 20 seconds.</p></div>
     <details class="xalt" ${extManual ? 'open' : ''}><summary>Or do it by hand</summary>
       <ol class="xsteps" style="margin-top:12px">${fox
-        ? step(1, 'Download the Firefox build', `<p>One file. Leave it zipped: Firefox loads it as it is.</p><a class="btn" href="/extension.zip?browser=firefox" download>${icon('open', 16)}Download for Firefox</a>`)
+        ? step(1, 'Download the Firefox build', `<p>One file. Leave it zipped: Firefox loads it as it is.</p><a class="btn" href="/extension.zip?browser=firefox" download>${icon('download', 16)}Download for Firefox</a>`)
           + step(2, 'Open the add-ons debugging page', `<p>Paste this address into a new tab.</p>${addr(page, 'add-ons address')}`)
           + step(3, 'Load it', `<p>Press <b>Load Temporary Add-on</b> and choose the file you downloaded.</p>`)
         : step(1, `Open ${name}'s extensions page`, `<p>Paste this address into a new tab, then switch on <b>Developer mode</b>, top right.</p>${addr(page, 'extensions address')}`)
@@ -1517,7 +1529,7 @@ function sideNav(page) {
   const row = ([k, l]) => `<a href="#${k}" ${k === page || (page === 'apply' && k === 'jobs') || (page === 'master' && k === 'resumes') ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${note[k] || ''}</a>`
   const of = (keys) => `<div class="sgroup">${PAGES.filter(([k]) => keys.includes(k)).map(row).join('')}</div>`
   return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history']) + `<a class="extcard ${extOn ? 'on' : ''}" href="#extension" data-extdlg aria-label="Browser extension: ${extOn ? 'connected' : 'not added yet'}">
-      <span class="ec-ic" aria-hidden="true">${icon('mark', 20)}</span><span class="ec-id"><b>Extension</b><span>${extOn ? '<i class="xdot on"></i>Connected' : 'Add to browser'}</span></span>${extOn ? '' : `<span class="ec-go">${icon('chevR', 16)}</span>`}</a>`
+      <span class="ec-ic" aria-hidden="true">${icon(extOn ? 'mark' : 'puzzle', 20)}</span><span class="ec-id"><b>Extension</b><span>${extOn ? '<i class="xdot on"></i>Connected' : 'Add to browser'}</span></span>${extOn ? '' : `<span class="ec-go">${icon('chevR', 16)}</span>`}</a>`
 }
 // The foot of the side bar: who this is, and how ready the profile is for tailoring. It opens Profile.
 function profileCard(current) {
@@ -1892,7 +1904,7 @@ function applyPage(id) {
   const band = isJob ? '' : `<section class="card mband" aria-label="Your master resume at a glance"><div class="kpis">
       <div><b id="mbPages">–</b><span>Pages, the limit is 2</span></div><div><b id="mbWords">–</b><span>Words</span></div>
       <div><b id="mbBul">–</b><span>Bullets with a number</span></div><div><b id="mbSecs">–</b><span>Sections</span></div></div>
-      <div class="mb-act">${pdf ? `<a class="btn" href="${pdf}" download>${icon('resumes', 16)}Download PDF</a>` : ''}<a class="btn quiet" href="#resumes">${icon('jobs', 16)}Tailored copies</a></div></section>`
+      <div class="mb-act">${pdf ? `<a class="btn" href="${pdf}" download>${icon('download', 16)}Download PDF</a>` : ''}<a class="btn quiet" href="#resumes">${icon('jobs', 16)}Tailored copies</a></div></section>`
   return `${back}${band}${galleryHtml(APP.resume, !isJob)}
     <div class="tabs ${isJob ? '' : 'mtabs'}" role="tablist" aria-label="Workspace" style="margin-bottom:18px">${[['preview', 'Preview'], ['edit', 'Edit'], ...(isJob ? [['changes', 'Changes'], ['tips', 'Tips'], ['post', 'Job post'], ['send', 'Apply'], ['prep', 'Interview']] : [])].map(([k, l]) => `<button type="button" role="tab" data-atab="${k}">${l}</button>`).join('')}</div>
     <div class="work">
@@ -1916,7 +1928,7 @@ function applyPage(id) {
         <div data-pane="send" hidden><ol class="kit card pad">
           <li><b>Open the posting</b>${url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(url)}">${icon('open', 16)}Open posting</a>` : 'No link saved for this job.'}</li>
           <li><b>Quick copy</b><div class="row" style="margin:-2px 0 12px"><span class="hint small grow" style="margin:0">Click a detail to copy it. Links copy with https://, so form fields accept them.</span>${details().length ? `<button type="button" class="btn quiet" data-copyall>${icon('copy', 16)}Copy all</button>` : ''}</div><div class="chips">${detailChips()}</div></li>
-          <li><b>Attach your resume</b>${pdf ? `<a class="btn" href="${pdf}" download>Download PDF</a>` : 'Save the resume to build the PDF first.'}</li>
+          <li><b>Attach your resume</b>${pdf ? `<a class="btn" href="${pdf}" download>${icon('download', 16)}Download PDF</a>` : 'Save the resume to build the PDF first.'}</li>
           <li><b>Cover letter</b>${afield(`<textarea id="coverText" rows="9" aria-label="Cover letter" placeholder="No cover letter yet. Write one here, or tailor the job again to have one drafted.">${esc(APP.cover)}</textarea>`, 'letter')}
             <div class="row" style="margin-top:10px"><button class="btn" data-copy="coverText">Copy</button><button class="btn" data-humanize ${APP.cover ? '' : 'disabled'}>${icon('wand', 16)}Make it sound like me</button><button class="btn" data-coverundo hidden>Undo rewrite</button><button class="btn" data-savecover="${esc(id)}">Save cover letter</button></div></li>
           <li><b>Questions on the form</b><div class="askbox">
@@ -2403,11 +2415,11 @@ async function followupDo(what, btn) {
 }
 // ---- Profile > Backup and export: your data in the formats other tools read. Every one is a download.
 const EXPORTS = [['backup.tar.gz', 'archive', 'Full backup', 'Everything: the database, every resume, cover letter and PDF. This is the one to keep, and the one that can be put back.', 'Download backup'],
-  ['jobs.csv', 'lines', 'Jobs as a spreadsheet', 'One row per job with its status, dates, fit, pay, link, notes and contacts. Opens in Excel, Numbers and Google Sheets.', 'Download CSV'],
-  ['data.json', 'box', 'Everything as JSON', 'Jobs, profile, documents and history as one plain file, for your own scripts or another tool.', 'Download JSON'],
-  ['jhunt.db', 'layers', 'The SQLite database', 'One consistent copy of the database file, to query with any SQLite tool.', 'Download database']]
+  ['jobs.csv', 'table', 'Jobs as a spreadsheet', 'One row per job with its status, dates, fit, pay, link, notes and contacts. Opens in Excel, Numbers and Google Sheets.', 'Download CSV'],
+  ['data.json', 'braces', 'Everything as JSON', 'Jobs, profile, documents and history as one plain file, for your own scripts or another tool.', 'Download JSON'],
+  ['jhunt.db', 'database', 'The SQLite database', 'One consistent copy of the database file, to query with any SQLite tool.', 'Download database']]
 const backupHtml = () => `<p class="hint">Your data is yours: take it out whenever you like. Nothing here changes anything, and a saved API key is never in a download.</p>
-  <div class="docs">${EXPORTS.map(([file, ic, t, d, b]) => `<article class="doc card"><header><div class="tile">${icon(ic, 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><a class="btn" href="/api/export/${file}" download>${icon('open', 16)}${b}</a></div></article>`).join('')}</div>
+  <div class="docs">${EXPORTS.map(([file, ic, t, d, b]) => `<article class="doc card"><header><div class="tile">${icon(ic, 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><a class="btn" href="/api/export/${file}" download>${icon('download', 16)}${b}</a></div></article>`).join('')}</div>
   <p class="hint" style="margin-top:18px"><b>To put a full backup back:</b> stop Jhunt, then in its folder run <code>npm run restore -- path/to/jhunt-backup.tar.gz</code> and start it again. The data you had is moved aside, not deleted.</p>`
 // ---- Profile > Sources
 const COST = { free: ['ok', 'Free'], extras: ['dot', 'Free, paid extras'], paid: ['warn', 'Paid to apply'] }
@@ -2761,7 +2773,7 @@ const pages = {
     const sources = [...new Set(S.jobs.map((j) => j.source || 'Added by hand'))].sort()
     const sel = (key, opts, label = opts[0][1]) => `<select data-jf="${key}" data-icon="${FILTER_ICON[key]}" aria-label="${esc(label)}" class="${jf[key] && key !== 'sort' ? 'on' : ''}">${opts.map(([v, l, ic]) => `<option value="${esc(v)}" ${ic ? `data-icon="${ic}"` : ''} ${String(jf[key]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
     const nOn = Object.entries(JF0).filter(([k, v]) => !['q', 'cat', 'sort'].includes(k) && jf[k] !== v).length, nMore = MORE.filter((k) => jf[k]).length
-    const views = `<div class="tabs viewsw" role="group" aria-label="View">${[['list', 'lines', 'List'], ['board', 'layers', 'Board']].map(([k, ic, l]) => `<button type="button" data-jview="${k}" aria-pressed="${jview === k}">${icon(ic, 15)}${l}</button>`).join('')}</div>`
+    const views = `<div class="tabs viewsw" role="group" aria-label="View">${[['list', 'list', 'List'], ['board', 'board', 'Board']].map(([k, ic, l]) => `<button type="button" data-jview="${k}" aria-pressed="${jview === k}">${icon(ic, 15)}${l}</button>`).join('')}</div>`
     return `<div class="bar">${views}<div class="tabs" role="navigation" aria-label="Jobs by status" ${jview === 'board' ? 'hidden' : ''}>${TABS.map(([k, l]) => `<a href="#jobs/${k}" ${k === tab ? 'aria-current="true"' : ''}>${icon(TAB_ICON[k], 15)}${l}<span class="n">${count(k)}</span></a>`).join('')}</div>
         <span class="row" style="margin-left:auto">${['all', 'recommended'].includes(tab) ? checkAll() + scoreTop() : ''}${can || S.clean.undo ? `<button class="btn" data-clean>${icon('broom', 16)}Clean up</button>` : ''}</span></div>
       <section class="deck card" aria-label="Narrow this list">
@@ -2779,7 +2791,7 @@ const pages = {
       <div class="stack" style="margin-top:30px">
         <section><h2 class="sec">${icon('plus', 18)}Found a job yourself?</h2>
           <form class="row" id="addForm"><input class="grow" id="addUrl" type="url" placeholder="Paste the link to the posting" aria-label="Job link" required><button class="btn">${icon('wand', 16)}Add and tailor a resume</button></form>
-          <div class="saver"><button type="button" class="btn primary" data-extdlg>${icon('plus', 16)}Get the browser extension</button>
+          <div class="saver"><button type="button" class="btn primary" data-extdlg>${icon('puzzle', 16)}Get the browser extension</button>
             <div><p><b>Best: the Jhunt button on LinkedIn, Indeed and other job sites.</b> It puts a Save to Jhunt button on the job you are reading, then shows its fit score and tailors its resume from there. For Chrome, Edge, Brave and Arc.</p></div></div>
           <div class="saver"><a class="btn" href="${esc(bookmarklet())}" data-bm title="Drag this to your bookmarks bar">${icon('plus', 16)}Save to Jhunt</a>
             <div><p><b>Or a bookmark, for any browser.</b> Nothing to install: drag this button to your bookmarks bar once.</p>
