@@ -29,7 +29,8 @@ router.get('/extension.zip', (req, res) => {
   zip.stdout.pipe(res)
 })
 
-// One press from the dashboard: open the browser's extensions page and show the extension folder beside it. A web
+// One press from the dashboard: open the browser's extensions page and show the extension folder beside it (or, with
+// pageOnly, just the page: for reloading or removing an extension already added). A web
 // page may not open that address itself; this server, running on the same computer, may. The browser is picked from
 // a fixed list, never from the request's text.
 //   [the app's name on a Mac, its command on Linux, the page to open, what to show in the folder window]
@@ -39,9 +40,9 @@ const BROWSERS = { chrome: chromeFamily('Google Chrome', 'google-chrome'), edge:
 router.post('/api/extension/setup', json, (req, res) => {
   const [app, bin, page, show] = BROWSERS[req.body.browser] || BROWSERS.chrome, mac = process.platform === 'darwin'
   if (!mac && (process.platform !== 'linux' || !bin)) return res.status(400).json({ error: 'Jhunt can only do this by itself on macOS and Linux. Follow the steps below instead.' })
-  const target = show()
+  const pageOnly = req.body.pageOnly === true, target = pageOnly ? '' : show()
   const start = (cmd, args) => new Promise((done) => { const p = spawn(cmd, args, { stdio: 'ignore', detached: !mac }); p.on('error', () => done(false)); mac ? p.on('close', (code) => done(code === 0)) : (p.unref(), setTimeout(() => done(true), 300)) })
-  Promise.all([start(mac ? 'open' : bin, mac ? ['-a', app, page] : [page]), start(mac ? 'open' : 'xdg-open', mac ? ['-R', target] : [path.dirname(target)])]).then(([opened, folder]) => {
+  Promise.all([start(mac ? 'open' : bin, mac ? ['-a', app, page] : [page]), pageOnly ? false : start(mac ? 'open' : 'xdg-open', mac ? ['-R', target] : [path.dirname(target)])]).then(([opened, folder]) => {
     if (!opened) return res.status(502).json({ error: `Jhunt could not open ${app}. Follow the steps below instead.` })
     res.json({ ok: true, browser: app, folder, path: target })
   })
