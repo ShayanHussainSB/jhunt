@@ -4,7 +4,7 @@ const path = require('node:path')
 const express = require('express')
 const store = require('../../store')
 const { sourceInfo } = require('../../tools/fetch_jobs.js')
-const { ROOT, listDir, hasResume } = require('../lib.js')
+const { ROOT, json, listDir, hasResume, remember } = require('../lib.js')
 const { KINDS, cleanable, staleFolders, maxAge } = require('../services/cleanup.js')
 const { TEMPLATE_INFO, templateOf, pdfOf } = require('../services/pdf.js')
 const agents = require('../services/agents.js')
@@ -42,7 +42,7 @@ function state() {
     linkedinNow: linkedin.now(),
     onboarding: onboardingState(),
     update: update.view(),
-    extension: path.join(ROOT, 'extension'), // where the browser extension is, for the page to say where to load it from // where the browser extension is, for the page to say where to load it from
+    extension: path.join(ROOT, 'extension'), // where the browser extension is, for the page to say where to load it from
     categories: store.settings.list('categories').filter((c) => c && typeof c === 'object'),
   }
 }
@@ -64,5 +64,28 @@ router.get('/fonts/InterVariable.woff2', (req, res) => res.set('Cache-Control', 
 router.get(/^\/files\/master\//, (req, res) => sendFile(req, res, store.masterDir(), '/files/master/'))
 router.get(/^\/files\//, (req, res) => sendFile(req, res, path.join(store.dataDir(), 'applications'), '/files/'))
 router.get(/^\/archive\//, (req, res) => sendFile(req, res, ARCHIVE, '/archive/'))
+
+// Updating Jhunt, only when you press Update on the page: first what it would do, then doing it. Neither may be
+// asked for by the extension or another website (server/index.js turns those away). The database is copied first.
+const busy = () => { const r = runner.state(); return r.run.running || r.queue.length ? 'A run is going or waiting. Update when it has finished.' : '' }
+let updating = false
+router.post('/api/update/plan', json, async (req, res) => res.json(busy() ? { ok: false, why: busy() } : await update.plan()))
+router.post('/api/update/apply', json, async (req, res) => {
+  if (updating) return res.status(409).json({ error: 'An update is already going.' })
+  if (busy()) return res.status(409).json({ error: busy() })
+  updating = true; runner.hold(true)
+  let restart = false
+  try {
+    const p = await update.apply(String(req.body.target || ''), { backup: (to) => {
+      const dir = path.join(store.dataDir(), 'backups'), file = path.join(dir, `before-update-${to}.db`)
+      fs.mkdirSync(dir, { recursive: true }); fs.rmSync(file, { force: true })
+      store.snapshot(file)
+    } })
+    remember(`Jhunt updated from ${p.from} to ${p.to}`)
+    restart = p.restart
+    res.json({ ok: true, from: p.from, to: p.to, restart })
+    if (restart) setTimeout(() => process.exit(update.RESTART), 500) // the process that started this one starts the new version
+  } catch (e) { res.status(500).json({ error: e.message }) } finally { if (!restart) { updating = false; runner.hold(false) } }
+})
 
 module.exports = { router, state }

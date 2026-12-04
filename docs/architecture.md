@@ -6,11 +6,13 @@ Jhunt is a small local web app. One Node process serves one HTML page, keeps eve
 
 ```
 server/
-  index.js            the Express app: local-only guard, setup gate, routes, error handling
+  index.js            the Express app: local-only guard, setup gate, routes, error handling. Run directly, it starts
+                      the app as a child process and starts it again after Jhunt has updated itself
   routes/             one file per area: state, onboarding, jobs, applications, profile, runs, linkedin, cleanup,
                       backup (exports), extension (its setup, and what it may ask for on a form)
   services/           agents (the AI CLIs), runner (the run queue), onboarding, prompts, pdf, linkedin, cleanup,
-                      extension (who it is and what it may ask), link (reads a pasted job link), update (is a newer version out)
+                      extension (who it is and what it may ask), link (reads a pasted job link), update (is a newer version out, and updating
+                      this copy when you press Update)
   lib.js              small helpers the routes share
 store/                the storage layer: the only code that runs SQL
   db.js               opens data/jobhunt.db, applies migrations

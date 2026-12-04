@@ -47,7 +47,20 @@ function createApp() {
   return app
 }
 
-if (require.main === module) {
+// `npm start` runs two processes: this one only keeps the real server going in the same terminal, and starts it again
+// when it ends with RESTART, which it does after Jhunt has updated itself. Ctrl+C reaches both and stops both.
+// JHUNT_SUPERVISED=0 runs the server alone.
+const { RESTART } = require('./services/update.js')
+if (require.main === module && !process.env.JHUNT_SUPERVISED) {
+  const { spawn } = require('node:child_process')
+  let child
+  const go = () => {
+    child = spawn(process.execPath, [...process.execArgv, __filename], { stdio: 'inherit', env: { ...process.env, JHUNT_SUPERVISED: '1' } })
+    child.on('exit', (code, sig) => { if (code === RESTART) { console.log('Jhunt: starting the new version'); go() } else process.exit(code ?? (sig ? 1 : 0)) })
+  }
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => child.kill(sig)) // stop when the server stops
+  go()
+} else if (require.main === module) {
   store.open()
   createApp().listen(PORT, '127.0.0.1', () => {
     console.log(`Jhunt: http://127.0.0.1:${PORT}`)

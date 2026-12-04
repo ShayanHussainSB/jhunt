@@ -791,6 +791,7 @@
   .extcard:not(.on) .ec-id > span { color: var(--accent); font-weight: 500; } .ec-go { margin-left: auto; color: var(--accent); display: grid; }
   #extDlg { width: min(620px, 94vw); } #extDlg .mdl-body { gap: 18px; }
   .xtile { background: var(--accent); color: #fff; box-shadow: none; width: 48px; height: 48px; border-radius: 14px; } .xtile.on { background: rgba(7, 103, 79, .12); color: var(--strong); }
+  .updsteps { margin: 0 0 14px; padding-left: 20px; line-height: 1.7; color: var(--muted); } .updlog { margin: 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 var(--body); color: var(--muted); }
   .xsteps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
   .xsteps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 16px; background: var(--ground); box-shadow: var(--raised-sm); }
   .xsteps li > div > b { display: block; font: 600 16px/1.3 var(--display); } .xsteps p b { color: var(--ink); font-weight: 600; } .xsteps p { margin: 3px 0 10px; color: var(--muted); font-size: 14px; } .xsteps li > div > p:last-child { margin-bottom: 0; }
@@ -1016,6 +1017,11 @@
   <div class="mdl-body" id="extBody"></div>
   <footer class="mdl-foot"><p class="say" id="extSay" role="status"></p><button type="button" class="btn" data-extcheck id="extAgain">Check again</button><button type="button" class="btn primary" data-close>Done</button></footer>
 </div></dialog>
+<dialog id="updDlg" class="glass" aria-labelledby="updTitle">
+  <h2 id="updTitle">Update Jhunt</h2>
+  <div id="updBody" style="margin-top:10px" role="status"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-updgo id="updGo" hidden>Update</button></div>
+</dialog>
 <dialog id="keysDlg" class="glass" aria-labelledby="keysTitle">
   <h2 id="keysTitle">Keyboard shortcuts</h2>
   <p class="hint" style="margin:6px 0 14px">They work anywhere except while you are typing in a box.</p>
@@ -1480,6 +1486,45 @@ async function extSetup(btn) {
   btn.disabled = true
   try { extAuto = (await api('/api/extension/setup', { browser: extBrowser() })).browser } catch (err) { extManual = true; toast(err.message) }
   extDraw()
+}
+// ---- Updating Jhunt itself, only on your press: first what it will do (the server checks the folder and downloads
+// what is new, changing no file), then doing it. The server restarts on the new version and this page reloads onto it.
+let UPD = null
+async function updateDialog() {
+  UPD = null; $('updGo').hidden = true; $('updGo').disabled = false; $('updGo').textContent = 'Update'
+  put($('updBody'), '<p class="hint">Checking your Jhunt folder and what is new on GitHub…</p>')
+  if (!$('updDlg').open) $('updDlg').showModal()
+  let p
+  try { p = await api('/api/update/plan', {}) } catch (e) { p = { ok: false, why: e.message } }
+  if (!p.ok) return put($('updBody'), `<p class="hint"><b>Jhunt cannot update itself here.</b> ${esc(p.why)}</p><p class="hint">To update by hand: stop Jhunt, run <code>git pull</code> and <code>npm install</code> in its folder, then start it again. Your data stays as it is.</p>`)
+  UPD = p
+  put($('updBody'), `<p class="hint">From ${esc(p.from)} to ${esc(p.to)}: ${plural(p.commits, 'change')} from ${esc(p.upstream)}, already downloaded. Pressing Update does this, in order:</p>
+    <ol class="updsteps"><li>Copies your database to <code>data/backups/before-update-${esc(p.to)}.db</code>.</li>
+      <li>Moves the Jhunt folder to the new version (git merge, fast-forward only).</li>
+      ${p.install ? '<li>Installs the packages the new version needs (npm install).</li>' : ''}
+      <li>Starts the new version once on an empty test folder, to check it works.</li>
+      <li>${p.restart ? 'Restarts Jhunt. This page comes back by itself in a few seconds.' : 'Leaves the restart to you: Ctrl+C in the terminal Jhunt runs in, then npm start.'}</li></ol>
+    <p class="hint">Nothing else in your data folder changes. If a step fails, the folder goes back to ${esc(p.from)} and Jhunt keeps running.${unsaved() ? ' <b>You have unsaved changes on this page: save them first.</b>' : ''}</p>`)
+  $('updGo').hidden = false
+}
+async function updateGo(btn) {
+  if (!UPD) return
+  btn.disabled = true; btn.textContent = 'Updating…'
+  $('updBody').insertAdjacentHTML('beforeend', '<p class="hint"><b>Working on it.</b> Installing can take a minute. Keep this page open.</p>')
+  let r
+  try { r = await api('/api/update/apply', { target: UPD.target }) } catch (e) {
+    btn.hidden = true
+    return put($('updBody'), `<p class="hint"><b>The update did not finish.</b></p><pre class="updlog">${esc(e.message)}</pre>`)
+  }
+  dirty = coverDirty = false
+  if (!r.restart) return put($('updBody'), `<p class="hint"><b>Jhunt ${esc(r.to)} is in place.</b> Restart Jhunt to use it: Ctrl+C in the terminal it runs in, then npm start.</p>`)
+  try { localStorage.setItem('updatedTo', r.to) } catch {}
+  btn.textContent = 'Restarting…'
+  for (let i = 0; i < 90; i++) {
+    await new Promise((ok) => setTimeout(ok, 1000))
+    if ((await fetch('/api/state').then((x) => x.json()).catch(() => null))?.update?.current === r.to) return location.reload()
+  }
+  put($('updBody'), `<p class="hint"><b>Jhunt ${esc(r.to)} is in place, but the server has not come back.</b> Look at the terminal Jhunt runs in, or start it again with npm start.</p>`)
 }
 // Just the browser's extensions page, for reloading or removing the extension. Where Jhunt cannot open it, its
 // address is copied instead: a web page may not open it.
@@ -3019,16 +3064,19 @@ function render(force) {
 const KEEP = ['askQ', 'reviseText', 'focus', 'addUrl', 'histFilter']
 const typing = () => { const a = document.activeElement; return !!a && $('page').contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) }
 // The bars under the page title: the server cannot be reached, and a newer Jhunt is out.
+let toldUpdated = false
 function drawNotices() {
   const u = S.update || {}, seen = (() => { try { return localStorage.getItem('updateSeen') } catch { return '' } })()
+  const just = !!u.current && (() => { try { return localStorage.getItem('updatedTo') } catch { return '' } })() === u.current // this page came back from an update
   $('offline').hidden = !down
   const stale = document.documentElement.dataset.jhuntExtensionStale || '' // set by the extension's own script on this page
   $('extbar').hidden = !stale
   if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Your Jhunt extension is older than this Jhunt.</b> It was added from a download, so it cannot update itself. Remove it on your extensions page, then add it again.</span><span class="row"><button type="button" class="btn" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extdlg>Add it again</button></span>`
-    : `${icon('puzzle', 18)}<span><b>An update for the Jhunt extension is ready.</b> Updating reloads this page, and any job page asks for one reload of its own.</span><span class="row"><button type="button" class="btn quiet" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extupdate>Update now</button></span>`)
+    : `${icon('puzzle', 18)}<span>${just ? `<b>Last step: update the extension.</b> Jhunt ${esc(u.current)} is in place. Update now reloads the extension and this page,` : '<b>An update for the Jhunt extension is ready.</b> Updating reloads this page,'} and any job page asks for one reload of its own. If it stays here, open the extensions page and press reload on Jhunt.</span><span class="row"><button type="button" class="btn quiet" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extupdate>Update now</button></span>`)
   $('update').hidden = !u.latest || seen === u.latest || inSetup()
-  if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. To update, stop Jhunt, run <code>git pull</code> and <code>npm install</code> in its folder, then start it again. Your data stays as it is.</span>
-    <span class="row"><a class="btn" href="${esc(safeUrl(u.notes))}" target="_blank" rel="noopener">See what is new</a><button type="button" class="btn quiet" data-updateseen="${esc(u.latest)}">Not now</button></span>`)
+  if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. Updating takes about a minute, and your data stays as it is.</span>
+    <span class="row"><a class="btn" href="${esc(safeUrl(u.notes))}" target="_blank" rel="noopener">See what is new</a><button type="button" class="btn quiet" data-updateseen="${esc(u.latest)}">Not now</button><button type="button" class="btn primary" data-update>Update</button></span>`)
+  if (just && !toldUpdated) { toldUpdated = true; toast(`Jhunt ${u.current} is installed.`) }
 }
 let down = false
 async function refresh(force) {
@@ -3305,7 +3353,7 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-extupdate],[data-extpage],[data-keys],[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-update],[data-updgo],[data-extupdate],[data-extpage],[data-keys],[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
@@ -3316,6 +3364,8 @@ document.addEventListener('click', (e) => {
   if ('atsrun' in d) return atsRun(t)
   if ('keys' in d) return keysDialog()
   if ('extupdate' in d) { if (unsaved() && !confirm('You have unsaved changes on this page. Updating the extension reloads it. Go on?')) return; t.disabled = true; t.textContent = 'Updating…'; dirty = coverDirty = false; return window.dispatchEvent(new Event('jhunt-extension-update')) }
+  if ('update' in d) return updateDialog()
+  if ('updgo' in d) return updateGo(t)
   if ('extpage' in d) return extPage(t)
   if ('extauto' in d) return extSetup(t)
   if ('extmanual' in d) { extAuto = ''; extManual = true; return extDraw() }

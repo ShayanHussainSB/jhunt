@@ -36,8 +36,11 @@ function log(text) {
 }
 // A waiting run that can no longer start (its resume was deleted, its agent is gone) is noted and passed over:
 // it must never take the server down with it.
+// While Jhunt updates itself, nothing new starts: what is asked for waits in the queue, which outlives the restart.
+let held = false
+const hold = (on) => { held = on; if (!on) nextRun() }
 function nextRun() {
-  if (run.running || !queue.length) return
+  if (held || run.running || !queue.length) return
   const r = queue.shift()
   saveQueue()
   try { start(r.action, r.arg, r.agent) } catch (e) {
@@ -172,7 +175,7 @@ function nextFetchAt() {
 }
 function autoFetch() {
   const next = nextFetchAt()
-  if (next === null || run.running || queue.length || Date.now() < next) return
+  if (next === null || held || run.running || queue.length || Date.now() < next) return
   if (!store.settings.get('onboarding')?.done) return // nothing to match jobs against until the profile exists
   remember('Automatic daily fetch started')
   start('fetch', '', 'script')
@@ -198,4 +201,4 @@ function state() {
   }
 }
 
-module.exports = { PROMPTS, SCRIPTS, NAMES, onFinish, enqueue, stop, unqueue, requeue, resume, state }
+module.exports = { PROMPTS, SCRIPTS, NAMES, onFinish, enqueue, stop, unqueue, requeue, resume, state, hold }
