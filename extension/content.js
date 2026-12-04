@@ -19,38 +19,40 @@
     user: '<circle cx="12" cy="8.500" r="3.500"/><path d="M5 19.5a7 7 0 0 1 14 0"/>', chat: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/>',
     chev: '<path d="m9.5 6 6 6-6 6"/>', ok: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/>', warn: '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.3"/>' }
   // The dashboard's own colours, shadows and shapes (dashboard/index.html, :root), so the two read as one product.
+  // Type has five sizes, one per role: 11.5px labels, 13px supporting text, 14px body and section heads (heads in
+  // semibold), 16px titles, 24px the score. Letter spacing follows Inter's own advice for each size.
   const CSS = `
     :host { all: initial; position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 2147483647; color-scheme: light;
       --ground: #E9EDF4; --ink: #14213D; --muted: #4F5B75; --accent: #2447F9; --line: rgba(20, 33, 61, .1); --strong: #07674F; --try: #815304; --weak: #B8324E; --track: #9AA6BC;
       --sd: #C9D1DE; --sl: #FFFFFF; --raised-sm: 3px 3px 7px var(--sd), -3px -3px 7px var(--sl); --inset: inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
       --display: "Jhunt Inter", "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-      font: 14px/1.5 "Jhunt Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss03"; letter-spacing: -0.011em; color: var(--ink); }
+      font: 14px/1.5 "Jhunt Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-feature-settings: "cv11", "ss03"; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; color: var(--ink); }
     * { box-sizing: border-box; } button, a, input { font: inherit; color: inherit; }
     .btn { background: #F1F4F9; border: 1px solid rgba(255, 255, 255, .9); border-radius: 11px; padding: 8px 14px; min-height: 38px; cursor: pointer; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; box-shadow: var(--raised-sm); font-weight: 500; transition: box-shadow .15s, transform .12s, color .15s, background-color .15s; }
     .btn:hover { color: var(--accent); } .btn:active { box-shadow: var(--inset); transform: translateY(1px); } .btn:disabled { opacity: .6; cursor: default; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; } .btn.primary:hover { background: #1836D4; color: #fff; }
-    .btn.quiet { background: none; border-color: transparent; box-shadow: none; color: var(--muted); padding: 6px; min-height: 0; } .btn.wide { width: 100%; min-height: 44px; font-size: 15px; }
+    .btn.quiet { background: none; border-color: transparent; box-shadow: none; color: var(--muted); padding: 6px; min-height: 0; } .btn.wide { width: 100%; min-height: 44px; }
     .btn:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .card { width: 356px; max-width: calc(100vw - 16px); max-height: min(86vh, 660px); margin-right: 14px; display: flex; flex-direction: column; background: var(--ground); border: 1px solid rgba(255, 255, 255, .9); border-radius: 22px; box-shadow: 0 22px 60px rgba(20, 33, 61, .32), 0 2px 8px rgba(20, 33, 61, .12); overflow: hidden; }
     .head { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 16px; }
     .logo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; box-shadow: var(--raised-sm); color: var(--accent); background: #F1F4F9; flex: none; }
-    .head b { font: 700 17px/1 var(--display); letter-spacing: -.01em; flex: 1; }
-    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .head b { font: 700 16px/1 var(--display); letter-spacing: -.011em; flex: 1; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
     .chip.in { color: var(--strong); background: rgba(7, 103, 79, .11); } .chip.new { color: var(--accent); background: rgba(36, 71, 249, .1); }
     .body { padding: 2px 16px 16px; display: grid; gap: 14px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-    .job b { display: block; font: 600 16px/1.3 var(--display); letter-spacing: -.01em; } .m { color: var(--muted); font-size: 13px; }
+    .job b { display: block; font: 600 16px/1.3 var(--display); letter-spacing: -.011em; } .m { color: var(--muted); font-size: 13px; }
     .score { display: grid; grid-template-columns: 68px 1fr; gap: 14px; align-items: center; padding: 14px; border-radius: 16px; background: var(--ground); box-shadow: var(--raised-sm); }
-    .ring { display: block; } .ring text { font: 700 24px var(--display); }
+    .ring { display: block; } .ring text { font: 700 24px var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
     .strong { color: var(--strong); } .try { color: var(--try); } .weak { color: var(--weak); }
-    .score b { display: block; font: 600 16px/1.2 var(--display); } .score .m { color: var(--muted); display: block; margin-top: 3px; line-height: 1.4; }
+    .score b { display: block; font: 600 16px/1.2 var(--display); letter-spacing: -.011em; } .score .m { color: var(--muted); display: block; margin-top: 3px; line-height: 1.4; }
     .well { border-radius: 14px; padding: 12px 14px; box-shadow: var(--inset); display: grid; gap: 7px; }
-    .well h4 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font: 600 13.5px/1.2 var(--display); color: var(--ink); } .well h4 span { font-variant-numeric: tabular-nums; }
+    .well h4 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font: 600 14px/1.2 var(--display); color: var(--ink); } .well h4 span { font-variant-numeric: tabular-nums; }
     .bar { height: 7px; border-radius: 4px; background: rgba(154, 166, 188, .35); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; background: currentColor; }
-    .kw { display: flex; flex-wrap: wrap; gap: 6px; } .kw span { padding: 2px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 500; color: var(--weak); background: rgba(184, 50, 78, .09); }
+    .kw { display: flex; flex-wrap: wrap; gap: 6px; } .kw span { padding: 2px 9px; border-radius: 9px; font-size: 13px; font-weight: 500; color: var(--weak); background: rgba(184, 50, 78, .09); }
     details { border-radius: 14px; box-shadow: var(--raised-sm); background: var(--ground); } summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 11px 14px; font: 600 14px/1.2 var(--display); border-radius: 14px; }
     summary::-webkit-details-marker { display: none; } summary svg { color: var(--muted); transition: transform .2s; margin-left: auto; } details[open] summary svg { transform: rotate(90deg); }
-    summary .n { color: var(--muted); font-weight: 500; font-size: 13px; } .lists { padding: 0 14px 12px; display: grid; gap: 10px; }
-    .lists h5 { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); } ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+    summary .n { color: var(--muted); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; } .lists { padding: 0 14px 12px; display: grid; gap: 10px; }
+    .lists h5 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0; color: var(--muted); } ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
     li { display: grid; grid-template-columns: 14px 1fr; gap: 7px; font-size: 13px; line-height: 1.4; } li::before { content: "+"; font-weight: 700; color: var(--strong); } .gaps li::before { content: "\\2013"; color: var(--weak); }
     .note { display: grid; grid-template-columns: 18px 1fr; gap: 9px; padding: 11px 13px; border-radius: 14px; font-size: 13px; line-height: 1.45; }
     .note.bad { color: var(--weak); background: rgba(184, 50, 78, .09); } .note.good { color: var(--strong); background: rgba(7, 103, 79, .1); } .note b { display: block; }
@@ -61,15 +63,15 @@
     .seg { display: flex; gap: 4px; padding: 4px; border-radius: 13px; box-shadow: var(--inset); } .seg button { flex: 1; border: 0; background: none; padding: 6px 10px; border-radius: 10px; cursor: pointer; color: var(--muted); font-weight: 500; }
     .seg button[aria-pressed=true] { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
     .how { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; } .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 13px; }
-    .sec { display: grid; gap: 8px; } .sec > h4 { margin: 0; font: 600 13.5px/1.2 var(--display); display: flex; align-items: center; gap: 7px; } .sec > h4 svg { color: var(--accent); }
+    .sec { display: grid; gap: 8px; } .sec > h4 { margin: 0; font: 600 14px/1.2 var(--display); display: flex; align-items: center; gap: 7px; } .sec > h4 svg { color: var(--accent); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chipb { border: 1px solid rgba(255, 255, 255, .9); background: #F1F4F9; border-radius: 10px; padding: 5px 10px; cursor: pointer; box-shadow: var(--raised-sm); max-width: 100%; text-align: left; display: grid; }
-    .chipb small { font-size: 11px; color: var(--muted); line-height: 1.2; } .chipb span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chipb:hover span { color: var(--accent); } .chipb:active { box-shadow: var(--inset); } .chipb.done { background: rgba(7, 103, 79, .1); }
+    .chipb small { font-size: 11.5px; letter-spacing: 0; color: var(--muted); line-height: 1.2; } .chipb span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chipb:hover span { color: var(--accent); } .chipb:active { box-shadow: var(--inset); } .chipb.done { background: rgba(7, 103, 79, .1); }
     textarea { font: inherit; font-size: 13px; line-height: 1.5; background: var(--ground); border: 0; border-radius: 11px; padding: 9px 12px; box-shadow: var(--inset); width: 100%; resize: vertical; min-height: 84px; color: var(--ink); }
-    .q { font-size: 13px; padding: 8px 11px; border-radius: 11px; box-shadow: var(--inset); color: var(--ink); } .q small { display: block; color: var(--muted); font-size: 11.5px; }
+    .q { font-size: 13px; padding: 8px 11px; border-radius: 11px; box-shadow: var(--inset); color: var(--ink); } .q small { display: block; color: var(--muted); font-size: 11.5px; letter-spacing: 0; }
     .pick { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; padding: 2px; } .pick button { text-align: left; border: 1px solid rgba(255, 255, 255, .9); background: #F1F4F9; border-radius: 11px; padding: 8px 11px; cursor: pointer; box-shadow: var(--raised-sm); display: grid; }
-    .pick button:hover b { color: var(--accent); } .pick b { font: 600 14px/1.3 var(--display); } .pick span { font-size: 12.5px; color: var(--muted); }
+    .pick button:hover b { color: var(--accent); } .pick b { font: 600 14px/1.3 var(--display); } .pick span { font-size: 13px; color: var(--muted); }
     .tab { margin: 0; border-radius: 16px 0 0 16px; border: 1px solid rgba(255, 255, 255, .9); border-right: 0; padding: 12px 10px 10px; display: grid; justify-items: center; gap: 5px; cursor: pointer; background: var(--ground); color: var(--accent); box-shadow: -8px 10px 30px rgba(20, 33, 61, .3); transition: padding .15s; }
-    .tab:hover { padding-right: 16px; } .tab b { font: 700 17px/1 var(--display); } .tab small { font: 600 10.5px/1 var(--display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .tab:hover { padding-right: 16px; } .tab b { font: 700 16px/1 var(--display); letter-spacing: -.011em; font-variant-numeric: tabular-nums; } .tab small { font: 600 11.5px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
     @media (prefers-reduced-motion: no-preference) {
       .spin { animation: sp .8s linear infinite; } .sk { animation: sh 1.2s linear infinite; } .card.fresh, .tab.fresh { animation: in .22s cubic-bezier(.2, .8, .2, 1); }
       .ring .arc { animation: arc .7s cubic-bezier(.2, .8, .2, 1); } .bar i { animation: grow .7s cubic-bezier(.2, .8, .2, 1); }
@@ -84,8 +86,11 @@
   root.append(frame)
   // The dashboard's font, carried in the extension. A page's own fonts do not reach into the panel, and a font named
   // inside the panel is not looked up, so it is given to the page under a name no site uses. Where a site refuses it,
-  // the panel falls back to the computer's own font.
-  try { const inter = new FontFace('Jhunt Inter', `url(${chrome.runtime.getURL('fonts/InterVariable.woff2')})`, { weight: '100 900' }); inter.load().then(() => document.fonts.add(inter), () => {}) } catch {}
+  // the panel falls back to the computer's own font. The panel waits for it (600ms at most) so its text does not jump.
+  let typed = false
+  const show = () => { typed = true; if (frame.innerHTML && !host.isConnected) document.documentElement.append(host) }
+  setTimeout(show, 600)
+  try { const inter = new FontFace('Jhunt Inter', `url(${chrome.runtime.getURL('fonts/InterVariable.woff2')})`, { weight: '100 900' }); inter.load().then(() => { document.fonts.add(inter); show() }, show) } catch { show() }
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   const STALE = { ok: false, error: 'The Jhunt extension was updated. Reload this page.' }
@@ -180,7 +185,7 @@
       : `<button class="tab${fresh}" data-do="unfold" aria-label="Open Jhunt${typeof fit === 'number' ? `: fit ${fit} out of 10` : ''}">${svg(P.mark, 22)}${typeof fit === 'number' ? `<b class="${cls(fit)}">${fit}</b>` : st.ins ? '' : '<span class="spin"></span>'}<small>Jhunt</small></button>`
     if (html.replace(' fresh', '') === drawn) return // nothing changed: leave the page alone
     drawn = html.replace(' fresh', ''); shape = now; frame.innerHTML = html
-    if (html && !host.isConnected) document.documentElement.append(host)
+    if (html && typed && !host.isConnected) document.documentElement.append(host)
   }
   const set = (patch) => { st = { ...st, ...patch }; draw() }
   const grab = () => { try { return jhuntGrab() } catch { return null } }
