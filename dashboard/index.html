@@ -1531,7 +1531,7 @@ async function updateGo(btn) {
 async function extPage(btn) {
   const b = extBrowser(), where = EXT_PAGE[b] || 'chrome://extensions', what = b === 'firefox' ? 'find Jhunt under Temporary Extensions and press Reload' : 'find Jhunt and press its reload button'
   btn.disabled = true
-  try { toast(`Opened the extensions page in ${(await api('/api/extension/setup', { browser: b, pageOnly: true })).browser}. There, ${what}, then reload this page.`) }
+  try { toast(`Opened the extensions page in ${(await api('/api/extension/setup', { browser: b, pageOnly: true })).browser}. There, ${what}. Then come back and reload this page.`) }
   catch { navigator.clipboard.writeText(where).then(() => toast(`Copied ${where}. Paste it into the address bar, then ${what}.`), () => toast(`Go to ${where} in the address bar, then ${what}.`)) }
   btn.disabled = false
 }
@@ -3071,8 +3071,8 @@ function drawNotices() {
   $('offline').hidden = !down
   const stale = document.documentElement.dataset.jhuntExtensionStale || '' // set by the extension's own script on this page
   $('extbar').hidden = !stale
-  if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Your Jhunt extension is older than this Jhunt.</b> It was added from a download, so it cannot update itself. Remove it on your extensions page, then add it again.</span><span class="row"><button type="button" class="btn" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extdlg>Add it again</button></span>`
-    : `${icon('puzzle', 18)}<span>${just ? `<b>Last step: update the extension.</b> Jhunt ${esc(u.current)} is in place. Update now reloads the extension and this page,` : '<b>An update for the Jhunt extension is ready.</b> Updating reloads this page,'} and any job page asks for one reload of its own. If it stays here, open the extensions page and press reload on Jhunt.</span><span class="row"><button type="button" class="btn quiet" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extupdate>Update now</button></span>`)
+  if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Add the Jhunt extension again.</b> This browser's copy was added from a download, so reloading cannot give it the new version. Remove it on your extensions page, then add it again.</span><span class="row"><button type="button" class="btn" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extdlg>Add it again</button></span>`
+    : `${icon('puzzle', 18)}<span><b>${just ? 'Last step: reload the Jhunt extension.' : 'Reload the Jhunt extension.'}</b> ${just ? `Jhunt ${esc(u.current)} is installed, but this browser is still running the old extension.` : 'A newer version is in your Jhunt folder, but this browser is still running the old one.'} Reloading takes a second and reloads this page too.</span><span class="row"><button type="button" class="btn quiet" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extupdate>Reload extension</button></span>`)
   $('update').hidden = !u.latest || seen === u.latest || inSetup()
   if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. Updating takes about a minute, and your data stays as it is.</span>
     <span class="row"><a class="btn" href="${esc(safeUrl(u.notes))}" target="_blank" rel="noopener">See what is new</a><button type="button" class="btn quiet" data-updateseen="${esc(u.latest)}">Not now</button><button type="button" class="btn primary" data-update>Update</button></span>`)
@@ -3363,7 +3363,7 @@ document.addEventListener('click', (e) => {
   if ('extcheck' in d) return extCheck('asked')
   if ('atsrun' in d) return atsRun(t)
   if ('keys' in d) return keysDialog()
-  if ('extupdate' in d) { if (unsaved() && !confirm('You have unsaved changes on this page. Updating the extension reloads it. Go on?')) return; t.disabled = true; t.textContent = 'Updating…'; dirty = coverDirty = false; return window.dispatchEvent(new Event('jhunt-extension-update')) }
+  if ('extupdate' in d) { if (unsaved() && !confirm('You have unsaved changes on this page. Reloading the extension reloads this page too. Go on?')) return; t.disabled = true; t.textContent = 'Reloading…'; dirty = coverDirty = false; return window.dispatchEvent(new Event('jhunt-extension-update')) }
   if ('update' in d) return updateDialog()
   if ('updgo' in d) return updateGo(t)
   if ('extpage' in d) return extPage(t)

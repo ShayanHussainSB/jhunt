@@ -140,8 +140,8 @@
       <div class="m">Jhunt fills only what you press, and never sends the form.</div>`
   }
   // A newer extension is on this computer: one press reloads it, and this page with it.
-  const updateBar = () => st.stale === 'manual' ? `<div class="note bad">${svg(P.warn)}<div><b>This extension is older than your Jhunt</b>It was added from a download, so it cannot update itself. Add it again from the Extension card in Jhunt.</div></div>`
-    : st.stale ? `<div class="note good">${svg(P.ok)}<div><b>An update for this extension is ready</b>Updating reloads this page, so finish what you are typing first.<br><button class="link" data-do="update">Update now</button></div></div>` : ''
+  const updateBar = () => st.stale === 'manual' ? `<div class="note bad">${svg(P.warn)}<div><b>Add the Jhunt extension again</b>This copy was added from a download, so reloading cannot give it the new version. The Extension card in Jhunt shows how.</div></div>`
+    : st.stale ? `<div class="note good">${svg(P.ok)}<div><b>Reload the Jhunt extension</b>A newer version is in your Jhunt folder, but this browser is still running the old one. Reloading also reloads this page, so finish what you are typing first.<br><button class="link" data-do="update">Reload extension</button></div></div>` : ''
   function body() {
     if (st.mode === 'kit' || st.mode === 'done') return updateBar() + kitBody()
     return updateBar() + fitBody()
@@ -338,7 +338,7 @@
     if (d === 'formsave') { const v = (k) => root.querySelector(`[data-f=${k}]`).value.trim(); if (!v('title') || !v('company')) return set({ note: 'Both are needed.' }); save({ ...st.job, title: v('title'), company: v('company') }) }
     if (d === 'tailor') tailor()
     if (d === 'retry') { seenUrl = ''; set({ error: '' }); check() }
-    if (d === 'update') { set({ stale: '', note: 'Updating…' }); ask({ type: 'reload' }).then(() => setTimeout(() => location.reload(), 900)) }
+    if (d === 'update') { set({ stale: '', note: 'Reloading…' }); ask({ type: 'reload' }).then(() => setTimeout(() => location.reload(), 900)) }
     if (d === 'selection') { const j = grab(); if (!j || String(getSelection()).trim().length <= 200) return set({ note: 'Select more of the posting first: at least a few lines.' }); read(j) }
   })
   root.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS') mem(e.target.dataset.keep || 'jhuntWhy', e.target.open ? '1' : '0') }, true) // the choice is kept from job to job
