@@ -9,7 +9,7 @@
 (() => {
   if (window.__jhunt) return // put in twice (by the toolbar button on a page it was already on)
   const DASH = 'http://127.0.0.1:4747'
-  const LABEL = { recommended: 'Recommended', ready: 'Ready to send', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', skipped: 'Skipped' }
+  const LABEL = { recommended: 'Recommended', ready: 'Ready to apply', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', skipped: 'Skipped' }
   const svg = (d, n = 18) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
   const P = { mark: '<circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="2.4" fill="currentColor" stroke="none"/><path d="M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6"/>',
     wand: '<path d="m5 19 9.5-9.5M14.5 5.5l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6zM18.5 12.5l.4 1.1 1.1.4-1.1.4-.4 1.1-.4-1.1-1.1-.4 1.1-.4z"/>',
@@ -222,7 +222,7 @@
   async function tailor() {
     set({ tailoring: true, note: 'Starting…' })
     const r = await ask({ type: 'tailor', id: st.listed.id })
-    set(r.ok ? { note: 'Your resume is being tailored in Jhunt. It moves to Ready to send when it is done.' } : { tailoring: false, note: '', error: r.error })
+    set(r.ok ? { note: 'Your resume is being tailored in Jhunt. It moves to Ready to apply when it is done.' } : { tailoring: false, note: '', error: r.error })
   }
   // ---- What kind of page this is. A form is known by its boxes: an upload beside a name or an email, or three such boxes.
   let page = '', lastField = null, userMode = false, kitTurn = 0

@@ -93,3 +93,17 @@ test('the bookmark and the browser extension read a job page the same way', () =
   assert.deepEqual([ff.background, ff.key, ff.web_accessible_resources.map((w) => w.resources.join()), ff.browser_specific_settings.gecko.id], [{ scripts: ['background.js'] }, undefined, ['fonts/InterVariable.woff2'], 'jhunt@jhunt.local'])
   assert.deepEqual(ff.content_scripts, manifest.content_scripts)
 })
+
+// A tailoring run can end well with no resume: the agent stops when you cannot apply or the fit is 3 or less, and the
+// job is set aside. The page must say that, and where the job went, not "finished".
+test('a tailoring run that stopped on a poor fit says why and where the job is', () => {
+  const hasResume = (j) => (j.files || []).includes('resume.md')
+  const tailored = new Function('hasResume', html.match(/function tailored\([\s\S]*?\n}\n/)[0] + '; return tailored')(hasResume)
+  const made = tailored({ company: 'Acme', files: ['resume.md'] })
+  assert.ok(made.made && /Ready to apply/.test(made.say) && made.title === 'finished')
+  const no = tailored({ company: 'Acme', files: [], notFit: 'On-site in Cologne, with no visa sponsorship.' })
+  assert.ok(!no.made && no.title !== 'finished' && no.say.includes('On-site in Cologne') && /Not a fit/.test(no.say))
+  assert.ok(!tailored({ company: 'Acme', files: [] }).made && /Details/.test(tailored(undefined).say))
+})
+
+test('no list is called Ready to send any more', () => assert.doesNotMatch(html, /Ready to send/))

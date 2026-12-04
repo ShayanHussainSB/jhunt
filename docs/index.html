@@ -947,7 +947,7 @@
                 <h3>Apply yourself, and keep track</h3>
                 <p>Jhunt puts the posting, your PDF, the cover letter and your saved answers on one page, and stops. You apply on the company's site, then tell it what happened.</p>
                 <div class="week"><b id="weekN">0</b><span>of 5 sent this week</span><i id="weekBar"></i></div>
-                <p class="count" id="trackSay" aria-live="polite">One application is ready to send.</p>
+                <p class="count" id="trackSay" aria-live="polite">One job is ready to apply to.</p>
               </div>
               <div class="main">
                 <ol class="lanes" id="lanes"></ol>
@@ -1275,11 +1275,11 @@
     $('tailorCount').innerHTML = !M.tailored ? 'Nothing changed yet. This is your master resume.' : `<b>${changed}</b> lines changed, each with its reason. ${M.flag === 'open' ? '<b>1</b> waits for your yes.' : M.flag === 'ok' ? 'Nothing waits.' : 'The line you put back reads as your profile has it.'}`
     $('tailorGo').textContent = M.tailored ? 'Tailored for Fabrikam' : 'Tailor for Fabrikam'; $('tailorGo').disabled = M.tailored
   }
-  const LANES = ['Recommended', 'Ready to send', 'Applied', 'Interview']
+  const LANES = ['Recommended', 'Ready to apply', 'Applied', 'Interview']
   function track() {
     const sent = M.where.fabrikam >= 2 ? 1 : 0
     $('weekN').textContent = sent; $('weekBar').style.setProperty('--w', sent * 20 + '%')
-    $('trackSay').textContent = ['', 'One application is ready to send.', 'Marked applied. You sent it. Jhunt only wrote it down.', 'Interview prep is ready for Fabrikam: likely questions, your real stories for each, and an honest way to talk about your gaps.'][M.where.fabrikam]
+    $('trackSay').textContent = ['', 'One job is ready to apply to.', 'Marked applied. You sent it. Jhunt only wrote it down.', 'Interview prep is ready for Fabrikam: likely questions, your real stories for each, and an honest way to talk about your gaps.'][M.where.fabrikam]
     $('lanes').innerHTML = LANES.map((name, k) => { const here = JOBS.filter((j) => M.where[j.id] === k)
       return `<li><h4>${name}<span>${here.length}</span></h4>${here.map((j) => `<div class="card" style="view-transition-name: c-${j.id}"><b>${esc(j.t)}</b><small>${esc(j.c)}</small>${j.id !== 'fabrikam' ? '' : k === 1 ? '<ul class="kit"><li>Tailored resume, as a PDF</li><li>Cover letter</li><li>Your saved answers</li></ul><button type="button" data-move="2">I applied on their site</button>' : k === 2 ? '<button type="button" data-move="3">I got an interview</button>' : '<small>Interview prep is ready</small>'}</div>`).join('')}</li>` }).join('')
   }

@@ -1101,12 +1101,12 @@ const icon = (name, size = 20, cls = '') => `<svg class="${cls}" width="${size}"
 const radar = `<svg width="84" height="84" viewBox="0 0 92 92" fill="none" aria-hidden="true"><circle cx="46" cy="46" r="40" stroke="#C2CBDA" stroke-width="2"/><circle cx="46" cy="46" r="27" stroke="#C2CBDA" stroke-width="2"/><circle cx="46" cy="46" r="14" stroke="#C2CBDA" stroke-width="2"/><path d="M46 46 74 18" stroke="#2447F9" stroke-width="3" stroke-linecap="round"/><path d="M46 6a40 40 0 0 1 28 12L46 46z" fill="#2447F9" opacity=".12"/><circle cx="46" cy="46" r="4" fill="#2447F9"/><circle cx="63" cy="52" r="3.5" fill="#07674F"/><circle cx="30" cy="30" r="2.5" fill="#815304"/></svg>`
 
 const PAGES = [['overview', 'Overview'], ['jobs', 'Jobs'], ['resumes', 'Resumes'], ['profile', 'Profile'], ['ai', 'AI'], ['history', 'History']]
-const TABS = [['all', 'All'], ['recommended', 'Recommended'], ['ready', 'Ready to send'], ['applied', 'Applied'], ['interview', 'Interview'], ['closed', 'Closed'], ['notfit', 'Not a fit']]
+const TABS = [['all', 'All'], ['recommended', 'Recommended'], ['ready', 'Ready to apply'], ['applied', 'Applied'], ['interview', 'Interview'], ['closed', 'Closed'], ['notfit', 'Not a fit']]
 const TAB_ICON = { all: 'jobs', recommended: 'spark', ready: 'send', applied: 'check', interview: 'chat', closed: 'archive', notfit: 'minus' }
 const STATUS_ICON = { recommended: 'spark', ready: 'send', applied: 'check', interview: 'chat', offer: 'trophy', rejected: 'x', skipped: 'minus' }
 const FILTER_ICON = { open: 'globe', posted: 'clock', pay: 'wallet', work: 'laptop', level: 'layers', fit: 'target', source: 'inbox', sort: 'sort' }
 const CLOSED = ['offer', 'rejected', 'skipped']
-const LABEL = { recommended: 'Recommended', ready: 'Ready to send', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', skipped: 'Skipped' }
+const LABEL = { recommended: 'Recommended', ready: 'Ready to apply', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', skipped: 'Skipped' }
 const DOCS = {
   preferences: ['Search preferences', 'Read by the AI search: target titles, location rules, and what never to show.'],
   clarifications: ['Extra facts', 'Longer notes about your work that are newer than the master resume. Agents treat these as true.'],
@@ -1959,6 +1959,7 @@ function applyPage(id) {
     const left = waiting && waiting !== 'now' ? `<div class="card pad"><h2 class="sec">In the queue at #${waiting}</h2><p class="hint" style="margin:0">Your resume for ${esc(j.company)} is waiting its turn. It starts by itself when the runs before it finish; you can leave this page.</p></div>`
       : tailoring
       ? `<div class="card pad"><h2 class="sec">Tailoring your resume for ${esc(j.company)}</h2><p style="margin-top:0">The AI is reading the posting and adapting a copy of your master resume, shown on the right. Its progress is in the bar above; it usually takes 5 to 12 minutes.</p><p class="hint" style="margin:0">When it finishes, this page shows the tailored resume with every change from your master highlighted, and a list of what changed and why.</p></div>`
+      : j.notFit ? empty('Not tailored: this job is set aside', `${esc(j.notFit)}<br><br>Jhunt does not tailor a resume for a job you cannot apply to, or one that scored 3 or less. It is in <a href="#jobs/notfit">Not a fit</a>.`)
       : empty('No resume for this job yet', `${j.scoredBy === 'ai' && j.verdict ? `Last check: ${esc(j.verdict)}<br><br>` : ''}Tailor one from your master resume.<div class="row" style="margin-top:12px"><button class="btn primary" data-apply="${esc(id)}" ${busy('apply', id)}>${qlabel('apply', id, `${icon('wand', 16)}Tailor resume`)}</button></div>`)
     const prep = !tailoring && (['interview', 'offer'].includes(j.status) || APP.prep) ? `<div style="margin-top:30px">${prepHtml(j)}</div>` : ''
     return `${back}<div class="work both"><div class="editpane">${left}${prep}</div>
@@ -2311,7 +2312,7 @@ function aiPage() {
   </div>`
 }
 // ---- Needs you: everything waiting on you, most urgent first. Upkeep (profile gaps, old postings) is kept to one line.
-// Tier: 1 interview, 2 an AI change to review (it blocks sending), 3 ready to send, 4 follow up, oldest first.
+// Tier: 1 interview, 2 an AI change to review (it blocks sending), 3 ready to apply, 4 follow up, oldest first.
 function needs() {
   const out = [], go = (label, href, tab, primary, attrs = '') => ({ label, href, tab, primary, attrs }), act = (label, attrs, primary) => ({ label, attrs, primary })
   for (const j of S.jobs) {
@@ -2451,7 +2452,7 @@ async function showAdded(r, tailor) {
   const j = S.jobs.find((x) => x.id === r.id), tab = j && TABS.some(([k]) => k === j.status) && !j.notFit ? j.status : 'all'
   location.hash = `#jobs/${tab}`
   render(true); goto(r.id)
-  if (tailor && j && !hasResume(j)) return start('apply', r.id).then((ok) => { if (ok) toast(`${r.existed ? 'Already in your list' : 'Added to your list'}. Tailoring its resume now: it moves to Ready to send when done.`) })
+  if (tailor && j && !hasResume(j)) return start('apply', r.id).then((ok) => { if (ok) toast(`${r.existed ? 'Already in your list' : 'Added to your list'}. Tailoring its resume now: it moves to Ready to apply when done.`) })
   toast(r.existed ? 'That job is already in your list.' : 'Added. The free script check is reading it now.')
 }
 // A pasted link: the server reads the page and lists the job at once. A site that will not be read (LinkedIn and
@@ -2855,7 +2856,7 @@ const pages = {
           <button type="button" class="btn quiet jmore" data-jmore aria-expanded="${jfMore || !!nMore}">${jfMore || nMore ? 'Fewer filters' : 'More filters'}${nMore ? ` (${nMore})` : ''}</button></div>
         <div class="jsel jsel2">${JSELS.filter(([k]) => MORE.includes(k)).map(([k, opts]) => sel(k, opts)).join('')}${sel('source', [['', 'Source'], ...sources.map((x) => [x, x])])}</div>
         <span class="jsort">${sel('sort', [['fit', 'Best fit first'], ['new', 'Newest posted first'], ['pay', 'Highest pay first'], ['found', 'Recently found first']], 'Sort')}</span></div></section>
-      <h2 class="sr">${jview === 'board' ? 'Jobs by stage' : `${TABS.find(([k]) => k === tab)?.[1] || 'All'} jobs`}</h2>
+      <h2 class="sr">${jview === 'board' ? 'Jobs by stage' : `Jobs: ${TABS.find(([k]) => k === tab)?.[1] || 'All'}`}</h2>
       <div id="jobList">${b.list}</div>
       <div class="stack" style="margin-top:30px">
         <section><h2 class="sec">${icon('plus', 18)}Found a job yourself?</h2>
@@ -2916,6 +2917,7 @@ function stepText(r) {
   const last = [...(r.log || [])].reverse().find((l) => l.trim())
   if (!r.running && r.code && (r.log || []).some((l) => /failed to authenticate|oauth|not logged in|please run \/login/i.test(l)))
     return `Your ${AGENT_NAMES[r.agent] || 'AI agent'} sign-in has expired. Open Terminal, ${(AGENT_INFO[r.agent] || AGENT_INFO.claude).signin}, then press the button again.`
+  if (!r.running && !r.code && r.action === 'apply') { const t = tailored(S.jobs.find((j) => j.id === r.arg)); if (!t.made) return t.say }
   if (!r.running) return r.code ? (last || 'It stopped before finishing.') : r.agent === 'script' ? (last || 'Done.') : "Done. Details has the agent's full report."
   if (!last) return 'Starting…'
   const m = last.match(/^> (\w+) ?(.*)/)
@@ -3028,7 +3030,7 @@ function render(force) {
   $('run').hidden = (hidden || !r.action) && !(S.queue || []).length
   $('spin').hidden = $('stopBtn').hidden = !r.running
   $('hideBtn').hidden = r.running
-  $('runTitle').textContent = runLabel(r.action, r.arg, r.auto) + (r.running ? '…' : r.code ? ': stopped' : ': finished')
+  $('runTitle').textContent = runLabel(r.action, r.arg, r.auto) + (r.running ? '…' : r.code ? ': stopped' : r.action === 'apply' ? ': ' + tailored(S.jobs.find((j) => j.id === r.arg)).title : ': finished')
   drawQueue()
   $('runStep').textContent = stepText(r)
   const logText = (r.log || []).join('\n')
@@ -3108,10 +3110,17 @@ async function refresh(force) {
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (loaded && !typing()) render(redrawDue && !unsaved()) }, 0))
 let seenDone = null // newest finished run already announced
+// What a tailoring run that ended without an error came to. The agent writes nothing when you cannot apply or the fit
+// is 3 or less (agent/commands/apply.md, step 3), and the job is set aside in Not a fit: say so, and why.
+function tailored(j) {
+  if (j && hasResume(j)) return { made: true, title: 'finished', say: `Resume ready for ${j.company}. It is in Ready to apply.` }
+  if (j?.notFit) return { made: false, title: 'stopped, not a fit', say: `No resume for ${j.company}: ${j.notFit.replace(/\.?$/, '.')} The job is in Not a fit.` }
+  return { made: false, title: 'finished with no resume', say: `No resume was made${j ? ` for ${j.company}` : ''}. Open Details to see why.` }
+}
 function doneText(f) {
   const co = S.jobs.find((j) => j.id === f.arg)?.company, job = S.jobs.find((j) => j.id === f.arg)
   if (f.code) return `${runLabel(f.action, f.arg)} stopped early. Open Details to see why.`
-  if (f.action === 'apply') return job && hasResume(job) ? `Resume ready for ${co}. It is in Ready to send.` : `No resume was made${co ? ` for ${co}` : ''}. Open Details to see why.`
+  if (f.action === 'apply') return tailored(job).say
   return ({ onboard: 'Your profile is ready to check', fetch: 'Fetch finished', github: 'GitHub numbers updated', rules: 'Script check done', find: 'Search finished', score: f.arg?.includes(' ') ? 'Jobs scored' : `${co || 'Job'} scored`, revise: 'Resume changed', prep: `Interview prep ready${co ? ` for ${co}` : ''}` }[f.action] || 'Done')
 }
 async function start(action, arg) {
