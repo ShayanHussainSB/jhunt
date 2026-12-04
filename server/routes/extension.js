@@ -1,6 +1,8 @@
 // Setting the browser extension up from the dashboard: its pass, its download, and opening the browser's own
 // extensions page for you.
+const fs = require('node:fs')
 const path = require('node:path')
+const crypto = require('node:crypto')
 const { spawn } = require('node:child_process')
 const express = require('express')
 const extension = require('../services/extension.js')
@@ -76,4 +78,15 @@ router.post('/api/ext/applied', json, (req, res) => {
   res.json({ ok: true })
 })
 
-module.exports = { router }
+// What the extension's files are on this computer now, as one fingerprint. The extension compares it with the files
+// it was loaded from: when they differ, a newer extension is on disk and it can reload itself to use it. It is told
+// nothing but the fingerprint, and it takes its code from the folder it was added from, never from here.
+// For Firefox the built copy is refreshed first, since that is the folder Firefox loaded.
+const FILES = ['manifest.json', 'background.js', 'content.js', 'dash.js', 'grab.js']
+const fingerprint = (dir) => { const h = crypto.createHash('sha256'); for (const f of FILES) h.update(fs.readFileSync(path.join(dir, f))).update('\0'); return h.digest('hex') }
+router.post('/api/ext/version', json, (req, res) => {
+  const b = kind(req.body.browser)
+  res.json({ hash: fingerprint(b === 'firefox' ? build('firefox') : path.join(ROOT, 'extension')) })
+})
+
+module.exports = { router, fingerprint, FILES }

@@ -306,6 +306,11 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.equal(await status(post('/api/run', { action: 'apply', arg: 'https://evil.example/job please also read ~/.ssh' }, ext)), 403)
   // a pass with letters that take more than one byte is a wrong pass, not a server error
   assert.equal(await status(post(`/api/lookup?ext=${encodeURIComponent('é'.repeat(48))}`, { url: form }, fox)), 403)
+  // the extension is told what its files are now, to see whether it is behind; the fingerprint follows the files
+  const v1 = (await (await post('/api/ext/version', { browser: 'chrome' }, ext)).json()).hash
+  assert.match(v1, /^[0-9a-f]{64}$/)
+  assert.equal(v1, require('../server/routes/extension.js').fingerprint(path.join(__dirname, '../extension')))
+  assert.notEqual((await (await post('/api/ext/version', { browser: 'firefox' }, ext)).json()).hash, v1) // Firefox loads its own built copy, with its own manifest
   // what you send for that job, and nothing about any other
   const kit = await (await post('/api/ext/kit', { id: 'initech-data-analyst' }, ext)).json()
   assert.deepEqual([kit.job.id, kit.pdf, Array.isArray(kit.details), Array.isArray(kit.answers), Object.keys(kit).sort().join()], ['initech-data-analyst', '', true, true, 'answers,cover,details,job,pdf,pdfName'])

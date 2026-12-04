@@ -21,7 +21,7 @@ function build(browser, out = path.join(ROOT, 'dist', browser)) {
   if (!BROWSERS.includes(browser)) throw new Error(`Unknown browser: ${browser}`)
   fs.rmSync(out, { recursive: true, force: true })
   fs.cpSync(SRC, out, { recursive: true, filter: (f) => !/\.DS_Store$|mark\.svg$/.test(f) })
-  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifestFor(browser), null, 2) + '\n')
+  if (browser === 'firefox') fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifestFor(browser), null, 2) + '\n') // Chrome's copy is the source's own file, byte for byte
   return out
 }
 

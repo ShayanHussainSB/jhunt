@@ -9,7 +9,7 @@ const ORIGIN = 'chrome-extension://bopnnpefddchhnhcghjngbnomcjidide'
 // send for one job (its resume, cover letter and your details), list your open jobs to pick from, remember that this
 // address belongs to a job, have a form question answered, and mark the job applied. It cannot read or change your
 // profile, your other jobs, or anything else.
-const MAY = ['/api/addjob', '/api/lookup', '/api/insight', '/api/run', '/api/answer', '/api/ext/kit', '/api/ext/jobs', '/api/ext/link', '/api/ext/applied']
+const MAY = ['/api/addjob', '/api/lookup', '/api/insight', '/api/run', '/api/answer', '/api/ext/kit', '/api/ext/jobs', '/api/ext/link', '/api/ext/applied', '/api/ext/version']
 
 // The pass. Firefox gives an extension a new address on every computer, so its address cannot be known ahead. The
 // dashboard page hands the pass to the extension in the same browser (extension/dash.js), and a request that carries

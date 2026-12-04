@@ -49,6 +49,10 @@ const ASK = {
     const k = `tab:${sender.tab?.id}`, rec = (await chrome.storage.session.get(k))[k]
     return { ok: true, job: rec && Date.now() - rec.at < 45 * 60e3 ? rec.job : null }
   },
+  // ---- keeping itself up to date
+  fresh: () => freshness(),
+  // Reload from the folder this extension was added from. The page that asked reloads itself too.
+  reload: async () => { const s = await freshness(true); await chrome.storage.local.set({ triedHash: s.theirs || '' }); setTimeout(() => chrome.runtime.reload(), 200); return { ok: true } },
   pair: async (m) => { await chrome.storage.local.set({ token: String(m.token || '').slice(0, 200) }); return { ok: true } },
 }
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
@@ -79,3 +83,31 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   if (rec) chrome.storage.session.set({ [`tab:${tab.id}`]: rec })
 })
 chrome.tabs.onRemoved.addListener((id) => chrome.storage.session.remove(`tab:${id}`))
+
+// ---- Is a newer extension on this computer than the one running? After Jhunt is updated (git pull), the files in
+// the folder this extension was added from are newer than the ones the browser loaded. The fingerprint of the files
+// as loaded is taken once, when the extension starts; Jhunt says what the files are now. When they differ, the panel
+// and the dashboard offer one press that reloads the extension from that same folder. No code comes from Jhunt.
+const FILES = ['manifest.json', 'background.js', 'content.js', 'dash.js', 'grab.js'] // the same list, in the same order, as server/routes/extension.js
+const FIREFOX = chrome.runtime.getURL('').startsWith('moz-extension:')
+async function ownHash() {
+  const enc = new TextEncoder(), parts = []
+  for (const f of FILES) { parts.push(new Uint8Array(await (await fetch(chrome.runtime.getURL(f))).arrayBuffer()), enc.encode('\0')) }
+  const all = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0
+  for (const p of parts) { all.set(p, at); at += p.length }
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', all))].map((x) => x.toString(16).padStart(2, '0')).join('')
+}
+// Taken once for each time the browser loads the extension, and kept while the browser stays open.
+const loadedHash = (async () => { const { extHash } = await chrome.storage.session.get('extHash'); if (extHash) return extHash; const h = await ownHash(); await chrome.storage.session.set({ extHash: h }); return h })()
+let lastLook = { at: 0, state: { ok: true, stale: false, manual: false } }
+async function freshness(now) {
+  if (!now && Date.now() - lastLook.at < 15000) return lastLook.state
+  const mine = await loadedHash.catch(() => ''), r = await call('/api/ext/version', { browser: FIREFOX ? 'firefox' : 'chrome' })
+  if (!r.ok || !r.hash || !mine) return { ok: true, stale: false, manual: false }
+  const { triedHash } = await chrome.storage.local.get('triedHash')
+  // Reloading was tried for these very files and nothing changed: this copy was added from a download, not from
+  // Jhunt's own folder, so it has to be added again.
+  const state = { ok: true, stale: r.hash !== mine, manual: r.hash !== mine && triedHash === r.hash, theirs: r.hash }
+  lastLook = { at: Date.now(), state }
+  return state
+}

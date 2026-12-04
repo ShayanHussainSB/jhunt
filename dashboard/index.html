@@ -970,6 +970,7 @@
     </header>
     <div class="notice glass warn" id="offline" role="alert" hidden><span id="offlineText"></span></div>
     <div class="notice glass" id="update" role="status" hidden></div>
+    <div class="notice glass" id="extbar" role="status" hidden></div>
     <section class="run glass" id="run" hidden>
       <div class="runline"><span class="spin" id="spin"></span>
         <div class="runtext"><strong id="runTitle" aria-live="polite"></strong><span id="runStep"></span></div>
@@ -3012,6 +3013,10 @@ const typing = () => { const a = document.activeElement; return !!a && $('page')
 function drawNotices() {
   const u = S.update || {}, seen = (() => { try { return localStorage.getItem('updateSeen') } catch { return '' } })()
   $('offline').hidden = !down
+  const stale = document.documentElement.dataset.jhuntExtensionStale || '' // set by the extension's own script on this page
+  $('extbar').hidden = !stale
+  if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Your Jhunt extension is older than this Jhunt.</b> It was added from a download, so it cannot update itself.</span><span class="row"><button type="button" class="btn" data-extdlg>Add it again</button></span>`
+    : `${icon('puzzle', 18)}<span><b>An update for the Jhunt extension is ready.</b> Updating reloads this page, and any job page asks for one reload of its own.</span><span class="row"><button type="button" class="btn primary" data-extupdate>Update now</button></span>`)
   $('update').hidden = !u.latest || seen === u.latest || inSetup()
   if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. To update, stop Jhunt, run <code>git pull</code> and <code>npm install</code> in its folder, then start it again. Your data stays as it is.</span>
     <span class="row"><a class="btn" href="${esc(safeUrl(u.notes))}" target="_blank" rel="noopener">See what is new</a><button type="button" class="btn quiet" data-updateseen="${esc(u.latest)}">Not now</button></span>`)
@@ -3291,7 +3296,7 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-keys],[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-extupdate],[data-keys],[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
@@ -3301,6 +3306,7 @@ document.addEventListener('click', (e) => {
   if ('extcheck' in d) return extCheck('asked')
   if ('atsrun' in d) return atsRun(t)
   if ('keys' in d) return keysDialog()
+  if ('extupdate' in d) { if (unsaved() && !confirm('You have unsaved changes on this page. Updating the extension reloads it. Go on?')) return; t.disabled = true; t.textContent = 'Updating…'; dirty = coverDirty = false; return window.dispatchEvent(new Event('jhunt-extension-update')) }
   if ('extauto' in d) return extSetup(t)
   if ('extmanual' in d) { extAuto = ''; extManual = true; return extDraw() }
   if (d.followup) return followupDialog(d.followup)
@@ -3727,6 +3733,7 @@ document.querySelectorAll('select').forEach(enhance)
 
 takeSave()
 refresh(true).then(() => extCheck())
+window.addEventListener('jhunt-extension-state', () => { if (loaded) render() }) // the extension says whether it is behind
 </script>
 </body>
 </html>

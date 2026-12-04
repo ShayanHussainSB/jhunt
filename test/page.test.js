@@ -85,6 +85,9 @@ test('the bookmark and the browser extension read a job page the same way', () =
   // the server lets in the extension this manifest's key makes, and no other
   const id = [...require('node:crypto').createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex').slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('')
   assert.ok(fs.readFileSync(path.join(__dirname, '../server/services/extension.js'), 'utf8').includes(`'chrome-extension://${id}'`))
+  // the extension and the server fingerprint the same files, in the same order, to tell when the extension is behind
+  const listed = (src) => JSON.parse(src.match(/const FILES = (\[[^\]]+\])/)[1].replace(/'/g, '"'))
+  assert.deepEqual(listed(fs.readFileSync(path.join(__dirname, '../extension/background.js'), 'utf8')), require('../server/routes/extension.js').FILES)
   // Firefox is built from the same source: its own background page and id, and none of the Chrome-only parts
   const ff = require('../tools/build_extension.js').manifestFor('firefox')
   assert.deepEqual([ff.background, ff.key, ff.web_accessible_resources.map((w) => w.resources.join()), ff.browser_specific_settings.gecko.id], [{ scripts: ['background.js'] }, undefined, ['fonts/InterVariable.woff2'], 'jhunt@jhunt.local'])

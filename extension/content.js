@@ -139,8 +139,14 @@
       ${K.job.status === 'applied' || st.did === 'applied' ? '<div class="m">Marked applied in Jhunt.</div>' : `<button class="btn wide" data-do="applied">${svg(P.ok)}I sent it: mark applied</button>`}
       <div class="m">Jhunt fills only what you press, and never sends the form.</div>`
   }
+  // A newer extension is on this computer: one press reloads it, and this page with it.
+  const updateBar = () => st.stale === 'manual' ? `<div class="note bad">${svg(P.warn)}<div><b>This extension is older than your Jhunt</b>It was added from a download, so it cannot update itself. Add it again from the Extension card in Jhunt.</div></div>`
+    : st.stale ? `<div class="note good">${svg(P.ok)}<div><b>An update for this extension is ready</b>Updating reloads this page, so finish what you are typing first.<br><button class="link" data-do="update">Update now</button></div></div>` : ''
   function body() {
-    if (st.mode === 'kit' || st.mode === 'done') return kitBody()
+    if (st.mode === 'kit' || st.mode === 'done') return updateBar() + kitBody()
+    return updateBar() + fitBody()
+  }
+  function fitBody() {
     const { job, ins, listed: L } = st
     const head = job?.title ? `<div class="job"><b>${esc(job.title)}</b><span class="m">${esc(job.company || 'Company not found on the page')}</span></div>` : `<div class="job"><div class="sk" style="height:17px;width:78%"></div><div class="sk" style="height:12px;width:44%;margin-top:7px"></div></div>`
     if (st.error) return `${head}<div class="note bad" role="alert">${svg(P.warn)}<div><b>Jhunt did not answer</b>${esc(st.error)}</div></div><button class="btn wide" data-do="retry">Try again</button>`
@@ -332,6 +338,7 @@
     if (d === 'formsave') { const v = (k) => root.querySelector(`[data-f=${k}]`).value.trim(); if (!v('title') || !v('company')) return set({ note: 'Both are needed.' }); save({ ...st.job, title: v('title'), company: v('company') }) }
     if (d === 'tailor') tailor()
     if (d === 'retry') { seenUrl = ''; set({ error: '' }); check() }
+    if (d === 'update') { set({ stale: '', note: 'Updating…' }); ask({ type: 'reload' }).then(() => setTimeout(() => location.reload(), 900)) }
     if (d === 'selection') { const j = grab(); if (!j || String(getSelection()).trim().length <= 200) return set({ note: 'Select more of the posting first: at least a few lines.' }); read(j) }
   })
   root.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS') mem(e.target.dataset.keep || 'jhuntWhy', e.target.open ? '1' : '0') }, true) // the choice is kept from job to job
@@ -343,6 +350,7 @@
   // job's text and has stopped changing.
   async function check() {
     if (location.href === seenUrl || document.hidden) return
+    ask({ type: 'fresh' }).then((r) => { const stale = r.manual ? 'manual' : r.stale ? 'yes' : ''; if (stale !== (st.stale || '')) set({ stale }) }) // asked at each new address; the answer is kept a while
     const url = seenUrl = location.href, likely = forced || jobAddress(), mine = ++turn
     const had = likely ? kept(grab()?.url) : null // a job seen before in this visit is shown at once, from what Jhunt said then
     // the frame goes up at once on a job's address; elsewhere nothing shows until the page proves to hold a job

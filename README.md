@@ -94,7 +94,7 @@ Jhunt must be running for it to save anything. The extension reads the job you o
 
 Profile > Backup and export downloads a full backup, your jobs as a spreadsheet (CSV), everything as JSON, or the SQLite database. To put a full backup back, stop Jhunt and run `npm run restore -- path/to/jhunt-backup.tar.gz`; the data you had is moved aside, not deleted.
 
-To update later, stop it, run `git pull` and `npm install` in the same folder, and start it again. Your data folder is left as it is. Once a day Jhunt reads the version number on GitHub and shows a bar on the dashboard when a newer one is out; it never updates by itself.
+To update later, stop it, run `git pull` and `npm install` in the same folder, and start it again. The browser extension, when it was added from Jhunt's own `extension` folder, then offers to update itself with one press. Your data folder is left as it is. Once a day Jhunt reads the version number on GitHub and shows a bar on the dashboard when a newer one is out; it never updates by itself.
 
 If `pip3` refuses with "externally managed environment" (Homebrew and Debian Pythons do), make a virtual environment first with `python3 -m venv .venv`, turn it on with `source .venv/bin/activate`, run the `pip3` line again, and start the dashboard from that same terminal.
 

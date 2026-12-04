@@ -7,6 +7,7 @@ What changed in each release, newest first. Versions follow [semantic versioning
 ## 1.1.0 - 2026-12-04
 
 - Tabs work from the keyboard and say what they are to a screen reader: each names the panel it shows, and the arrow keys, Home and End move between them. The two charts of dots on Overview have the same jobs as links in a table, for anyone who cannot hit a small dot. The Jobs page has its headings in order, and a tooltip goes away with Escape.
+- The extension keeps itself up to date. After you update Jhunt, the extension sees that the files in its folder are newer than the ones the browser loaded, and the dashboard and the panel offer one press that reloads it, saying first that the page reloads too. No trip to the browser's extensions page. A copy added from a download cannot do this, and says so.
 - Keyboard shortcuts: `g` then a letter goes to a page, `/` searches, `f` fetches, and on Jobs `j` and `k` step through the jobs, Enter opens one, `b` switches list and board, and 1 to 7 pick a list. `?` shows them all.
 - A job that changes column on the board slides from where it was to where it is now.
 - One font everywhere: Inter, carried inside Jhunt (`extension/fonts`, SIL Open Font License) and used by the dashboard and the extension's panel, so Jhunt reads the same on every computer. Nothing is loaded from the internet for it.
