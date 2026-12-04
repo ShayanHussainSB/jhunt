@@ -357,7 +357,8 @@
 
   /* the counter: what the scene is showing, in numbers, at this point of the scroll */
   .hud { display: none; position: absolute; z-index: 3; right: clamp(16px, 2.4vw, 36px); bottom: clamp(28px, 6vh, 56px); width: min(452px, 40vw); background: var(--ground); border-radius: 22px; box-shadow: var(--raised); padding: 16px 20px 14px; }
-  .hud-on .hud { display: block; }
+  .hud-on .hud { display: block; transition: opacity .3s var(--out), visibility .3s; }
+  .hud-on .hud.under { opacity: 0; visibility: hidden; } /* while the opening words pass behind it (on a phone it sits at the top) */
   .hud dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; transition: opacity .22s var(--out), transform .22s var(--out); }
   .hud.swap dl { opacity: 0; transform: translateY(6px); }
   .hud dd { margin: 0; font: 700 40px/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
@@ -573,16 +574,8 @@
   .does { margin: 24px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; counter-reset: does; font: 600 15px/1 var(--body); }
   .does li { counter-increment: does; display: flex; align-items: center; gap: 9px; padding: 9px 14px 9px 9px; border-radius: 999px; box-shadow: var(--raised-sm); background: var(--ground); }
   .does li::before { content: counter(does); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12.5px/1 var(--display); background: var(--ink); color: var(--ground); }
-  .tour { position: absolute; z-index: 4; left: max(clamp(20px, 5vw, 48px), calc((100% - var(--wrap)) / 2 + clamp(20px, 5vw, 48px))); top: 50%; transform: translateY(-50%); width: min(30em, 80vw); display: grid; gap: 18px; justify-items: start; }
-  .tour[hidden] { display: none; }
-  .tour-say { font: 700 clamp(28px, 3.4vw, 46px)/1.1 var(--display); letter-spacing: -.03em; text-wrap: balance; min-height: 3.3em; }
-  .tour-bar { width: 100%; height: 6px; border-radius: 6px; background: var(--well); overflow: hidden; }
-  .tour-bar i { display: block; height: 100%; border-radius: 6px; background: var(--accent); transform: scaleX(var(--k, 0)); transform-origin: left; }
-  .tour-end { display: none; flex-wrap: wrap; gap: 12px; }
-  .tour.ended .tour-end { display: flex; }
-  .story.touring .chapter.first .say { opacity: 0; visibility: hidden; }
   .chapter.first .say { transition: opacity .5s var(--out), visibility .5s; }
-  .btn svg.play { width: 16px; height: 16px; }
+  .btn svg.ext { width: 18px; height: 18px; flex: none; }
   .faq-find { max-width: 46em; margin-bottom: 18px; display: grid; gap: 8px; }
   .faq-find label { font-size: 14px; font-weight: 600; color: var(--muted); }
   .faq-find input { width: 100%; min-height: 52px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--ground); box-shadow: var(--inset); font: 17px var(--body); color: var(--ink); }
@@ -784,7 +777,8 @@
     .hud .reads { margin-bottom: 9px; font-size: 11px; }
     .chapter { align-items: flex-end; padding-bottom: 16px; }
     .chapter .say { background: var(--ground); border-radius: 24px; box-shadow: var(--raised); padding: 20px 22px; max-width: none; }
-    .chapter.first .say { background: none; box-shadow: none; padding: 0 2px; }
+    .chapter.first .say { background: none; box-shadow: none; padding: 0 2px; position: relative; isolation: isolate; }
+    .chapter.first .say::before { content: ""; position: absolute; z-index: -1; inset: -40px -18px -18px; pointer-events: none; background: linear-gradient(rgba(233, 237, 244, 0), rgba(233, 237, 244, .9) 72px, rgba(233, 237, 244, .95)); } /* the scene stays behind the words, not through them */
     .chapter:last-child .wrap { position: sticky; bottom: 16px; } /* the last words stay on screen while the arrow lands */
     .chapter h1 .name { font-size: clamp(68px, 21vw, 104px); }
     .chapter h1 .line { font-size: clamp(21px, 5.7vw, 30px); margin-top: .5em; }
@@ -809,8 +803,6 @@
     .asks { grid-template-columns: minmax(0, 1fr); }
     .no { min-height: 0; }
     .does li { padding: 7px 12px 7px 7px; font-size: 14px; }
-    .tour { top: auto; bottom: 20px; transform: none; left: 20px; right: 20px; width: auto; padding: 18px 20px; border-radius: 22px; background: var(--ground); box-shadow: var(--raised); }
-    .tour-say { font-size: 22px; min-height: 3.4em; }
     .lede .more { display: none; }
     .wont ol { grid-template-columns: minmax(0, 1fr); }
     .wont { padding: 68px 0; }
@@ -867,15 +859,6 @@
       <svg class="poster" viewBox="0 0 600 600" fill="none" aria-hidden="true"><g stroke="#D3DAE7" stroke-width="22"><circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="168"/><circle cx="300" cy="300" r="88"/></g><circle cx="300" cy="300" r="34" fill="#2447F9"/><path class="landed" d="M560 40 318 282m0 0h86m-86 0v-86" stroke="#2447F9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <canvas id="scene" aria-hidden="true"></canvas>
       <div class="tags" id="labels" aria-hidden="true"></div>
-      <div class="tour" id="tour" hidden>
-        <p class="tour-say" id="tourSay" aria-live="polite"></p>
-        <div class="tour-bar"><i></i></div>
-        <div class="tour-end">
-          <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get Jhunt on GitHub</a>
-          <a class="btn" href="#try" id="tourTry">Try a small one</a>
-        </div>
-        <button type="button" class="link" id="tourStop">Stop the tour</button>
-      </div>
       <div class="hud" id="hud" data-ch="0" aria-hidden="true">
         <ol class="reads"><li>Keyword guess</li><li>Script check</li><li>Full read</li></ol>
         <dl><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div><div><dd></dd><dt></dt></div></dl>
@@ -897,8 +880,7 @@
           <div class="acts">
             <a class="btn primary" href="https://github.com/ShayanHussainSB/jhunt">Get Jhunt on GitHub
               <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-            <a class="btn" href="#try" id="tryLink">Try a small one</a>
-            <button type="button" class="btn" id="tourGo" hidden><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Watch it in 15 seconds</button>
+            <a class="btn" href="#extension"><svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5a2 2 0 0 1 4 0V6h3.5A1.5 1.5 0 0 1 18 7.5V11h1.5a2 2 0 0 1 0 4H18v3.5a1.5 1.5 0 0 1-1.5 1.5H13v-1.5a2 2 0 0 0-4 0V20H5.5A1.5 1.5 0 0 1 4 18.5V15h1.5a2 2 0 0 0 0-4H4V7.5A1.5 1.5 0 0 1 5.5 6H9z"/></svg>See the browser extension</a>
           </div>
           <ul class="facts" aria-label="At a glance" hidden>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>MIT licensed</li>
@@ -1308,7 +1290,6 @@
           <button type="button" class="btn primary" id="copy2">Copy the demo commands</button>
           <a class="btn" href="https://github.com/ShayanHussainSB/jhunt">Get Jhunt on GitHub
             <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-          <button type="button" class="btn" id="tourAgain" hidden><svg class="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Watch the 15-second tour</button>
         </div>
       </div>
     </div>
@@ -1368,9 +1349,7 @@
 
   // ---- the story: where the scroll is, and everything on the page that counts with it
   const story = document.querySelector('.story'), stage = $('stage'), hud = $('hud'), chapters = all('.chapter'), rail = all('#steps a'), bar = $('bar')
-  let tourP = null // while the tour plays, it says where the story is, not the scroll
   function progress() { // 0 at the top of the first chapter, 5 at the bottom of the last
-    if (tourP !== null) return tourP
     const mid = innerHeight * .5
     for (let i = chapters.length - 1; i >= 0; i--) { const r = chapters[i].getBoundingClientRect(); if (r.top <= mid || i === 0) return Math.max(0, Math.min(chapters.length - .001, i + (mid - r.top) / r.height)) }
     return 0
@@ -1402,15 +1381,17 @@
     $('steps').style.setProperty('--f', (p - now).toFixed(2))
   }
   // the bar shows the story's steps while the story is on screen, the page's sections after it, and how far down you are
-  const where = () => { bar.dataset.mode = story.getBoundingClientRect().bottom > innerHeight * .6 ? 'story' : 'page'; bar.style.setProperty('--page', (scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4)) }
+  const lede = document.querySelector('#c0 .say'), narrow = matchMedia('(max-width: 900px)') // on a phone the counter sits at the top, and waits until the opening words have gone by
+  const where = () => { const l = lede.getBoundingClientRect(), h = hud.getBoundingClientRect(); hud.classList.toggle('under', narrow.matches ? l.bottom > h.top : l.bottom > h.top && l.top < h.bottom && l.right > h.left && l.left < h.right)
+    bar.dataset.mode = story.getBoundingClientRect().bottom > innerHeight * .6 ? 'story' : 'page'; bar.style.setProperty('--page', (scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4)) }
   addEventListener('scroll', where, { passive: true }); where()
   let lastP = 0, live = false
   const tell = (p) => { lastP = p; paint(p) }
   if (!calm) {
-    story.classList.add('hud-on')
+    story.classList.add('hud-on'); where()
     addEventListener('scroll', () => { if (!live) tell(progress()) }, { passive: true }); tell(progress())
     // the scene: fetched only once the page is readable. Without WebGL the still picture stays and the counters still run.
-    const start = () => import('./scene.js').then((m) => m.start({ canvas: $('scene'), stage, story, labels: $('labels'), progress, onFrame: (p) => { if (!live) { live = true; $('tourGo').hidden = false; $('tourAgain').hidden = false; $('tryLink').hidden = true }; tell(p) } })).catch(() => { live = false })
+    const start = () => import('./scene.js').then((m) => m.start({ canvas: $('scene'), stage, story, labels: $('labels'), progress, onFrame: (p) => { live = true; tell(p) } })).catch(() => { live = false })
     'requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300)
   } else addEventListener('scroll', () => { const now = Math.floor(progress()); rail.forEach((a, i) => i === now ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')) }, { passive: true })
 
@@ -1556,30 +1537,11 @@
   }
   qs.addEventListener('change', verdict)
 
-  // ---- the fifteen-second tour: the whole story played for you, with one line of words for each beat
-  const LINES = [[0, '412 postings come in from nine public job boards.'], [1.05, 'Most are not for you. Each is set aside, with its reason.'], [2.05, 'The rest are scored honestly, and move outward as they are read.'], [3.05, 'For the best one, a resume is tailored from your own facts.'], [4.05, 'You press send. Jhunt never applies for you.']]
-  const tourEl = $('tour'), halt = ['wheel', 'touchmove', 'keydown']
-  let tourRaf = 0
-  function tourStop() { cancelAnimationFrame(tourRaf); tourP = null; story.classList.remove('touring'); tourEl.hidden = true; halt.forEach((ev) => removeEventListener(ev, tourStop)); tell(progress()) }
-  function tour() {
-    scrollTo({ top: 0, behavior: 'instant' }); story.classList.add('touring'); tourEl.hidden = false; tourEl.classList.remove('ended'); $('tourStop').textContent = 'Stop the tour'
-    const t0 = performance.now(), from = .42, to = 4.66
-    const beat = (now) => {
-      const k = Math.min(1, (now - t0) / 15000); tourP = from + (to - from) * k
-      const line = [...LINES].reverse().find(([at]) => tourP >= at)[1]; if ($('tourSay').textContent !== line) $('tourSay').textContent = line
-      tourEl.style.setProperty('--k', k.toFixed(4))
-      if (k < 1) tourRaf = requestAnimationFrame(beat); else { tourEl.classList.add('ended'); $('tourStop').textContent = 'Close' }
-    }
-    tourRaf = requestAnimationFrame(beat)
-    setTimeout(() => halt.forEach((ev) => addEventListener(ev, tourStop, { passive: true })), 300) // scrolling or a key takes the page back at once
-  }
-  $('tourGo').addEventListener('click', tour); $('tourStop').addEventListener('click', tourStop); $('tourTry').addEventListener('click', tourStop)
 
   // ---- the close: the arrow flies once when you get there, and again whenever you press the target
   const closeEl = $('close'), fire = () => { closeEl.classList.remove('go'); void closeEl.offsetWidth; closeEl.classList.add('in', 'go') }
   seen(closeEl, () => calm ? closeEl.classList.add('in') : fire(), .4)
   $('fire').addEventListener('click', fire)
-  $('tourAgain').addEventListener('click', tour)
 
   // ---- the foot of the page: the name rises along the bottom edge, lit from your pointer, and the page proves its own claim
   const foot = $('foot'), word = $('word')
