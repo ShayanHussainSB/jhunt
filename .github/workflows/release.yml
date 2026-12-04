@@ -31,7 +31,7 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           node -e 'const v = process.argv[1], p = require("./package.json").version, m = require("./extension/manifest.json").version; if (p !== v || m !== v) { console.error(`tag ${v}, package.json ${p}, manifest ${m}`); process.exit(1) }' "$v"
       - run: node tools/build_extension.js
-      - run: npx --yes web-ext@8 lint --source-dir dist/firefox --output text
+      - run: npx --yes web-ext@8 lint --source-dir dist/firefox --output text --warnings-as-errors
       - name: Notes from the changelog
         run: |
           v="${GITHUB_REF_NAME#v}"

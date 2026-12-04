@@ -39,4 +39,4 @@ jobs:
         with:
           node-version: 24
       - run: node tools/build_extension.js
-      - run: npx --yes web-ext@8 lint --source-dir dist/firefox --output text
+      - run: npx --yes web-ext@8 lint --source-dir dist/firefox --output text --warnings-as-errors

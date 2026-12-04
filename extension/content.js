@@ -88,7 +88,7 @@
   // inside the panel is not looked up, so it is given to the page under a name no site uses. Where a site refuses it,
   // the panel falls back to the computer's own font. The panel waits for it (600ms at most) so its text does not jump.
   let typed = false
-  const show = () => { typed = true; if (frame.innerHTML && !host.isConnected) document.documentElement.append(host) }
+  const show = () => { typed = true; if (frame.firstChild && !host.isConnected) document.documentElement.append(host) }
   setTimeout(show, 600)
   try { const inter = new FontFace('Jhunt Inter', `url(${chrome.runtime.getURL('fonts/InterVariable.woff2')})`, { weight: '100 900' }); inter.load().then(() => { document.fonts.add(inter); show() }, show) } catch { show() }
 
@@ -184,7 +184,9 @@
           <div class="body">${body()}</div></div>`
       : `<button class="tab${fresh}" data-do="unfold" aria-label="Open Jhunt${typeof fit === 'number' ? `: fit ${fit} out of 10` : ''}">${svg(P.mark, 22)}${typeof fit === 'number' ? `<b class="${cls(fit)}">${fit}</b>` : st.ins ? '' : '<span class="spin"></span>'}<small>Jhunt</small></button>`
     if (html.replace(' fresh', '') === drawn) return // nothing changed: leave the page alone
-    drawn = html.replace(' fresh', ''); shape = now; frame.innerHTML = html
+    // Parsed into nodes rather than set as innerHTML: every value in it went through esc() already, and this is the
+    // way Mozilla's add-on checks accept. A parsed page runs no script.
+    drawn = html.replace(' fresh', ''); shape = now; frame.replaceChildren(...new DOMParser().parseFromString(html, 'text/html').body.childNodes)
     if (html && typed && !host.isConnected) document.documentElement.append(host)
   }
   const set = (patch) => { st = { ...st, ...patch }; draw() }
