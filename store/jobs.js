@@ -53,6 +53,7 @@ function check(patch) {
     if (k === 'notFit' && typeof v !== 'string') throw new StoreError('notFit must be text')
     if (k === 'fit' && !(typeof v === 'number' && v >= 0 && v <= 10)) throw new StoreError('fit must be a number from 0 to 10')
     if (TEXT[k] && typeof v !== 'string') throw new StoreError(`${k} must be text`)
+    if (k === 'url' && v && !/^https?:\/\//.test(v)) throw new StoreError('The job link must start with http.')
     if (['title', 'company'].includes(k) && !v.trim()) throw new StoreError(`${k} cannot be empty`)
     if (LISTS.includes(k) && !Array.isArray(v)) throw new StoreError(`${k} must be a list`)
     if (JSON.stringify(v ?? null).length > 200000) throw new StoreError(`${k} is too long`)

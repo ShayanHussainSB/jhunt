@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jhunt</title>
+<link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22%3E%3Crect width=%22128%22 height=%22128%22 rx=%2228%22 fill=%22%232447F9%22/%3E%3Cg transform=%22translate%2816 16%29 scale%284%29%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2213%22 r=%227.5%22/%3E%3Ccircle cx=%2211%22 cy=%2213%22 r=%222.4%22 fill=%22%23fff%22 stroke=%22none%22/%3E%3Cpath d=%22M21 3 12.6 11.4m0 0h3.8m-3.8 0V7.6%22/%3E%3C/g%3E%3C/svg%3E">
 <style>
   :root {
     --ground: #E9EDF4; --ink: #14213D; --muted: #4F5B75; --accent: #2447F9; --line: rgba(20, 33, 61, .1);
@@ -12,11 +14,18 @@
     --raised: 5px 5px 12px var(--sd), -5px -5px 12px var(--sl);
     --raised-sm: 3px 3px 7px var(--sd), -3px -3px 7px var(--sl);
     --inset: inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
-    --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    /* a box you type or tick in: the well, and an edge that can be seen against the page by anyone (3.3:1) */
+    --edge: #75819A; --field: var(--inset), inset 0 0 0 1px var(--edge);
+    /* Inter is served by this dashboard itself (extension/fonts), so Jhunt reads the same on every computer and loads
+       nothing from the internet. Its larger cut is used by itself at heading sizes. What follows it is the fallback. */
+    --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --display: "Inter", "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   }
+  @font-face { font-family: "Inter"; src: url("/fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
   * { box-sizing: border-box; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
   body {
-    margin: 0; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh;
+    margin: 0; color: var(--ink); font: 15px/1.5 var(--body); font-feature-settings: "cv11", "ss03"; -webkit-font-smoothing: antialiased; letter-spacing: -0.011em; /* Inter is drawn a little wide at text sizes: this is the spacing its maker gives for 15px */ min-height: 100vh;
     background: radial-gradient(520px 460px at 0 0, rgba(36, 71, 249, .3), transparent 65%),
       radial-gradient(460px 460px at 60px 100%, rgba(11, 127, 98, .26), transparent 65%), var(--ground);
     background-attachment: fixed;
@@ -30,7 +39,7 @@
 
   .glass { background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 8px 28px rgba(0, 0, 0, .08); }
   .card { background: var(--ground); border-radius: 18px; box-shadow: var(--raised); }
-  input, select, textarea { background: var(--ground); border: 0; border-radius: 11px; padding: 9px 13px; box-shadow: var(--inset); min-width: 0; width: 100%; }
+  input, select, textarea { background: var(--ground); border: 0; border-radius: 11px; padding: 9px 13px; box-shadow: var(--field); min-width: 0; width: 100%; }
   select { width: auto; }
   textarea { resize: vertical; display: block; }
   ::placeholder { color: var(--muted); opacity: 1; }
@@ -60,7 +69,7 @@
   .side .n { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
   .top { display: flex; align-items: center; gap: 16px; padding: 12px 0 22px; }
   .top h1 { font-weight: 700; font-size: 32px; line-height: 1.05; letter-spacing: -0.03em; flex: 1; min-width: 0; }
-  .top h1 small { display: block; font: 400 14px/1.4 system-ui, sans-serif; letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+  .top h1 small { display: block; font: 400 14px/1.4 var(--body); letter-spacing: 0; color: var(--muted); margin-top: 6px; }
   .foot { margin-top: 40px; color: var(--muted); font-size: 14px; }
 
   /* ---- run status: one calm line, details on request */
@@ -111,7 +120,7 @@
   @media (max-width: 1000px) { .qcard { width: 256px; } .qact button { width: 40px; height: 40px; } }
   @media (max-width: 700px) { .runline { flex-wrap: wrap; row-gap: 8px; } .runtext { flex: 1 1 calc(100% - 40px); } .runtime { text-align: left; margin-right: auto; padding-left: 30px; } .qhead span { order: 3; flex-basis: 100%; } .qhead b { flex: 1; } }
   @media (prefers-reduced-motion: reduce) { .runbar i, .runbar.over i { transition: none; animation: none; } }
-  .run pre { margin: 12px 0 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 system-ui, sans-serif; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .run pre { margin: 12px 0 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 var(--body); color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
 
   /* ---- pipeline: a real sequence, drawn as a track with stations */
   .track { display: grid; grid-template-columns: repeat(5, 1fr); padding: 22px 8px 16px; position: relative; z-index: 0; }
@@ -136,7 +145,7 @@
   .ringword small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
   .strong { color: var(--strong); } .try { color: var(--try); } .weak { color: var(--weak); } .none { color: var(--muted); }
   .job h3 { font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
-  .badge { display: inline-block; font: 600 12px/1 system-ui, sans-serif; letter-spacing: 0; color: #fff; background: var(--accent); padding: 4px 8px; border-radius: 8px; vertical-align: 3px; margin-left: 8px; }
+  .badge { display: inline-block; font: 600 12px/1 var(--body); letter-spacing: 0; color: #fff; background: var(--accent); padding: 4px 8px; border-radius: 8px; vertical-align: 3px; margin-left: 8px; }
   .badge.old { background: var(--try); }
   .job .meta { margin: 2px 0 8px; font-size: 14px; }
   .verdict { margin: 0 0 12px; max-width: 70ch; }
@@ -145,7 +154,7 @@
   .lists li { padding-left: 18px; position: relative; margin-bottom: 3px; }
   .lists li::before { position: absolute; left: 0; font-weight: 700; }
   .have li::before { content: "+"; color: var(--strong); } .gap li::before { content: "\2212"; color: var(--weak); }
-  .lists h4, h4.lbl { font: 600 13px/1.4 system-ui, sans-serif; color: var(--muted); margin: 0 0 4px; }
+  .lists h4, h4.lbl { font: 600 13px/1.4 var(--body); color: var(--muted); margin: 0 0 4px; }
   .job select { padding: 8px 10px; font-size: 14px; margin-left: auto; }
   .job details { margin-top: 12px; }
   summary { cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; }
@@ -214,7 +223,7 @@
   .yr { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; outline-offset: 3px; border-radius: 4px; }
   .yr i { display: block; width: min(34px, 100%); min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; }
   .yr:hover i, .yr:focus-visible i { background: #4A67FA; }
-  .yr em { position: absolute; font: 600 12px/1 system-ui, sans-serif; font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; transform: translateY(-5px); }
+  .yr em { position: absolute; font: 600 12px/1 var(--body); font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; transform: translateY(-5px); }
   .yr .tip { display: none; position: absolute; bottom: calc(100% + 6px); background: var(--ink); color: #fff; padding: 6px 9px; border-radius: 8px; font-size: 13px; white-space: nowrap; z-index: 3; pointer-events: none; }
   .yr .tip b { font-variant-numeric: tabular-nums; }
   .yr:hover .tip, .yr:focus-visible .tip { display: block; }
@@ -228,7 +237,7 @@
   .repo + .repo { border-top: 1px solid var(--line); }
   .repo h3 { font: 600 15px/1.35 var(--display); } .repo h3 a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: var(--track); }
   .repo .meta { font-size: 13px; margin-top: 2px; }
-  .tag { display: inline-block; font: 500 12px/1 system-ui, sans-serif; color: var(--muted); padding: 3px 7px; border-radius: 7px; box-shadow: var(--inset); margin-left: 6px; vertical-align: 2px; }
+  .tag { display: inline-block; font: 500 12px/1 var(--body); color: var(--muted); padding: 3px 7px; border-radius: 7px; box-shadow: var(--inset); margin-left: 6px; vertical-align: 2px; }
   /* ---- LinkedIn tab: white cards like a LinkedIn profile, on the dashboard's ground */
   .li { max-width: 860px; display: grid; gap: 16px; }
   .li-card { background: #fff; border-radius: 14px; box-shadow: 0 1px 2px rgba(20, 33, 61, .08), 0 6px 18px rgba(20, 33, 61, .06); padding: 20px 22px; position: relative; }
@@ -248,7 +257,7 @@
   .li-cp { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
   .li-cp:hover { background: #EEF2FF; color: var(--accent); }
   .li-text { white-space: pre-line; font-size: 14.5px; line-height: 1.55; border-radius: 8px; padding: 2px 4px; margin: 0 -4px; outline: none; }
-  .li-text:hover { background: #F7F9FC; } .li-text:focus { background: #F7F9FC; box-shadow: 0 0 0 2px #C9D5FF; }
+  .li-text:hover { background: #F7F9FC; } .li-text:focus { background: #F7F9FC; box-shadow: 0 0 0 2px var(--accent); }
   .li-text.clamp:not(:focus) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
   .li-more { border: 0; background: none; color: var(--muted); font-weight: 600; cursor: pointer; padding: 2px 0; }
   .li-more:hover { color: var(--accent); text-decoration: underline; }
@@ -259,7 +268,7 @@
   .li-coname { margin: 0 0 6px; font-weight: 650; font-size: 16px; }
   .li-pos + .li-pos { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
   .li-role { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
-  .li-role h3 { font: 600 15.5px/1.35 system-ui, sans-serif; } .li-role p { margin: 1px 0 0; }
+  .li-role h3 { font: 600 15.5px/1.35 var(--body); } .li-role p { margin: 1px 0 0; }
   .li-add { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #F3F7F5; border: 1px solid #D7E8E0; }
   .li-add > b { display: block; color: var(--strong); margin-bottom: 4px; }
   .li-addrow { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 14px; padding: 3px 0; }
@@ -269,7 +278,7 @@
   .li-skills li.top { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .li-feat { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .li-fcard { border: 1px solid #E3E8F0; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-  .li-fcard h3 { font: 600 15px/1.35 system-ui, sans-serif; } .li-fcard p { margin: 0; } .li-fcard .btn { align-self: flex-start; margin-top: auto; padding-left: 0; }
+  .li-fcard h3 { font: 600 15px/1.35 var(--body); } .li-fcard p { margin: 0; } .li-fcard .btn { align-self: flex-start; margin-top: auto; padding-left: 0; }
   @media (max-width: 700px) { .li-actions { position: static; padding: 12px 22px 0; justify-content: flex-start; } .li-avatar { width: 96px; height: 96px; font-size: 34px; margin-top: -52px; } .li-banner { height: 96px; } .li-card { padding: 16px; } .li-top { padding: 0 0 16px; } }
   /* ---- History: stacked day columns, category chips, and a timeline grouped by day */
   .hchart { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 180px; padding-top: 20px; border-bottom: 1px solid var(--track); }
@@ -363,7 +372,7 @@
   .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
   .chip { display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; gap: 11px; align-items: center; min-height: 54px; padding: 8px 12px 8px 9px; border: 1px solid rgba(255, 255, 255, .9); border-radius: 14px; background: #F1F4F9; box-shadow: var(--raised-sm); cursor: pointer; text-align: left; color: var(--ink); }
   .chip .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; box-shadow: var(--inset); color: var(--accent); }
-  .chip b { display: block; font: 500 12px/1.3 system-ui, sans-serif; color: var(--muted); }
+  .chip b { display: block; font: 500 12px/1.3 var(--body); color: var(--muted); }
   .chip .v { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip .cp { color: var(--track); } .chip .cp .yes, .chip.done .cp .no { display: none; } .chip.done .cp .yes { display: block; }
   .chip:hover .cp { color: var(--accent); } .chip.done .cp, .chip.done .ic { color: var(--strong); }
@@ -374,7 +383,7 @@
   .changed { border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; background: #FFF1B8; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .changed span { flex: 1 1 200px; font-size: 14px; }
   .prep h3 { font-size: 17px; font-weight: 600; margin: 24px 0 8px; } .prep h3:first-child { margin-top: 0; }
-  .prep h4 { font: 600 15px/1.4 system-ui, sans-serif; margin: 14px 0 4px; }
+  .prep h4 { font: 600 15px/1.4 var(--body); margin: 14px 0 4px; }
   .prep p, .prep ul { margin: 0 0 8px; max-width: 72ch; } .prep ul { padding-left: 20px; } .prep li { margin-bottom: 4px; }
   /* ---- overview charts: fit against pay, skills asked for, posting age, this week */
   .cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; align-items: start; }
@@ -388,7 +397,7 @@
   .ovmore { margin-top: auto; padding-top: 12px; align-self: flex-start; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; } .ovmore:hover { text-decoration: underline; }
   .sechead .ovmore { padding: 0; margin: 0; }
   .ov .goal { margin: 0; } .ov .heatwrap { margin-bottom: 8px; } .ov .heatm, .ov .heat { grid-auto-columns: minmax(13px, 1fr); }
-  #vtip { position: fixed; z-index: 60; max-width: 280px; background: var(--ink); color: #fff; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.45; pointer-events: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
+  #vtip { position: fixed; z-index: 60; max-width: 280px; background: var(--ink); color: #fff; padding: 8px 11px; border-radius: 10px; font-size: 13px; line-height: 1.45; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
   #vtip b { display: block; font-size: 14px; }
   .lg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
   .lg span { display: inline-flex; align-items: center; gap: 7px; }
@@ -527,10 +536,10 @@
   .src:hover { box-shadow: var(--raised); }
   .src input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .src:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .src .sw { width: 44px; height: 26px; border-radius: 13px; box-shadow: var(--inset); position: relative; margin-top: 2px; transition: background .2s; }
+  .src .sw { width: 44px; height: 26px; border-radius: 13px; box-shadow: var(--field); position: relative; margin-top: 2px; transition: background .2s; }
   .src .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ground); box-shadow: var(--raised-sm); transition: transform .2s; }
   .src:has(:checked) .sw { background: var(--accent); box-shadow: none; } .src:has(:checked) .sw::after { transform: translateX(18px); background: #fff; }
-  .src:not(:has(:checked)) .sbody { opacity: .62; }
+  .src:not(:has(:checked)) .sbody { opacity: .85; } /* a source that is off is still readable: its switch says it is off */
   .sbody b { font: 600 16px/1.3 var(--display); margin-right: 6px; }
   .sbody > span { display: block; font-size: 13.5px; margin-top: 5px; }
   .sbody .what { color: var(--ink); } .sbody .costnote, .sbody .nums { color: var(--muted); }
@@ -636,7 +645,7 @@
   .seccard > summary { display: flex; align-items: center; gap: 9px; list-style: none; cursor: pointer; }
   .seccard > summary::-webkit-details-marker { display: none; }
   .seccard > summary svg:first-child { color: var(--accent); }
-  .seccard > summary .cnt { margin-left: auto; font: 400 13px/1.3 system-ui, sans-serif; color: var(--muted); }
+  .seccard > summary .cnt { margin-left: auto; font: 400 13px/1.3 var(--body); color: var(--muted); }
   .sc-chev { color: var(--muted); transition: transform .2s cubic-bezier(.16, 1, .3, 1); } .seccard[open] .sc-chev { transform: rotate(180deg); }
   .seccard[open] > summary { margin-bottom: 12px; }
   @media (min-width: 1001px) { .mtabs { display: none; } }
@@ -646,7 +655,7 @@
   h2.sec { display: flex; align-items: center; gap: 9px; } h2.sec > svg { color: var(--accent); flex: none; }
   /* ---- checkboxes in the dashboard's style: an inset well that fills blue with a white tick */
   input[type=checkbox]:not(.src input) { -webkit-appearance: none; appearance: none; flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 0; border-radius: 6px; background: var(--ground);
-    box-shadow: var(--inset); display: inline-grid; place-items: center; vertical-align: -5px; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+    box-shadow: var(--field); display: inline-grid; place-items: center; vertical-align: -5px; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
   input[type=checkbox]:not(.src input)::after { content: ""; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.2px 2.2px 0; transform: translateY(-1px) rotate(45deg) scale(.4); opacity: 0; transition: transform .18s cubic-bezier(.16, 1, .3, 1), opacity .12s; }
   input[type=checkbox]:not(.src input):checked { background: var(--accent); box-shadow: none; }
   input[type=checkbox]:not(.src input):checked::after { opacity: 1; transform: translateY(-1px) rotate(45deg) scale(1); }
@@ -728,7 +737,7 @@
   .mdl-sec h3 { margin: 0 0 3px; font: 600 16px/1.3 var(--display); }
   .mdl-sec > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 62ch; }
   .mdl-sec .sub { display: block; margin: 16px 0 8px; font-size: 14px; font-weight: 500; }
-  .chipin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; border-radius: 15px; background: var(--ground); box-shadow: var(--inset); cursor: text; }
+  .chipin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px; border-radius: 15px; background: var(--ground); box-shadow: var(--field); cursor: text; }
   .chipin:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .chipin input { flex: 1 1 150px; width: auto; min-height: 34px; padding: 5px 8px; background: none; box-shadow: none; } .chipin input:focus-visible { outline: none; }
   .tagchip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 7px 5px 13px; border: 0; border-radius: 999px; background: #F6F8FC; box-shadow: var(--raised-sm); color: var(--ink); font-size: 14px; cursor: pointer; }
@@ -761,6 +770,85 @@
     .mdl-head { padding: 18px 16px 14px; } .mdl-body { padding: 4px 16px 20px; gap: 22px; } .mdl-foot { padding: 12px 16px; } .mdl-foot .btn { flex: 1; }
     .srcpick { grid-template-columns: minmax(0, 1fr); }
   }
+  .notice { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; }
+  .notice > svg { color: var(--accent); flex: none; } .notice > span:first-of-type { flex: 1 1 320px; } .notice.warn { color: var(--weak); font-weight: 500; }
+  .notice code { background: rgba(20, 30, 60, .07); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  #title:focus { outline: none; } label.btn:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .contacts { margin-top: 14px; max-width: 760px; } .contacts h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 8px; font-size: 14px; } .contacts h4 svg { color: var(--accent); }
+  .contacts ul { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; } .contacts li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 7px 12px; border-radius: 11px; box-shadow: var(--inset); font-size: 14px; }
+  .contactadd input { flex: 1 1 150px; width: auto; font-size: 14px; padding: 7px 11px; }
+  /* ---- the browser extension: its card in the side bar and its dialog */
+  .xdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 7px; vertical-align: 1px; flex: none; }
+  .xdot.on { background: var(--strong); box-shadow: 0 0 0 3px rgba(7, 103, 79, .16); }
+  .mdl-foot .xdot:not(.on) { background: var(--accent); animation: xpulse 1.4s ease-in-out infinite; }
+  @keyframes xpulse { 50% { opacity: .25; transform: scale(.8); } }
+  .side a.extcard { margin-top: auto; display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 14px; background: rgba(255, 255, 255, .5); border: 1px solid rgba(255, 255, 255, .8); color: var(--ink); font-weight: 400; }
+  .side a.extcard:hover { box-shadow: var(--raised-sm); } .side a.extcard + a.pcard { margin-top: 10px; }
+  .ec-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: #fff; flex: none; }
+  .extcard.on .ec-ic { background: rgba(7, 103, 79, .12); color: var(--strong); }
+  .ec-id { display: grid; min-width: 0; line-height: 1.3; } .ec-id b { font-weight: 600; font-size: 14px; } .ec-id > span { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .extcard.on .ec-id > span { color: var(--strong); font-weight: 500; }
+  .extcard:not(.on) .ec-id > span { color: var(--accent); font-weight: 500; } .ec-go { margin-left: auto; color: var(--accent); display: grid; }
+  #extDlg { width: min(620px, 94vw); } #extDlg .mdl-body { gap: 18px; }
+  .xtile { background: var(--accent); color: #fff; box-shadow: none; width: 48px; height: 48px; border-radius: 14px; } .xtile.on { background: rgba(7, 103, 79, .12); color: var(--strong); }
+  .updsteps { margin: 0 0 14px; padding-left: 20px; line-height: 1.7; color: var(--muted); } .updlog { margin: 0; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.55 var(--body); color: var(--muted); }
+  .xsteps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .xsteps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 16px; background: var(--ground); box-shadow: var(--raised-sm); }
+  .xsteps li > div > b { display: block; font: 600 16px/1.3 var(--display); } .xsteps p b { color: var(--ink); font-weight: 600; } .xsteps p { margin: 3px 0 10px; color: var(--muted); font-size: 14px; } .xsteps li > div > p:last-child { margin-bottom: 0; }
+  .xn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 var(--display); color: var(--accent); box-shadow: var(--inset); }
+  .xaddr { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 11px; box-shadow: var(--inset); max-width: 100%; }
+  .xaddr code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; } .psec code { background: rgba(20, 30, 60, .07); border-radius: 6px; padding: 1px 6px; font-size: 13.5px; }
+  .xgo { text-align: center; padding: 22px 18px; border-radius: 18px; box-shadow: var(--inset); } .xgo p { margin: 12px auto 0; max-width: 44ch; color: var(--muted); font-size: 14px; }
+  .xgo.on { text-align: left; padding: 14px 16px; background: rgba(7, 103, 79, .08); box-shadow: none; } .xgo.on b { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; } .xgo.on svg { color: var(--strong); flex: none; margin-top: 1px; }
+  .btn.xbig { font-size: 16px; padding: 13px 22px; }
+  .xalt summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 500; } .xalt p { margin: 8px 0; color: var(--muted); font-size: 14px; }
+  .xdone { text-align: center; padding: 22px 18px; border-radius: 18px; background: rgba(7, 103, 79, .08); }
+  .xcheck { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; background: #fff; color: var(--strong); box-shadow: 0 6px 18px rgba(7, 103, 79, .18); }
+  .xdone h3 { margin: 12px 0 4px; font: 600 22px/1.2 var(--display); } .xdone p { margin: 0 auto 16px; max-width: 46ch; color: var(--muted); }
+  .xfeat { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .xfeat li { display: grid; gap: 8px; padding: 14px; border-radius: 14px; box-shadow: var(--inset); font-size: 13.5px; color: var(--muted); align-content: start; } .xfeat svg { color: var(--accent); } .xfeat b { display: block; color: var(--ink); font-size: 14px; }
+  @media (prefers-reduced-motion: no-preference) { .xcheck { animation: xpop .45s cubic-bezier(.2, 1.4, .4, 1); } @keyframes xpop { from { transform: scale(.4); opacity: 0; } } }
+  @media (prefers-reduced-motion: reduce) { .mdl-foot .xdot:not(.on) { animation: none; } }
+  @media (max-width: 640px) { .xfeat { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 1000px) { .side a.extcard { margin: 0; padding: 7px 10px; background: none; border: 0; } .ec-id > span, .ec-go { display: none; } .ec-ic { width: 28px; height: 28px; } }
+  #fuDlg { width: min(640px, 94vw); } #fuText { font-size: 14.5px; line-height: 1.55; }
+  .atsparts { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; } .atsparts li > div:first-child { display: flex; justify-content: space-between; font-size: 14px; } .atsparts span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .atsparts p { margin: 4px 0 0; font-size: 13px; color: var(--muted); } .atsbar { height: 7px; border-radius: 4px; box-shadow: var(--inset); margin-top: 5px; overflow: hidden; } .atsbar i { display: block; height: 100%; border-radius: 4px; background: currentColor; }
+  .atsparts .strong .atsbar { color: var(--strong); } .atsparts .try .atsbar { color: var(--try); } .atsparts .weak .atsbar { color: var(--weak); } .ats b.weak { color: var(--weak); }
+  .atsfix { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+  .ats .rd-top b { font-size: 17px; } .atswas { display: block; font-size: 13px; font-weight: 600; margin: 1px 0 3px; } .atswas.strong { color: var(--strong); } .atswas.weak { color: var(--weak); } .tabs .n.strong { color: var(--strong); } .tabs .n.try { color: var(--try); } .tabs .n.weak { color: var(--weak); } [data-atab] .n { margin-left: 6px; font-weight: 600; }
+  .viewsw { margin-right: 10px; } .viewsw button { display: inline-flex; align-items: center; gap: 6px; } .viewsw button[aria-pressed=true] { background: var(--ground); box-shadow: var(--raised-sm); color: var(--ink); font-weight: 600; }
+  .kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding: 4px 4px 14px; align-items: start; }
+  .kcol { border-radius: 16px; padding: 10px; box-shadow: var(--inset); min-height: 150px; } .kcol.over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+  .kcol h3 { display: flex; align-items: center; gap: 7px; font-size: 14px; margin: 2px 4px 10px; } .kcol h3 svg { color: var(--accent); } .kcol h3 .n { margin-left: auto; color: var(--muted); font-weight: 500; }
+  .kcard { padding: 11px 12px; margin-bottom: 10px; cursor: grab; display: grid; gap: 5px; } .kcard.dragging { opacity: .45; } .kcard a { color: var(--ink); text-decoration: none; line-height: 1.3; } .kcard a:hover { color: var(--accent); }
+  .kcard select, .kcard .cs { font-size: 12.5px; padding: 3px 6px 3px 2px; margin-top: 2px; width: auto; justify-self: start; background: none; border-color: transparent; box-shadow: none; color: var(--muted); min-height: 0; }
+  .kcard .cs:hover, .kcard .cs[aria-expanded=true] { color: var(--accent); box-shadow: var(--raised-sm); background: #F1F4F9; } .kcard:hover { box-shadow: var(--raised); } .kcard:active { cursor: grabbing; } .kfit { font-weight: 600; margin-left: 4px; } .kfit.strong { color: var(--strong); } .kfit.try { color: var(--try); } .kfit.weak { color: var(--weak); }
+  .kempty { color: var(--muted); font-size: 13px; text-align: center; margin: 22px 0; } .kmore { display: block; text-align: center; font-size: 13px; padding: 6px; }
+  .saver .tile { flex: none; }
+  dialog #toast { bottom: auto; top: 14px; box-shadow: 0 8px 28px rgba(20, 33, 61, .22); background: rgba(255, 255, 255, .92); }
+  /* ---- keyboard shortcuts: their dialog, the key caps, and the job the j and k keys are on */
+  #keysDlg { width: min(700px, 94vw); padding: 0; overflow: hidden; }
+  .khead { display: flex; align-items: center; gap: 14px; padding: 20px 20px 16px 22px; }
+  .khead .ktile { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex: none; color: #fff; background: var(--accent); box-shadow: 0 6px 16px rgba(36, 71, 249, .32), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  .khead h2 { margin: 0; } .khead p { margin: 3px 0 0; color: var(--muted); font-size: 14px; } .khead .btn { margin-left: auto; align-self: flex-start; }
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; padding: 4px 22px 8px; max-height: min(62vh, 560px); overflow-y: auto; }
+  .keys .wide { grid-column: 1 / -1; }
+  .keys h3 { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font: 600 14px/1.3 var(--display); color: var(--ink); } .keys h3 svg { color: var(--accent); }
+  .keys ul { margin: 0; padding: 0; list-style: none; }
+  .keys li { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 6px 8px; margin: 0 -8px; border-radius: 11px; transition: background-color .2s; }
+  .keys li + li { box-shadow: 0 -1px 0 var(--line); } .keys li:hover, .keys li.hit { background: rgba(255, 255, 255, .7); box-shadow: none; } .keys li:hover + li, .keys li.hit + li { box-shadow: none; }
+  .keys .ki { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; color: var(--muted); background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(20, 33, 61, .07); transition: color .2s, background-color .2s; }
+  .keys li.hit .ki { color: #fff; background: var(--accent); }
+  .keys .kdo { flex: 1; min-width: 0; font-size: 14px; } .keys .kdo small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+  .keys .kc { display: flex; align-items: center; gap: 5px; flex: none; } .keys .kc i { font: 500 12px var(--body); font-style: normal; color: var(--muted); }
+  .kfoot { display: flex; align-items: center; gap: 12px; padding: 14px 22px; margin-top: 8px; border-top: 1px solid var(--line); background: rgba(255, 255, 255, .45); } .kfoot p { margin: 0; flex: 1; font-size: 13px; color: var(--muted); }
+  kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 8px; font: 600 12.5px/1 var(--body); color: var(--ink); background: linear-gradient(#FDFEFF, #E8EDF5); border: 1px solid rgba(20, 33, 61, .14); box-shadow: 0 2px 0 rgba(20, 33, 61, .16), inset 0 1px 0 #fff; transition: transform .08s, box-shadow .08s, color .15s, background .15s; }
+  kbd.down { transform: translateY(2px); color: var(--accent); background: linear-gradient(#EEF2FF, #DDE5FF); border-color: rgba(36, 71, 249, .35); box-shadow: 0 0 0 rgba(20, 33, 61, 0), inset 0 1px 0 rgba(255, 255, 255, .7); }
+  @media (prefers-reduced-motion: reduce) { kbd, .keys li, .keys .ki { transition: none; } }
+  .keyhint { margin-left: auto; border: 0; background: none; padding: 0; cursor: pointer; } .keyhint kbd { color: var(--muted); }
+  .job.ksel, .kcard.ksel { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 640px) { .keys { grid-template-columns: 1fr; } } @media (max-width: 1000px) { .keyhint { display: none; } }
   #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); color: var(--ink); padding: 11px 18px; border-radius: 14px; font-weight: 500; z-index: 5; max-width: 92vw; }
 
   @media (min-width: 1001px) { [data-atab=preview] { display: none; } }
@@ -893,9 +981,12 @@
 
   <div>
     <header class="top">
-      <h1 id="title"></h1>
+      <h1 id="title" tabindex="-1"></h1>
       <button class="btn primary" id="fetchBtn"></button>
     </header>
+    <div class="notice glass warn" id="offline" role="alert" hidden><span id="offlineText"></span></div>
+    <div class="notice glass" id="update" role="status" hidden></div>
+    <div class="notice glass" id="extbar" role="status" hidden></div>
     <section class="run glass" id="run" hidden>
       <div class="runline"><span class="spin" id="spin"></span>
         <div class="runtext"><strong id="runTitle" aria-live="polite"></strong><span id="runStep"></span></div>
@@ -926,6 +1017,31 @@
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Add to my jobs</button></div>
   </form>
 </dialog>
+<dialog id="fuDlg" class="glass" aria-labelledby="fuTitle">
+  <h2 id="fuTitle"></h2>
+  <p class="hint" id="fuHint" style="margin:6px 0 12px"></p>
+  <div id="fuTo" style="margin-bottom:10px"></div>
+  <textarea id="fuText" rows="11" aria-label="Follow-up message"></textarea>
+  <div class="row" style="margin-top:12px"><button type="button" class="btn" data-fu="ai">Write it with AI</button><button type="button" class="btn" data-fu="copy">Copy</button><button type="button" class="btn" data-fu="mail">Open in email</button>
+    <span class="grow"></span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-fu="sent">I sent it</button></div>
+</dialog>
+<dialog id="extDlg" class="glass mdl" aria-labelledby="extTitle"><div class="mdl-in">
+  <header class="mdl-head"><span class="tile xtile" id="extTile"></span>
+    <div><h2 id="extTitle">Jhunt browser extension</h2><p id="extFor">Save the job you are reading on LinkedIn, Indeed and other job sites, without leaving the page.</p></div>
+    <button type="button" class="btn quiet x" data-close aria-label="Close" id="extX"></button></header>
+  <div class="mdl-body" id="extBody"></div>
+  <footer class="mdl-foot"><p class="say" id="extSay" role="status"></p><button type="button" class="btn" data-extcheck id="extAgain">Check again</button><button type="button" class="btn primary" data-close>Done</button></footer>
+</div></dialog>
+<dialog id="updDlg" class="glass" aria-labelledby="updTitle">
+  <h2 id="updTitle">Update Jhunt</h2>
+  <div id="updBody" style="margin-top:10px" role="status"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" data-updgo id="updGo" hidden>Update</button></div>
+</dialog>
+<dialog id="keysDlg" class="glass" aria-labelledby="keysTitle" aria-describedby="keysSay">
+  <div class="khead"><span class="ktile" id="keysTile"></span><div><h2 id="keysTitle">Keyboard shortcuts</h2><p id="keysSay">They work on every page, except while you are typing in a box.</p></div><button type="button" class="btn quiet" data-close aria-label="Close" id="keysX"></button></div>
+  <div class="keys" id="keysList"></div>
+  <div class="kfoot"><p>Press a key now to find it in the list.</p><button type="button" class="btn primary" data-close>Done</button></div>
+</dialog>
 <div id="toast" class="glass" role="status" hidden></div>
 
 <script>
@@ -945,6 +1061,10 @@ const P = {
   profile: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/>',
   history: '<path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 4v3.5h3.5M12 8v4.3l2.8 1.7"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+  keyboard: '<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M6.5 13h.01M17.5 13h.01" stroke-width="2.2"/><path d="M9.5 15h5"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+  up: '<path d="M12 19V5.5M6.5 11 12 5.5l5.5 5.5"/>', down: '<path d="M12 5v13.5M6.5 13l5.5 5.5 5.5-5.5"/>',
+  enter: '<path d="M19 5.5V12a3 3 0 0 1-3 3H6"/><path d="m9.5 11.5-3.5 3.5 3.5 3.5"/>',
   open: '<path d="M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3M13 4h7v7M20 4l-9 9"/>',
   wand: '<path d="m5 19 10-10M15 5l.7 1.8 1.8.7-1.8.7L15 10l-.7-1.8-1.8-.7 1.8-.7zM19 12l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/>',
   mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6"/>',
@@ -960,13 +1080,22 @@ const P = {
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   idcard: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/>',
   lines: '<path d="M5 6.5h14M5 11h14M5 15.5h9"/>',
+  list: '<path d="M9 6.5h10.5M9 12h10.5M9 17.5h10.5"/><path d="M4.75 6.5h.5M4.75 12h.5M4.75 17.5h.5" stroke-width="2.4"/>',
+  board: '<rect x="3.5" y="4.5" width="5" height="15" rx="1.5"/><rect x="9.5" y="4.5" width="5" height="9.5" rx="1.5"/><rect x="15.5" y="4.5" width="5" height="12.5" rx="1.5"/>',
+  download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+  clip: '<path d="M19 11.5 12.2 18.3a4.2 4.2 0 0 1-6-6l7-7a2.8 2.8 0 0 1 4 4l-6.9 6.9a1.4 1.4 0 0 1-2-2l6.2-6.2"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M15.5 5.8a3 3 0 0 1 0 5.4M17 14.2a5.5 5.5 0 0 1 3.5 4.8"/>',
+  puzzle: '<path d="M5 8.5h4V7a2 2 0 1 1 4 0v1.5h4.5V13H19a2 2 0 1 1 0 4h-1.5v2.5H5z"/>',
+  table: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/>',
+  database: '<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+  braces: '<path d="M9 4.5c-2 0-2.5 1-2.5 2.5v2.5c0 1.2-.8 2-2 2.5 1.2.5 2 1.3 2 2.5V17c0 1.5.5 2.5 2.5 2.5M15 4.5c2 0 2.5 1 2.5 2.5v2.5c0 1.2.8 2 2 2.5-1.2.5-2 1.3-2 2.5V17c0 1.5-.5 2.5-2.5 2.5"/>',
   box: '<path d="M12 3.5 20 8v8l-8 4.5L4 16V8z"/><path d="m4 8 8 4.5L20 8M12 12.5v8"/>',
   spark: '<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.3l-1.8-5.7L4.5 10.8 10.2 9z"/>',
   cap: '<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5v4c1.5 1.3 3.4 2 5.5 2s4-.7 5.5-2v-4M21.5 9.5v5"/>',
   trophy: '<path d="M8 4.5h8v5a4 4 0 0 1-8 0z"/><path d="M8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.4M12 13.5v3M8.5 19.5h7"/>',
   chat: '<path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/>',
   filter: '<path d="M4 5.5h16l-6 7.5v5l-4 1.5v-6.5z"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', chev: '<path d="m9.5 6 6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', chevR: '<path d="m9.5 6 6 6-6 6"/>',
   dot: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
   send: '<path d="M20.5 3.5 3.5 10.5l6.5 2.5m10.5-9.5L13 20.5 10 13m10.5-9.5L10 13"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/>',
@@ -990,19 +1119,21 @@ const icon = (name, size = 20, cls = '') => `<svg class="${cls}" width="${size}"
 const radar = `<svg width="84" height="84" viewBox="0 0 92 92" fill="none" aria-hidden="true"><circle cx="46" cy="46" r="40" stroke="#C2CBDA" stroke-width="2"/><circle cx="46" cy="46" r="27" stroke="#C2CBDA" stroke-width="2"/><circle cx="46" cy="46" r="14" stroke="#C2CBDA" stroke-width="2"/><path d="M46 46 74 18" stroke="#2447F9" stroke-width="3" stroke-linecap="round"/><path d="M46 6a40 40 0 0 1 28 12L46 46z" fill="#2447F9" opacity=".12"/><circle cx="46" cy="46" r="4" fill="#2447F9"/><circle cx="63" cy="52" r="3.5" fill="#07674F"/><circle cx="30" cy="30" r="2.5" fill="#815304"/></svg>`
 
 const PAGES = [['overview', 'Overview'], ['jobs', 'Jobs'], ['resumes', 'Resumes'], ['profile', 'Profile'], ['ai', 'AI'], ['history', 'History']]
-const TABS = [['all', 'All'], ['recommended', 'Recommended'], ['ready', 'Ready to send'], ['applied', 'Applied'], ['interview', 'Interview'], ['closed', 'Closed'], ['notfit', 'Not a fit']]
+const TABS = [['all', 'All'], ['recommended', 'Recommended'], ['ready', 'Ready to apply'], ['applied', 'Applied'], ['interview', 'Interview'], ['closed', 'Closed'], ['notfit', 'Not a fit']]
 const TAB_ICON = { all: 'jobs', recommended: 'spark', ready: 'send', applied: 'check', interview: 'chat', closed: 'archive', notfit: 'minus' }
 const STATUS_ICON = { recommended: 'spark', ready: 'send', applied: 'check', interview: 'chat', offer: 'trophy', rejected: 'x', skipped: 'minus' }
 const FILTER_ICON = { open: 'globe', posted: 'clock', pay: 'wallet', work: 'laptop', level: 'layers', fit: 'target', source: 'inbox', sort: 'sort' }
 const CLOSED = ['offer', 'rejected', 'skipped']
-const LABEL = { recommended: 'Recommended', ready: 'Ready to send', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', skipped: 'Skipped' }
+const LABEL = { recommended: 'Recommended', ready: 'Ready to apply', applied: 'Applied', interview: 'Interview', offer: 'Offer', rejected: 'Rejected', skipped: 'Skipped' }
 const DOCS = {
   preferences: ['Search preferences', 'Read by the AI search: target titles, location rules, and what never to show.'],
   clarifications: ['Extra facts', 'Longer notes about your work that are newer than the master resume. Agents treat these as true.'],
   original: ['Original resume text', 'Your first resume, kept as a source of facts for the agents. Your master resume is on the Resumes page.'],
 }
 let S = { jobs: [], run: { log: [] }, agents: {}, statuses: [], profile: {}, docs: {}, history: [], archive: [], clean: {} }
-let hidden = false, timer, drawn = '', editing = '', dirty = false, lastHash = location.hash
+let hidden = false, timer, drawn = '', editing = '', dirty = false, coverDirty = false, lastHash = location.hash
+let stateSig = '', drawnSig = '', loaded = false, redrawDue = false // what the page was last drawn from; whether the server has answered; a redraw waiting for you to stop typing
+const unsaved = () => dirty || coverDirty
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined)
@@ -1011,8 +1142,15 @@ async function api(path, body) {
   if (!r.ok) throw new Error(data.error || 'Request failed')
   return data
 }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(t.t); t.t = setTimeout(() => t.hidden = true, 3500) }
-const route = () => { const [p, sub] = location.hash.slice(1).split('/'); return [p === 'apply' || p === 'master' || PAGES.some(([k]) => k === p) ? p : 'overview', sub || 'all'] }
+function toast(msg) {
+  const t = $('toast'), home = document.querySelector('dialog[open]') || document.body
+  if (t.parentNode !== home) home.append(t) // an open dialog covers the rest of the page, and hides it from screen readers
+  t.textContent = msg; t.hidden = false
+  clearTimeout(t.t); t.t = setTimeout(() => t.hidden = true, Math.max(3500, msg.length * 75)) // a long message stays long enough to read
+}
+// Writes html into el only when it changed, so a background refresh does not take the keyboard focus out of it.
+const put = (el, html) => { if (el._html !== html) { el.innerHTML = html; el._html = html } }
+const route = () => { const [p, sub] = location.hash.slice(1).split('/'); return [p === 'apply' || p === 'master' || PAGES.some(([k]) => k === p) ? p : 'overview', sub || (p === 'jobs' ? 'recommended' : 'all')] } // Jobs opens on the ones to act on
 // A job set aside automatically (a read found you cannot apply, the posting closed, or AI scored it 3 or less) carries
 // the reason in notFit. Those live in their own list, out of All and Closed.
 const inTab = (j, t) => t === 'notfit' ? !!j.notFit : !j.notFit && (t === 'all' || (t === 'closed' ? CLOSED.includes(j.status) : j.status === t))
@@ -1053,6 +1191,39 @@ const jobMeta = (j) => [j.company, j.location || j.workType, j.salary, j.posted 
 const empty = (title, text) => `<div class="empty card">${radar}<div><b>${title}</b>${text}</div></div>`
 const badges = (j) => `${isNew(j) ? '<span class="badge">New</span>' : ''}${isOld(j) ? '<span class="badge old">Old posting</span>' : ''}${S.sources?.info?.[j.source]?.[1] === 'paid' ? `<span class="badge old" title="${esc(`${j.source} charges job seekers to apply. Find this role on ${j.company}'s own careers page and apply there for free.`)}">Paid board: apply on ${esc(j.company)}'s site</span>` : ''}`
 
+// The people at a company you are in touch with: a recruiter, the hiring manager, someone who referred you.
+function contactsHtml(j) {
+  const id = esc(j.id), list = j.contacts || []
+  return `<div class="contacts"><h4>${icon('people', 16)}People at ${esc(j.company)}</h4>
+    ${list.length ? `<ul>${list.map((c, i) => `<li><span><b>${esc(c.name || c.email || 'Contact')}</b>${c.role ? `, ${esc(c.role)}` : ''}${c.email ? ` <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}${safeUrl(c.link) ? ` <a href="${esc(c.link)}" target="_blank" rel="noopener">Profile</a>` : ''}${c.note ? `<span class="meta small"> ${esc(c.note)}</span>` : ''}</span>
+      <button type="button" class="li-cp" data-rmcontact="${id}:${i}" aria-label="Remove ${esc(c.name || 'contact')}">${icon('x', 15)}</button></li>`).join('')}</ul>` : '<p class="meta small" style="margin:0 0 8px">Nobody yet. Add the recruiter or hiring manager, and follow-ups are written to them by name.</p>'}
+    <div class="row contactadd"><input data-cf="name" placeholder="Name" aria-label="Contact name"><input data-cf="role" placeholder="Role, e.g. recruiter" aria-label="Contact role"><input data-cf="reach" placeholder="Email or profile link" aria-label="Contact email or profile link"><button type="button" class="btn" data-addcontact="${id}">${icon('plus', 16)}Add person</button></div></div>`
+}
+// When a job you applied to has gone quiet: a week after applying, and a week after each follow-up.
+const quietDays = (j) => daysAgo(j.followedUpAt || j.appliedAt)
+const sinceDay = (iso) => daysAgo(iso) < 1 ? 'today' : `${plural(daysAgo(iso), 'day')} ago`
+function followupText(j, to) {
+  const me = field(/^(full )?name$/i), first = String(to?.name || '').trim().split(/\s+/)[0]
+  return `Subject: Following up on my ${j.title} application
+
+Hi ${first || 'there'},
+
+I applied for the ${j.title} role at ${j.company}${j.appliedAt ? ` on ${day(j.appliedAt)}` : ''} and wanted to follow up. I'm still very interested, and glad to send anything else that would help. Is there any news on timing?
+
+Thanks,
+${me || '[your name]'}`
+}
+let FU = null // the follow-up being written: { id, to }
+function followupDialog(id) {
+  const j = S.jobs.find((x) => x.id === id); if (!j) return
+  const people = j.contacts || []
+  FU = { id, to: people[0] || null }
+  $('fuTitle').textContent = `Follow up with ${j.company}`
+  $('fuHint').textContent = `${j.title}. ${j.appliedAt ? `Applied ${sinceDay(j.appliedAt)}` : 'Applied'}${j.followedUpAt ? `, last followed up ${sinceDay(j.followedUpAt)}` : ''}. Short and friendly gets answers: change anything that does not sound like you.`
+  $('fuTo').innerHTML = people.length ? `<label class="row small meta" style="gap:8px">To <select id="fuWho" aria-label="Who to write to">${people.map((c, i) => `<option value="${i}">${esc(c.name || c.email)}${c.role ? `, ${esc(c.role)}` : ''}</option>`).join('')}</select></label>` : '<span class="meta small">No contact saved for this job, so it is written to the team. Add one under the job to write to a person.</span>'
+  $('fuText').value = followupText(j, FU.to)
+  if (!$('fuDlg').open) $('fuDlg').showModal()
+}
 function jobCard(j, open) {
   const fc = fitClass(j.fit), url = safeUrl(j.url), nf = notFitOf(j)
   return `<article class="job card" id="job-${esc(j.id)}" data-text="${esc(`${j.title} ${j.company} ${j.location || ''}`.toLowerCase())}">
@@ -1065,6 +1236,7 @@ function jobCard(j, open) {
       <div class="row">
         ${nf ? `<button class="btn" data-keepjob="${esc(j.id)}">${icon('spark', 16)}Put back in Recommended</button>` : hasResume(j) ? `<a class="btn primary" href="#apply/${esc(j.id)}">${icon('send', 16)}Review and apply</a>` : `<button class="btn primary" data-apply="${esc(j.id)}" ${busy('apply', j.id)}>${qlabel('apply', j.id, `${icon('wand', 16)}Tailor resume`)}</button>`}
         ${j.status === 'interview' ? `<a class="btn" href="#apply/${esc(j.id)}" data-tab="prep">${icon('chat', 16)}Interview prep</a>` : ''}
+        ${j.status === 'applied' ? `<button class="btn" data-followup="${esc(j.id)}">${icon('bell', 16)}Follow up</button>` : ''}
         ${url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(url)}">${icon('open', 16)}Posting</a>` : ''}
         ${byKeywords(j) ? `<button class="btn" data-rules="${esc(j.id)}" ${busy('rules', j.id)} title="Reads the posting and checks each requirement against your work. Free, no AI.">${qlabel('rules', j.id, `${icon('filter', 16)}Check with script`)}</button>` : ''}
         ${j.scoredBy !== 'ai' ? `<button class="btn" data-score="${esc(j.id)}" ${busy('score', j.id)}>${qlabel('score', j.id, `${icon('spark', 16)}Score with AI`)}</button>` : ''}
@@ -1073,6 +1245,7 @@ function jobCard(j, open) {
       <details ${open ? 'open' : ''}><summary>Why this score, and your notes</summary>
         <div class="lists">${list(byKeywords(j) ? 'Your skills it mentions' : 'You have', 'have', j.matches)}${list('Gaps', 'gap', j.gaps)}</div>
         <textarea class="notes" data-notes="${esc(j.id)}" rows="1" placeholder="Notes" aria-label="Notes for ${esc(j.title)}">${esc(j.notes)}</textarea>
+        ${contactsHtml(j)}
         ${url && !CLOSED.includes(j.status) && j.status !== 'applied' && j.status !== 'interview' ? `<button type="button" class="linkish blockline" data-blocksite="${esc(j.id)}">${icon('warn', 15)}Site blocks my country: skip it and leave ${esc(j.company)} out</button>` : ''}
       </details>
     </div></article>`
@@ -1174,7 +1347,7 @@ const split = (v, re) => v.split(re).map((x) => x.trim()).filter(Boolean)
 const rowOf = (item) => Object.fromEntries([...item.querySelectorAll('[data-k]')].map((el) =>
   [el.dataset.k, el.dataset.t === 'lines' ? split(el.value, /\n/) : el.dataset.t === 'tags' ? split(el.value, /,/) : el.value.trim()]))
 let ptab = 'fields'
-const PTAB_ICON = { sources: 'globe', fields: 'idcard', summary: 'lines', experience: 'jobs', projects: 'box', skills: 'spark', education: 'cap', achievements: 'trophy', search: 'filter', answers: 'chat', facts: 'bell', github: 'github', linkedin: 'linkedin', docs: 'resumes' }
+const PTAB_ICON = { sources: 'globe', fields: 'idcard', summary: 'lines', experience: 'jobs', projects: 'box', skills: 'spark', education: 'cap', achievements: 'trophy', search: 'filter', answers: 'chat', facts: 'bell', github: 'github', linkedin: 'linkedin', docs: 'resumes', backup: 'archive' }
 function fieldHtml([k, label, type = ''], row, bare) {
   const v = Array.isArray(row[k]) ? row[k].join(type === 'lines' ? '\n' : ', ') : row[k] ?? '', area = ['area', 'lines', 'tags'].includes(type)
   const named = bare ? `aria-label="${label}" placeholder="${label}"` : ''
@@ -1189,7 +1362,7 @@ function itemHtml(key, row, open) {
   if (ROWS[key]) return `<div class="item ${ROWS[key]}">${fields.map((f, i) => i === 0 && key === 'skills' ? `<div class="kvl">${fieldHtml(f, row, true)}<span class="kvn">${plural((row.items || []).length, 'skill')}</span></div>` : fieldHtml(f, row, true)).join('')}<button type="button" class="btn quiet sq" data-remove aria-label="Remove ${esc(String(row[fields[0][0]] || ADD[key]).slice(0, 40))}" title="Remove">${icon('x', 16)}</button></div>`
   const body = `<div class="fgrid">${fields.map((f) => fieldHtml(f, row)).join('')}</div>`
   if (single) return `<div class="item">${body}</div>`
-  return `<details class="item entry" data-key="${key}" ${open ? 'open' : ''}><summary>${icon('chev', 18, 'chev')}<span>${entryHead(key, row)}</span>${key === 'experience' ? bulletsChip(row) : ''}</summary>${body}
+  return `<details class="item entry" data-key="${key}" ${open ? 'open' : ''}><summary>${icon('chevR', 18, 'chev')}<span>${entryHead(key, row)}</span>${key === 'experience' ? bulletsChip(row) : ''}</summary>${body}
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn quiet" data-remove>${icon('x', 14)}Remove</button></div></details>`
 }
 // ---- GitHub tab: the snapshot tools/github_sync.js saves
@@ -1252,11 +1425,11 @@ function linkedinDiff(L, N) {
   return out.sort((a, b) => a.ok - b.ok)
 }
 function linkedinNowHtml(L) {
-  const N = S.linkedinNow, upload = `<label class="btn ${N ? '' : 'primary'}" style="cursor:pointer"><input type="file" accept=".zip,.csv" hidden data-liupload>${icon('plus', 16)}${N ? 'Add a newer export' : 'Add your LinkedIn export'}</label>`
+  const N = S.linkedinNow, upload = `<label class="btn ${N ? '' : 'primary'}" style="cursor:pointer"><input type="file" accept=".zip,.csv" class="sr" data-liupload>${icon('plus', 16)}${N ? 'Add a newer export' : 'Add your LinkedIn export'}</label>`
   if (!N) return `<section class="li-card"><header class="li-head"><h2>Compare with your LinkedIn now</h2></header><div><ol style="margin:0 0 14px;padding-left:20px;line-height:1.7">
       <li>On LinkedIn: Me, then Settings and Privacy, then Data privacy, then Get a copy of your data.</li>
       <li>Choose "Want something in particular?" and tick Profile, Positions, Skills, Projects and Education. LinkedIn emails a link, usually within ten minutes.</li>
-      <li>Download the ZIP and add it here. It stays on this Mac.</li></ol>${upload}</div></section>`
+      <li>Download the ZIP and add it here. It stays on this computer.</li></ol>${upload}</div></section>`
   const diff = linkedinDiff(L, N), todo = diff.filter((x) => !x.ok).length
   return `<section class="li-card"><header class="li-head"><h2>Compared with your LinkedIn now</h2>${upload}</header><p class="hint">From the export you added ${day(N.readAt)}. ${todo ? `${plural(todo, 'thing')} to change, most visible first.` : 'Your LinkedIn matches the kit.'}</p>
     <div><ul class="todo">${diff.map((x) => `<li><span class="row" style="gap:10px;align-items:flex-start;padding:9px 0;flex-wrap:nowrap">${icon(x.ok ? 'ok' : 'warn', 18, x.ok ? 'strong' : 'try')}<span><b class="small">${esc(x.where)}</b><br>${esc(x.text)}</span></span></li>`).join('')}</ul></div></section>`
@@ -1294,7 +1467,7 @@ function linkedinHtml() {
       <div class="li-who">
         <h2>${esc(name)}</h2>
         <div class="li-hl"><p id="li-h">${esc(h)}</p>${liCopy('li-h', 'headline')}</div>
-        <div class="row small meta" style="gap:8px;margin-top:4px">${heads.length > 1 ? `<button type="button" class="li-step" data-lih="-1" aria-label="Previous headline">${icon('chev', 16, 'flip')}</button><span>Headline ${((liH % heads.length) + heads.length) % heads.length + 1} of ${heads.length}</span><button type="button" class="li-step" data-lih="1" aria-label="Next headline">${icon('chev', 16)}</button><span>·</span>` : ''}<span>${h.length} of 220 characters</span></div>
+        <div class="row small meta" style="gap:8px;margin-top:4px">${heads.length > 1 ? `<button type="button" class="li-step" data-lih="-1" aria-label="Previous headline">${icon('chevR', 16, 'flip')}</button><span>Headline ${((liH % heads.length) + heads.length) % heads.length + 1} of ${heads.length}</span><button type="button" class="li-step" data-lih="1" aria-label="Next headline">${icon('chevR', 16)}</button><span>·</span>` : ''}<span>${h.length} of 220 characters</span></div>
         <p class="meta small" style="margin:8px 0 0">${esc(L.current?.location || val(/location/i))}${L.current?.openTo ? ` · <span class="li-otw">${esc(L.current.openTo.split('·')[0].trim())}</span>` : ''}</p>
         <p class="meta small" style="margin:4px 0 0">Written ${day(L.writtenAt)} from your profile and GitHub. Click any text to edit it before you copy.</p>
       </div>
@@ -1321,6 +1494,117 @@ function readiness() {
 }
 // The side bar's pages, in two groups: where your search happens, then what runs it and what it has done. Each row
 // carries the one number that says whether it needs you.
+// ---- The browser extension: is it in this browser? Asked on load, and every few seconds while its dialog is open.
+let extOn = false, extTimer, extAuto = '', extManual = false // extAuto: the browser Jhunt opened the extensions page in
+// Which browser this page is open in, as the server's short name for it.
+const extBrowser = () => { const ua = navigator.userAgent
+  return /Firefox\//.test(ua) ? 'firefox' : navigator.brave ? 'brave' : /Edg\//.test(ua) ? 'edge' : getComputedStyle(document.documentElement).getPropertyValue('--arc-palette-title') ? 'arc' : /Chrome\//.test(ua) ? 'chrome' : 'other' }
+const EXT_NAME = { chrome: 'Chrome', edge: 'Edge', brave: 'Brave', arc: 'Arc', firefox: 'Firefox' }, EXT_PAGE = { firefox: 'about:debugging#/runtime/this-firefox', edge: 'edge://extensions', brave: 'brave://extensions' }
+async function extSetup(btn) {
+  btn.disabled = true
+  try { extAuto = (await api('/api/extension/setup', { browser: extBrowser() })).browser } catch (err) { extManual = true; toast(err.message) }
+  extDraw()
+}
+// ---- Updating Jhunt itself, only on your press: first what it will do (the server checks the folder and downloads
+// what is new, changing no file), then doing it. The server restarts on the new version and this page reloads onto it.
+let UPD = null
+async function updateDialog() {
+  UPD = null; $('updGo').hidden = true; $('updGo').disabled = false; $('updGo').textContent = 'Update'
+  put($('updBody'), '<p class="hint">Checking your Jhunt folder and what is new on GitHub…</p>')
+  if (!$('updDlg').open) $('updDlg').showModal()
+  let p
+  try { p = await api('/api/update/plan', {}) } catch (e) { p = { ok: false, why: e.message } }
+  if (!p.ok) return put($('updBody'), `<p class="hint"><b>Jhunt cannot update itself here.</b> ${esc(p.why)}</p><p class="hint">To update by hand: stop Jhunt, run <code>git pull</code> and <code>npm install</code> in its folder, then start it again. Your data stays as it is.</p>`)
+  UPD = p
+  put($('updBody'), `<p class="hint">From ${esc(p.from)} to ${esc(p.to)}: ${plural(p.commits, 'change')} from ${esc(p.upstream)}, already downloaded. Pressing Update does this, in order:</p>
+    <ol class="updsteps"><li>Copies your database to <code>data/backups/before-update-${esc(p.to)}.db</code>.</li>
+      <li>Moves the Jhunt folder to the new version (git merge, fast-forward only).</li>
+      ${p.install ? '<li>Installs the packages the new version needs (npm install).</li>' : ''}
+      <li>Starts the new version once on an empty test folder, to check it works.</li>
+      <li>${p.restart ? 'Restarts Jhunt. This page comes back by itself in a few seconds.' : 'Leaves the restart to you: Ctrl+C in the terminal Jhunt runs in, then npm start.'}</li></ol>
+    <p class="hint">Nothing else in your data folder changes. If a step fails, the folder goes back to ${esc(p.from)} and Jhunt keeps running.${unsaved() ? ' <b>You have unsaved changes on this page: save them first.</b>' : ''}</p>`)
+  $('updGo').hidden = false
+}
+async function updateGo(btn) {
+  if (!UPD) return
+  btn.disabled = true; btn.textContent = 'Updating…'
+  $('updBody').insertAdjacentHTML('beforeend', '<p class="hint"><b>Working on it.</b> Installing can take a minute. Keep this page open.</p>')
+  let r
+  try { r = await api('/api/update/apply', { target: UPD.target }) } catch (e) {
+    btn.hidden = true
+    return put($('updBody'), `<p class="hint"><b>The update did not finish.</b></p><pre class="updlog">${esc(e.message)}</pre>`)
+  }
+  dirty = coverDirty = false
+  if (!r.restart) return put($('updBody'), `<p class="hint"><b>Jhunt ${esc(r.to)} is in place.</b> Restart Jhunt to use it: Ctrl+C in the terminal it runs in, then npm start.</p>`)
+  try { localStorage.setItem('updatedTo', r.to) } catch {}
+  btn.textContent = 'Restarting…'
+  for (let i = 0; i < 90; i++) {
+    await new Promise((ok) => setTimeout(ok, 1000))
+    if ((await fetch('/api/state').then((x) => x.json()).catch(() => null))?.update?.current === r.to) return location.reload()
+  }
+  put($('updBody'), `<p class="hint"><b>Jhunt ${esc(r.to)} is in place, but the server has not come back.</b> Look at the terminal Jhunt runs in, or start it again with npm start.</p>`)
+}
+// Just the browser's extensions page, for reloading or removing the extension. Where Jhunt cannot open it, its
+// address is copied instead: a web page may not open it.
+async function extPage(btn) {
+  const b = extBrowser(), where = EXT_PAGE[b] || 'chrome://extensions', what = b === 'firefox' ? 'find Jhunt under Temporary Extensions and press Reload' : 'find Jhunt and press its reload button'
+  btn.disabled = true
+  try { toast(`Opened the extensions page in ${(await api('/api/extension/setup', { browser: b, pageOnly: true })).browser}. There, ${what}. Then come back and reload this page.`) }
+  catch { navigator.clipboard.writeText(where).then(() => toast(`Copied ${where}. Paste it into the address bar, then ${what}.`), () => toast(`Go to ${where} in the address bar, then ${what}.`)) }
+  btn.disabled = false
+}
+// The extension's own script on this page leaves a mark on it (extension/dash.js): that mark is the answer, in any browser.
+const extProbe = async () => !!document.documentElement.dataset.jhuntExtension
+async function extCheck(say) {
+  const was = extOn
+  extOn = await extProbe()
+  if (extOn !== was) { render(); if ($('extDlg').open) extDraw(); if (extOn && say) toast('Connected. The Jhunt button is now on your job pages.') }
+  else if (say === 'asked' && !extOn) toast('Not found in this browser yet. Finish the steps, then it connects by itself.')
+  return extOn
+}
+function extDraw() {
+  const path = esc(S.extension || 'extension'), step = (n, title, body) => `<li><span class="xn" aria-hidden="true">${n}</span><div><b>${title}</b>${body}</div></li>`
+  $('extTile').innerHTML = icon('mark', 24); $('extX').innerHTML = icon('x', 18)
+  $('extTile').classList.toggle('on', extOn)
+  $('extFor').textContent = `Save the job you are reading on LinkedIn, Indeed and other job sites, without leaving the page.${EXT_NAME[extBrowser()] ? ` You are in ${EXT_NAME[extBrowser()]}: these are its steps.` : ''}`
+  $('extAgain').hidden = extOn
+  $('extSay').innerHTML = extOn ? `<span class="xdot on"></span>Connected in this browser` : `<span class="xdot"></span>Waiting for the extension. This turns green by itself.`
+  $('extBody').innerHTML = extOn
+    ? `<div class="xdone"><span class="xcheck">${icon('ok', 34)}</span><h3>You're connected</h3><p>The extension is in this browser and talking to Jhunt. Open a job and the Jhunt panel appears at the right edge, with its fit and a Save to Jhunt button.</p>
+        <div class="row" style="justify-content:center"><a class="btn primary" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener">${icon('open', 16)}Open LinkedIn jobs</a><a class="btn" href="https://www.indeed.com/" target="_blank" rel="noopener">${icon('open', 16)}Open Indeed</a></div></div>
+      <ul class="xfeat"><li>${icon('plus', 18)}<span><b>Know before you save</b>Fit, gaps and ATS keywords, read from the posting.</span></li>
+        <li>${icon('target', 18)}<span><b>Save in one press</b>The job lands in Recommended with its full text.</span></li>
+        <li>${icon('wand', 18)}<span><b>Tailor from there</b>Start the resume without coming back here.</span></li></ul>
+      <p class="meta small" style="margin:0">On a site with no button, press the Jhunt icon in the browser's toolbar. Jhunt must be running for a save to work.</p>`
+    : extSteps(path, step)
+}
+// The steps for the browser this page is open in. Chrome, Edge, Brave and Arc load the folder; Firefox loads one file.
+function extSteps(path, step) {
+  const b = extBrowser(), name = EXT_NAME[b], page = EXT_PAGE[b] || 'chrome://extensions', fox = b === 'firefox'
+  const addr = (text, what) => `<div class="xaddr"><code>${esc(text)}</code><button type="button" class="btn quiet" data-copytext="${esc(text)}" data-copyname="${what}">${icon('copy', 15)}Copy</button></div>`
+  const foot = `<p class="meta small" style="margin:0">${fox ? 'Firefox keeps an add-on loaded this way until it restarts, then it has to be loaded again. A lasting install needs Jhunt on Mozilla\'s add-on site.' : 'A one-press install with no steps at all is only possible from the Chrome Web Store.'} The extension reads the job you open on the job sites it knows, and any other page only when you press its icon. What it reads goes to Jhunt on this computer and nowhere else.</p>`
+  if (!name) return `<div class="xgo"><b>This browser cannot run the Jhunt extension.</b><p>It works in Chrome, Edge, Brave, Arc and Firefox. Open Jhunt in one of them, at <b>${esc(location.origin)}</b>, and come back to this window. The Save to Jhunt bookmark on the Jobs page works in every browser.</p></div>`
+  if (extAuto) return `<div class="xgo on"><b>${icon('ok', 20)}Two things opened: ${fox ? 'the add-ons page' : 'your extensions page'} in ${esc(extAuto)}, and a folder window with Jhunt's extension in it.</b></div>
+    <ol class="xsteps">${fox
+      ? step(1, 'Press Load Temporary Add-on', `<p>It is the button at the top of the page that opened.</p>`) + step(2, 'Choose manifest.json', `<p>Pick the highlighted <b>manifest.json</b> file from the folder window.</p>`)
+      : step(1, 'Switch on Developer mode', `<p>It is the switch at the top right of the extensions page.</p>`) + step(2, 'Drag the folder onto that page', `<p>Drag the highlighted <b>extension</b> folder from the folder window onto the extensions page. Or press <b>Load unpacked</b> there and choose it.</p>`)}</ol>
+    <p class="meta small" style="margin:0">That is all. This window turns green by itself when it is in. <button type="button" class="linkish" data-extauto>Open them again</button> · <button type="button" class="linkish" data-extmanual>Do it by hand</button></p>`
+  return `<div class="xgo"><button type="button" class="btn primary xbig" data-extauto>${icon('wand', 18)}Set it up in ${name}</button>
+      <p>Opens ${fox ? "Firefox's add-ons page" : `${name}'s extensions page`} and the extension's folder, side by side. ${fox ? 'You press one button and pick one file.' : 'You switch on one setting and drag the folder in.'} About 20 seconds.</p></div>
+    <details class="xalt" ${extManual ? 'open' : ''}><summary>Or do it by hand</summary>
+      <ol class="xsteps" style="margin-top:12px">${fox
+        ? step(1, 'Download the Firefox build', `<p>One file. Leave it zipped: Firefox loads it as it is.</p><a class="btn" href="/extension.zip?browser=firefox" download>${icon('download', 16)}Download for Firefox</a>`)
+          + step(2, 'Open the add-ons debugging page', `<p>Paste this address into a new tab.</p>${addr(page, 'add-ons address')}`)
+          + step(3, 'Load it', `<p>Press <b>Load Temporary Add-on</b> and choose the file you downloaded.</p>`)
+        : step(1, `Open ${name}'s extensions page`, `<p>Paste this address into a new tab, then switch on <b>Developer mode</b>, top right.</p>${addr(page, 'extensions address')}`)
+          + step(2, 'Load it', `<p>Press <b>Load unpacked</b> and choose the <b>extension</b> folder inside your Jhunt folder:</p>${addr(path, 'folder path')}
+            <p style="margin:10px 0 0">Setting up another computer? <a href="/extension.zip?browser=chrome" download>Download it as a zip</a>.</p>`)}</ol></details>
+    ${foot}`
+}
+function extDialog() {
+  extDraw(); $('extDlg').showModal(); extCheck()
+  clearInterval(extTimer); extTimer = setInterval(() => ($('extDlg').open ? extCheck(true) : clearInterval(extTimer)), 3000)
+}
 function sideNav(page) {
   const fresh = S.jobs.filter(isNew).length, open = S.jobs.filter((j) => !CLOSED.includes(j.status)).length, tailored = S.jobs.filter(hasResume).length
   const agentBusy = S.run.running && !['fetch', 'github', 'rules'].includes(S.run.action), fetching = S.run.running && ['fetch', 'rules'].includes(S.run.action)
@@ -1328,7 +1612,8 @@ function sideNav(page) {
   const note = { jobs: fetching ? spin('Fetching') : fresh ? `<span class="n new">${fresh} new</span>` : open ? `<span class="n">${open}</span>` : '', resumes: tailored ? `<span class="n">${tailored}</span>` : '', ai: agentBusy ? spin('The AI is working') : '' }
   const row = ([k, l]) => `<a href="#${k}" ${k === page || (page === 'apply' && k === 'jobs') || (page === 'master' && k === 'resumes') ? 'aria-current="page"' : ''}>${icon(k)}<span>${l}</span>${note[k] || ''}</a>`
   const of = (keys) => `<div class="sgroup">${PAGES.filter(([k]) => keys.includes(k)).map(row).join('')}</div>`
-  return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history'])
+  return of(['overview', 'jobs', 'resumes']) + of(['ai', 'history']) + `<a class="extcard ${extOn ? 'on' : ''}" href="#extension" data-extdlg aria-label="Browser extension: ${extOn ? 'connected' : 'not added yet'}">
+      <span class="ec-ic" aria-hidden="true">${icon(extOn ? 'mark' : 'puzzle', 20)}</span><span class="ec-id"><b>Extension</b><span>${extOn ? '<i class="xdot on"></i>Connected' : 'Add to browser'}</span></span>${extOn ? '' : `<span class="ec-go">${icon('chevR', 16)}</span>`}</a>`
 }
 // The foot of the side bar: who this is, and how ready the profile is for tailoring. It opens Profile.
 function profileCard(current) {
@@ -1341,15 +1626,15 @@ function profileCard(current) {
     <span class="pc-m">Profile</span>
     <span class="pc-ready"><span class="pc-bar ${score >= 80 ? 'strong' : score >= 50 ? 'try' : 'weak'}"><i style="width:${score}%"></i></span><span>${score}% ready for tailoring</span></span></a>`
 }
-function pctRing(pct, size = 64) {
+function pctRing(pct, size = 64, what = 'Ready for tailoring') {
   const r = 27, c = 2 * Math.PI * r, cls = pct >= 80 ? 'strong' : pct >= 50 ? 'try' : 'weak'
-  return `<svg class="ring ${cls}" width="${size}" height="${size}" viewBox="0 0 68 68" role="img" aria-label="Ready for tailoring: ${pct} percent">
+  return `<svg class="ring ${cls}" width="${size}" height="${size}" viewBox="0 0 68 68" role="img" aria-label="${what}: ${pct} percent">
     <circle cx="34" cy="34" r="${r}" fill="none" stroke="var(--track)" stroke-width="6" opacity=".5"/>
     <circle cx="34" cy="34" r="${r}" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c * pct / 100} ${c}" transform="rotate(-90 34 34)"/>
     <text x="34" y="40" text-anchor="middle" fill="currentColor" style="font-size:17px">${pct}%</text></svg>`
 }
 // Profile navigation: labelled and grouped, with a count or what needs doing beside each section
-const PGROUPS = [['About you', ['fields', 'summary', 'experience', 'projects', 'skills', 'education', 'achievements']], ['Job search', ['search', 'sources', 'answers']], ['More facts', ['facts', 'github', 'linkedin', 'docs']]]
+const PGROUPS = [['About you', ['fields', 'summary', 'experience', 'projects', 'skills', 'education', 'achievements']], ['Job search', ['search', 'sources', 'answers']], ['More facts', ['facts', 'github', 'linkedin', 'docs']], ['Your data', ['backup']]]
 function pcount(k) {
   const p = S.profile, n = (x) => String((x || []).length)
   if (k === 'fields') { const b = (p.fields || []).filter((f) => !(f.value || '').trim()).length; return b ? [`${b} empty`, 'todo'] : [n(p.fields)] }
@@ -1359,7 +1644,7 @@ function pcount(k) {
   if (k === 'sources') { const info = S.sources?.info || {}, off = new Set(S.sources?.off || []); return [`${Object.keys(info).filter((x) => !off.has(x)).length} on`] }
   if (k === 'github') return S.github ? [short(S.github.totals.commits)] : ['Not read', 'todo']
   if (k === 'docs') return [String(Object.keys(DOCS).length)]
-  if (['search', 'linkedin'].includes(k)) return ['']
+  if (['search', 'linkedin', 'backup'].includes(k)) return ['']
   return [n(p[k])]
 }
 const bulletsChip = (row) => { const b = row.bullets || []; return b.length ? `<span class="ebul">${plural(b.length, 'bullet')}, ${b.filter((x) => /\d/.test(x)).length} with a number</span>` : '' }
@@ -1397,11 +1682,13 @@ function profileHead() {
 function showPtab() {
   document.querySelectorAll('.psec').forEach((el) => { el.hidden = el.dataset.sec !== ptab })
   document.querySelectorAll('[data-ptab]').forEach((el) => el.setAttribute('aria-selected', el.dataset.ptab === ptab))
-  const bar = document.querySelector('#profileForm .savebar'); if (bar) bar.hidden = ['docs', 'github', 'linkedin', 'sources'].includes(ptab)
+  wireTabs(document.querySelectorAll('[data-ptab]'), (t) => `profile-${t.dataset.ptab}`, (k) => document.querySelector(`.psec[data-sec="${k.slice(8)}"]`))
+  const bar = document.querySelector('#profileForm .savebar'); if (bar) bar.hidden = ['docs', 'github', 'linkedin', 'sources', 'backup'].includes(ptab)
 }
 
 // ---- resume workspace (one job): section editor on the left, live page on the right
-let APP = null, atab = 'edit', pview = 'live'
+let APP = null, atab = 'send', pview = 'live' // a job opens on Apply: what to send and where. The master has no such tab and opens on Edit.
+let atabAsked = false // a link or button named the tab to open
 async function loadApp(id) {
   try { APP = await api('/api/application?id=' + encodeURIComponent(id)) } catch (e) { APP = { id, error: e.message } }
   render(true)
@@ -1457,6 +1744,33 @@ function secCard(s) {
     <div class="afield"><label class="f"><span>Content</span><textarea class="sb" rows="${Math.min(18, Math.max(4, s.body.split('\n').length + 1))}">${esc(s.body)}</textarea></label>${assistBar('markdown')}</div>
     <div class="row"><button type="button" class="btn quiet" data-move="-1">Move up</button><button type="button" class="btn quiet" data-move="1">Move down</button><button type="button" class="btn quiet" data-rmsec>${icon('x', 14)}Remove section</button></div></details>`
 }
+const atsPct = (md) => { const kw = APP?.keywords || [], hay = md.toLowerCase(); return kw.length ? Math.round(kw.filter((k) => mentions(hay, k)).length / kw.length * 100) : null }
+// The ATS card at the top of Tips. Before the full check it shows the live keyword match; after it, the weighed score
+// with what each part earned and what to fix first.
+function atsCard(md, have, miss, pct, was, atsWord) {
+  const R = APP.ats, stale = R && APP.atsFor !== md, tone = (n) => n >= 75 ? 'strong' : n >= 50 ? 'try' : 'weak'
+  const run = (label) => `<div class="row" style="margin-top:14px"><button type="button" class="btn primary" data-atsrun>${icon('target', 16)}${label}</button><span class="meta small grow">One press: saves your edits, rebuilds the PDF, reads it back the way an ATS does, and scores it. No AI.</span></div>`
+  if (!R) return `<section class="ats card pad">${pct === null ? `<div class="rd-top" style="margin:0"><span class="tile">${icon('target', 22)}</span><div><b>ATS check</b><span class="meta small">No keyword list for this job yet, but the PDF can still be read back and checked.</span></div></div>`
+    : `<div class="rd-top" style="margin:0">${pctRing(pct, 64, 'ATS keyword match')}<div><b>ATS keyword match: ${pct}%</b>${was !== null && was !== pct ? `<span class="atswas ${pct > was ? 'strong' : 'weak'}">${pct > was ? 'Up' : 'Down'} from ${was}% on your master resume</span>` : ''}
+        <span class="meta small">${have.length} of ${APP.keywords.length} keywords from the posting are in your resume. ${atsWord}</span></div></div>
+      <p class="meta small" style="margin:10px 0 0">${APP.keywordsBy === 'ai' ? 'Keywords listed by your AI agent when it tailored this resume.' : 'Keywords read from the posting by the free script, no AI.'} This number moves as you edit; nothing here changes your resume.</p>`}
+    ${run('Run the full ATS check')}</section>`
+  return `<section class="ats card pad"><div class="rd-top" style="margin:0">${R.score === null ? `<span class="tile">${icon('target', 22)}</span>` : pctRing(R.score, 64, 'ATS score')}<div><b>ATS score${R.score === null ? '' : `: ${R.score} out of 100`}</b>
+      <span class="meta small">${stale ? '<b class="weak">You have edited since this check. Run it again.</b>' : `Checked ${since(new Date(R.checkedAt).getTime())}. ${R.score >= 75 ? 'Strong: this should pass a keyword filter and parse cleanly.' : R.score >= 50 ? 'Fair: the fixes below would lift it.' : 'Low: start with the first fix below.'}`}</span></div></div>
+    <ul class="atsparts">${R.parts.map((p) => `<li class="${tone(100 * p.got / p.of)}"><div><b>${esc(p.name)}</b><span>${p.got} of ${p.of}</span></div><div class="atsbar"><i style="width:${100 * p.got / p.of}%"></i></div><p>${esc(p.note)}</p></li>`).join('')}</ul>
+    ${R.pdf.read ? '' : `<p class="meta small" style="margin:10px 0 0">${icon('warn', 15, 'try')} The PDF was not read back: ${esc(R.pdf.why || 'it could not be opened')}</p>`}
+    ${R.fixes.length ? `<h4 class="lbl" style="margin:14px 0 6px">Fix first</h4><ol class="atsfix">${R.fixes.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : '<p class="meta small" style="margin:12px 0 0">Nothing to fix. Send it.</p>'}
+    ${run('Run it again')}</section>`
+}
+async function atsRun(btn) {
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Checking…'
+  try {
+    if (dirty) { const text = editorMd(), r = await api('/api/appfile', { id: APP.id, name: 'resume.md', text }); APP.resume = text; APP.pdfPages = r.pages; setDirty(false) } // the check is of the saved resume, so unsaved edits are saved first
+    APP.ats = await api('/api/ats', { id: APP.id }); APP.atsFor = editorMd()
+    toast(APP.ats.score === null ? 'Checked' : `ATS score: ${APP.ats.score} out of 100`)
+  } catch (err) { toast(err.message) }
+  liveUpdate()
+}
 function tipsHtml(j, md) {
   const hay = md.toLowerCase(), have = APP.keywords.filter((k) => mentions(hay, k)), miss = APP.keywords.filter((k) => !have.includes(k))
   const bullets = md.split('\n').filter((l) => l.startsWith('- ')), noNum = bullets.filter((b) => !/\d/.test(b)), long = bullets.filter((b) => b.length > 260)
@@ -1464,16 +1778,24 @@ function tipsHtml(j, md) {
   const top = md.split('## ').slice(0, 2).join(' ').toLowerCase()
   const titleWords = (j.title || '').toLowerCase().split(/[^a-z0-9.+#]+/).filter((w) => w.length > 3 && !['senior', 'staff', 'lead', 'remote', 'engineer', 'developer'].includes(w) && !top.includes(w))
   const open = (j.claims || []).filter((c) => !c.ok).length
+  const heads = (md.match(/^## .*/gm) || []).join('\n').toLowerCase(), std = [['experience', /experience|employment|work history/], ['education', /education/], ['skills', /skills/]].filter(([, re]) => !re.test(heads)).map(([n]) => n)
+  const contact = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i.test(md.split('\n').slice(0, 8).join(' ')), inBullets = bullets.join('\n').toLowerCase(), skillsOnly = have.filter((k) => !mentions(inBullets, k))
   const checks = [
     [pages <= 2, pages <= 2 ? `Length is about ${plural(pages, 'page')}.` : `About ${pages} pages. Cut it to 2: recruiters and ATS previews stop there.`],
     APP.keywords.length ? [miss.length <= APP.keywords.length / 3, `${have.length} of ${APP.keywords.length} keywords from the posting are in your resume.`] : null,
     [!titleWords.length, titleWords.length ? `Your headline and summary do not mention: ${titleWords.join(', ')}. Use the posting's own words where they are true.` : 'Your headline and summary echo the job title.'],
     [noNum.length <= bullets.length / 2, `${noNum.length} of ${bullets.length} bullets have no number. Add a measured result where you have one.`],
     long.length ? [false, `${plural(long.length, 'bullet')} run long. Split or trim, starting with: "${long[0].slice(2, 60)}…"`] : null,
+    // what an applicant tracking system needs to read a resume at all
+    [std.length === 0, std.length ? `No ${std.join(' or ')} heading. ATS parsers look for those exact section names.` : 'Standard section headings: an ATS can find your experience, education and skills.'],
+    [contact, contact ? 'Your email is in the header, where an ATS reads contact details.' : 'No email address in the header. An ATS files a resume by it.'],
+    skillsOnly.length ? [false, `${skillsOnly.slice(0, 4).join(', ')}: only in your skills list. Where you used ${skillsOnly.length > 1 ? 'them' : 'it'} at work, say so in a bullet: keywords in context rank higher.`] : null,
     (j.claims || []).length ? [!open, open ? `${plural(open, 'flagged claim')} still to confirm below.` : 'All flagged claims are confirmed.'] : null,
   ].filter(Boolean)
   const chips = (cls, items) => `<ul class="kw ${cls}">${items.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`
-  return `<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
+  // How many of the posting's keywords the resume holds: what an applicant tracking system's filter looks for first.
+  const pct = atsPct(md), was = j && APP.master ? atsPct(APP.master) : null, atsWord = pct >= 75 ? 'Strong. Most keyword filters will let this through.' : pct >= 50 ? 'Fair. Add the missing ones that are true for you.' : 'Low. A keyword filter may drop this before a person reads it.'
+  return `${atsCard(md, have, miss, pct, was, atsWord)}<section><h2 class="sec">${icon('check', 18)}Checks</h2><ul class="tips card pad">${checks.map(([ok, t]) => `<li>${icon(ok ? 'ok' : 'warn', 20, ok ? 'strong' : 'try')}<span>${esc(t)}</span></li>`).join('')}</ul></section>
     <section><h2 class="sec">${icon('wand', 18)}What to change for this job</h2>
       ${j.tips?.length ? `<ul class="tips card pad">${j.tips.map((t) => `<li>${icon('wand', 20, 'none')}<span>${esc(t)}</span></li>`).join('')}</ul>` : `<p class="hint">No advice yet for this job.</p>`}
       <div class="row" style="margin-top:12px"><button class="btn" data-score="${esc(j.id)}" ${busy('score', j.id)}>${qlabel('score', j.id, j.tips?.length ? 'Refresh advice with AI' : 'Get advice from AI')}</button><span class="meta small">Uses your agent's quota.</span></div></section>
@@ -1527,8 +1849,29 @@ function liveUpdate() {
   }
   refreshMinis(md)
   if ($('tipsPane')) $('tipsPane').innerHTML = tipsHtml(S.jobs.find((x) => x.id === APP.id), md)
+  const tipsTab = document.querySelector('[data-atab=tips]'), pct = APP.ats && APP.atsFor === md && APP.ats.score !== null ? APP.ats.score : atsPct(md) // the score is on the tab too, so it is seen from any section
+  if (tipsTab && pct !== null) tipsTab.innerHTML = `Tips<span class="n ${pct >= 75 ? 'strong' : pct >= 50 ? 'try' : 'weak'}">${pct}%</span>`
   if ($('changesPane')) $('changesPane').innerHTML = changesHtml(md)
 }
+// Tabs done properly for a keyboard and a screen reader: each tab names its panel, the shown tab is the one Tab
+// reaches, and the arrow keys, Home and End move between the tabs of one list.
+function wireTabs(tabs, keyOf, paneOf) {
+  for (const t of tabs) {
+    const k = keyOf(t), pane = paneOf(k), on = t.getAttribute('aria-selected') === 'true'
+    t.id ||= `tab-${k}`; t.tabIndex = on ? 0 : -1
+    if (!pane) continue
+    pane.id ||= `panel-${k}`; pane.setAttribute('role', 'tabpanel'); pane.setAttribute('aria-labelledby', t.id); t.setAttribute('aria-controls', pane.id)
+  }
+}
+document.addEventListener('keydown', (e) => {
+  const t = e.target.closest?.('[role=tab]'), move = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'first', End: 'last' }[e.key]
+  if (!t || !move || e.altKey || e.ctrlKey || e.metaKey) return
+  const all = [...t.closest('[role=tablist]').querySelectorAll('[role=tab]')].filter((x) => x.offsetParent), i = all.indexOf(t)
+  const next = move === 'first' ? all[0] : move === 'last' ? all.at(-1) : all[(i + move + all.length) % all.length]
+  if (!next || next === t) return
+  e.preventDefault(); next.click(); next.focus() // the same tab is found again after its page is drawn
+  document.getElementById(next.id)?.focus()
+})
 function showAtab() {
   const work = document.querySelector('.work'); if (!work) return
   if (!$('edName')) return fitSheet() // tailoring in progress: only the master preview is on the page
@@ -1540,6 +1883,8 @@ function showAtab() {
   document.querySelectorAll('[data-atab]').forEach((el) => el.setAttribute('aria-selected', el.dataset.atab === tab))
   document.querySelectorAll('[data-pview]').forEach((el) => el.setAttribute('aria-selected', el.dataset.pview === pview))
   $('pagewrap').hidden = pview !== 'live'; $('pdfwrap').hidden = pview !== 'pdf'
+  wireTabs(document.querySelectorAll('[data-atab]'), (t) => `work-${t.dataset.atab}`, (k) => document.querySelector(`[data-pane="${k.slice(5)}"]`))
+  wireTabs(document.querySelectorAll('[data-pview]'), (t) => `view-${t.dataset.pview}`, (k) => $(k === 'view-live' ? 'pagewrap' : 'pdfwrap'))
   if (pview === 'pdf' && $('pdfFrame') && !$('pdfFrame').getAttribute('src')) $('pdfFrame').src = $('pdfFrame').dataset.src
   if ($('edName')) liveUpdate(); else fitSheet()
 }
@@ -1626,11 +1971,13 @@ function applyPage(id) {
   const back = isJob ? '<p style="margin:0 0 14px"><a href="#jobs/all">Back to jobs</a></p>' : '<p style="margin:0 0 14px"><a href="#resumes">Back to resumes</a></p>'
   if (!j) return back + empty('That job is not in your list', 'It may have been removed.')
   if (!APP || APP.id !== id) { loadApp(id); return '<p class="hint">Loading…</p>' }
+  if (APP.error) return back + empty('This could not be opened', `${esc(APP.error)}<div class="row" style="margin-top:12px"><button class="btn" data-reload>Try again</button></div>`)
   const tailoring = S.run.running && S.run.action === 'apply' && S.run.arg === id, waiting = qstate('apply', id)
   if (tailoring || !APP.resume) {
     const left = waiting && waiting !== 'now' ? `<div class="card pad"><h2 class="sec">In the queue at #${waiting}</h2><p class="hint" style="margin:0">Your resume for ${esc(j.company)} is waiting its turn. It starts by itself when the runs before it finish; you can leave this page.</p></div>`
       : tailoring
       ? `<div class="card pad"><h2 class="sec">Tailoring your resume for ${esc(j.company)}</h2><p style="margin-top:0">The AI is reading the posting and adapting a copy of your master resume, shown on the right. Its progress is in the bar above; it usually takes 5 to 12 minutes.</p><p class="hint" style="margin:0">When it finishes, this page shows the tailored resume with every change from your master highlighted, and a list of what changed and why.</p></div>`
+      : j.notFit ? empty('Not tailored: this job is set aside', `${esc(j.notFit)}<br><br>Jhunt does not tailor a resume for a job you cannot apply to, or one that scored 3 or less. It is in <a href="#jobs/notfit">Not a fit</a>.`)
       : empty('No resume for this job yet', `${j.scoredBy === 'ai' && j.verdict ? `Last check: ${esc(j.verdict)}<br><br>` : ''}Tailor one from your master resume.<div class="row" style="margin-top:12px"><button class="btn primary" data-apply="${esc(id)}" ${busy('apply', id)}>${qlabel('apply', id, `${icon('wand', 16)}Tailor resume`)}</button></div>`)
     const prep = !tailoring && (['interview', 'offer'].includes(j.status) || APP.prep) ? `<div style="margin-top:30px">${prepHtml(j)}</div>` : ''
     return `${back}<div class="work both"><div class="editpane">${left}${prep}</div>
@@ -1642,7 +1989,7 @@ function applyPage(id) {
   const band = isJob ? '' : `<section class="card mband" aria-label="Your master resume at a glance"><div class="kpis">
       <div><b id="mbPages">–</b><span>Pages, the limit is 2</span></div><div><b id="mbWords">–</b><span>Words</span></div>
       <div><b id="mbBul">–</b><span>Bullets with a number</span></div><div><b id="mbSecs">–</b><span>Sections</span></div></div>
-      <div class="mb-act">${pdf ? `<a class="btn" href="${pdf}" download>${icon('resumes', 16)}Download PDF</a>` : ''}<a class="btn quiet" href="#resumes">${icon('jobs', 16)}Tailored copies</a></div></section>`
+      <div class="mb-act">${pdf ? `<a class="btn" href="${pdf}" download>${icon('download', 16)}Download PDF</a>` : ''}<a class="btn quiet" href="#resumes">${icon('jobs', 16)}Tailored copies</a></div></section>`
   return `${back}${band}${galleryHtml(APP.resume, !isJob)}
     <div class="tabs ${isJob ? '' : 'mtabs'}" role="tablist" aria-label="Workspace" style="margin-bottom:18px">${[['preview', 'Preview'], ['edit', 'Edit'], ...(isJob ? [['changes', 'Changes'], ['tips', 'Tips'], ['post', 'Job post'], ['send', 'Apply'], ['prep', 'Interview']] : [])].map(([k, l]) => `<button type="button" role="tab" data-atab="${k}">${l}</button>`).join('')}</div>
     <div class="work">
@@ -1666,7 +2013,7 @@ function applyPage(id) {
         <div data-pane="send" hidden><ol class="kit card pad">
           <li><b>Open the posting</b>${url ? `<a class="btn" target="_blank" rel="noopener" href="${esc(url)}">${icon('open', 16)}Open posting</a>` : 'No link saved for this job.'}</li>
           <li><b>Quick copy</b><div class="row" style="margin:-2px 0 12px"><span class="hint small grow" style="margin:0">Click a detail to copy it. Links copy with https://, so form fields accept them.</span>${details().length ? `<button type="button" class="btn quiet" data-copyall>${icon('copy', 16)}Copy all</button>` : ''}</div><div class="chips">${detailChips()}</div></li>
-          <li><b>Attach your resume</b>${pdf ? `<a class="btn" href="${pdf}" download>Download PDF</a>` : 'Save the resume to build the PDF first.'}</li>
+          <li><b>Attach your resume</b>${pdf ? `<a class="btn" href="${pdf}" download>${icon('download', 16)}Download PDF</a>` : 'Save the resume to build the PDF first.'}</li>
           <li><b>Cover letter</b>${afield(`<textarea id="coverText" rows="9" aria-label="Cover letter" placeholder="No cover letter yet. Write one here, or tailor the job again to have one drafted.">${esc(APP.cover)}</textarea>`, 'letter')}
             <div class="row" style="margin-top:10px"><button class="btn" data-copy="coverText">Copy</button><button class="btn" data-humanize ${APP.cover ? '' : 'disabled'}>${icon('wand', 16)}Make it sound like me</button><button class="btn" data-coverundo hidden>Undo rewrite</button><button class="btn" data-savecover="${esc(id)}">Save cover letter</button></div></li>
           <li><b>Questions on the form</b><div class="askbox">
@@ -1751,9 +2098,9 @@ function fitPay() {
       <div class="fp-y lane-l">Pay not stated</div><div class="fp-lane" style="height:${rows * 17 + 14}px">${lane}</div>
       <div></div><div class="fp-x">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((f) => `<span style="left:${x(f)}%">${f}</span>`).join('')}</div>
       <div></div><div class="axl">Fit score</div></div>
-      <p class="hint" style="margin:12px 0 0">${priced.length} of ${plural(js.length, 'open job')} state their pay; a line shows the range. Click a dot to open the job.</p>
+      <p class="hint" style="margin:12px 0 0">${priced.length} of ${plural(js.length, 'open job')} state their pay; a line shows the range. Click a dot to open the job, or use the table below.</p>
       <details><summary>Show as a table</summary><table class="odds" style="margin-top:10px"><tr><th>Job</th><th>Fit</th><th>Pay a year</th><th>Status</th></tr>${[...js].sort((a, b) => b.fit - a.fit).map((j) => { const p = payOf(j.salary)
-        return `<tr><td>${esc(j.company)}</td><td>${j.fit}${byKeywords(j) ? '?' : ''}</td><td>${p ? `${kfmt(p[0])}${p[1] > p[0] ? `–${kfmt(p[1])}` : ''}` : 'Not stated'}</td><td>${LABEL[j.status]}</td></tr>` }).join('')}</table></details></section>`
+        return `<tr><td><a href="#jobs/all" data-goto="${esc(j.id)}">${esc(j.company)}, ${esc(j.title)}</a></td><td>${j.fit}${byKeywords(j) ? '?' : ''}</td><td>${p ? `${kfmt(p[0])}${p[1] > p[0] ? `–${kfmt(p[1])}` : ''}` : 'Not stated'}</td><td>${LABEL[j.status]}</td></tr>` }).join('')}</table></details></section>`
 }
 
 const openSkills = new Set()
@@ -1797,7 +2144,9 @@ function ages() {
   return `<section class="viz card pad"><h2 class="sec">${icon('clock', 18)}How old your open jobs are</h2>
     <div class="age" style="height:${h}px" role="group" aria-label="Open jobs by days since posted"><div class="old" style="left:${14 / max * 100}%"><span>Over two weeks</span></div>${dots}</div>
       <div class="age-x">${ticks.map((d) => `<span style="left:${d / max * 100}%">${d ? `${d / 7} week${d > 7 ? 's' : ''}` : 'Today'}</span>`).join('')}</div>
-      <p class="hint" style="margin:12px 0 0">${stale.length ? `${plural(stale.length, 'strong fit')} posted over two weeks ago: ${stale.map(([j]) => esc(j.company)).join(', ')}. Apply soon or skip ${stale.length === 1 ? 'it' : 'them'}; older postings fill up and close.` : 'Your strong fits were all posted in the last two weeks.'}</p></section>`
+      <p class="hint" style="margin:12px 0 0">${stale.length ? `${plural(stale.length, 'strong fit')} posted over two weeks ago: ${stale.map(([j]) => esc(j.company)).join(', ')}. Apply soon or skip ${stale.length === 1 ? 'it' : 'them'}; older postings fill up and close.` : 'Your strong fits were all posted in the last two weeks.'}</p>
+      <details><summary>Show as a table</summary><table class="odds" style="margin-top:10px"><tr><th>Job</th><th>Fit</th><th>Posted</th></tr>${[...js].sort((a, b) => a[1] - b[1]).map(([j, d]) =>
+        `<tr><td><a href="#jobs/all" data-goto="${esc(j.id)}">${esc(j.company)}, ${esc(j.title)}</a></td><td>${j.fit}${byKeywords(j) ? '?' : ''}</td><td>${d === 0 ? 'Today' : d === 1 ? 'Yesterday' : `${d} days ago`}</td></tr>`).join('')}</table></details></section>`
 }
 
 const goal = () => { try { return Math.min(30, Math.max(1, Number(localStorage.getItem('weeklyGoal')) || 5)) } catch { return 5 } }
@@ -1832,9 +2181,12 @@ function weekGoal() {
 const vtip = Object.assign(document.createElement('div'), { id: 'vtip', hidden: true })
 vtip.setAttribute('role', 'tooltip')
 document.body.append(vtip)
+let tipGoing // the tip does not vanish the instant the pointer leaves its dot: there is time to move onto the tip itself
 function showTip(e) {
+  if (vtip.contains(e.target)) return clearTimeout(tipGoing) // the pointer is on the tip: it stays
   const el = e.target.closest?.('[data-tip]')
-  if (!el) { vtip.hidden = true; return }
+  clearTimeout(tipGoing)
+  if (!el) { tipGoing = setTimeout(() => { vtip.hidden = true }, 250); return }
   vtip.innerHTML = el.dataset.tip
   vtip.hidden = false
   const r = el.getBoundingClientRect(), w = vtip.offsetWidth, h = vtip.offsetHeight
@@ -1842,6 +2194,7 @@ function showTip(e) {
   vtip.style.top = `${r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8}px`
 }
 document.addEventListener('pointerover', showTip)
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !vtip.hidden) vtip.hidden = true })
 document.addEventListener('focusin', showTip)
 document.addEventListener('focusout', () => { vtip.hidden = true })
 addEventListener('scroll', () => { vtip.hidden = true }, true)
@@ -1977,7 +2330,7 @@ function aiPage() {
   </div>`
 }
 // ---- Needs you: everything waiting on you, most urgent first. Upkeep (profile gaps, old postings) is kept to one line.
-// Tier: 1 interview, 2 an AI change to review (it blocks sending), 3 ready to send, 4 follow up, oldest first.
+// Tier: 1 interview, 2 an AI change to review (it blocks sending), 3 ready to apply, 4 follow up, oldest first.
 function needs() {
   const out = [], go = (label, href, tab, primary, attrs = '') => ({ label, href, tab, primary, attrs }), act = (label, attrs, primary) => ({ label, attrs, primary })
   for (const j of S.jobs) {
@@ -1995,8 +2348,9 @@ function needs() {
       out.push({ tier: 3, ic: 'send', title: `Send your application to ${j.company}`, ctx: `${j.title}. ${open ? `${plural(open, 'claim')} to confirm first.` : 'Resume and cover letter are ready.'}`,
         acts: [go('Open the application', `#apply/${id}`, 'send', true), act('Mark applied', `data-applied="${id}"`)] })
     }
-    if (j.status === 'applied' && j.appliedAt && daysAgo(j.appliedAt) >= 7)
-      out.push({ tier: 4, age: daysAgo(j.appliedAt), ic: 'bell', title: `Follow up with ${j.company}`, ctx: `${j.title}. Applied ${daysAgo(j.appliedAt)} days ago, no reply yet.`, acts: [go('Open the job', '#jobs/applied', null, true, `data-goto="${id}"`)] })
+    if (j.status === 'applied' && j.appliedAt && quietDays(j) >= 7)
+      out.push({ tier: 4, age: daysAgo(j.appliedAt), ic: 'bell', title: `Follow up with ${j.company}`, ctx: `${j.title}. Applied ${daysAgo(j.appliedAt)} days ago${j.followedUpAt ? `, followed up ${sinceDay(j.followedUpAt)}` : ''}, no reply yet.`,
+        acts: [act('Write a follow-up', `data-followup="${id}"`, true), go('Open the job', '#jobs/applied', null, false, `data-goto="${id}"`)] })
   }
   if (S.master?.pending) out.push({ tier: 2, ic: 'resumes', title: 'Review the change to your master resume', ctx: 'Every new tailored resume starts from it, so check it before the next one.', acts: [go('Review the change', '#master', 'edit', true), act('Keep it', 'data-nukeep="master"')] })
   return out.sort((a, b) => a.tier - b.tier || (b.age || 0) - (a.age || 0))
@@ -2028,21 +2382,54 @@ function needsYou() {
 // It runs on the job site, reads the title, company, location and text (a selection wins over the page),
 // and opens this dashboard with the job after #save=. A fragment never leaves your computer.
 function grabJob(D) {
-  const q = (sel) => { for (const s of sel.split('|')) { const e = document.querySelector(s); if (e && e.innerText.trim()) return e.innerText.trim() } return '' }
-  const tx = (h) => String(h || '').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|li|h\d|ul|ol)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+  // html: keep the list marks of a posting ("- TypeScript"), which the plain text of a page drops; the script check reads requirements by them
+  const q = (sel, html) => { for (const s of sel.split('|')) { const e = document.querySelector(s); if (e && e.innerText.trim()) return html ? tx(e.innerHTML) : e.innerText.trim() } return '' }
+  const tx = (h) => String(h || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|li|h\d|ul|ol)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim()
   let ld = null
   for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
     try { const d = JSON.parse(s.textContent); ld = [d].flat().flatMap((x) => (x && x['@graph']) || [x]).find((x) => x && /JobPosting/.test(x['@type'])) || ld } catch (e) {}
   }
+  // The posting's text when no part of the page is recognised by name. First the block under a heading such as
+  // "About the job"; failing that, the block of the page that is most plain reading text and least links and buttons.
+  const prose = () => {
+    const head = [...document.querySelectorAll('h1, h2, h3, h4, strong')].find((e) => /^(about the (job|role|position)|job description|full job description|about this (job|role)|the role|description|what you.ll do|responsibilities)$/i.test(e.textContent.trim()))
+    const busy = (e) => e.querySelectorAll('a, button, input, img, svg, nav, header, footer, form').length // links and controls: what a posting's own text has few of
+    for (let e = head && head.parentElement, i = 0; e && i < 5 && busy(e) * 60 < e.textContent.length; e = e.parentElement, i++) if (e.textContent.length > 300 && e.textContent.length < 30000) return tx(e.innerHTML)
+    // Each paragraph and list item adds its length to the few blocks around it; the block with the most reading
+    // text for its links and buttons is the posting. Only paragraphs are walked, so this stays quick on a heavy page.
+    const sum = new Map()
+    for (const m of new Set([...document.querySelectorAll('p, li'), ...[...document.querySelectorAll('br')].map((x) => x.parentElement)])) {
+      const n = m ? m.textContent.length : 0
+      if (n < 20) continue
+      for (let e = m.parentElement, i = 0; e && i < 4 && e !== document.body && e !== document.documentElement; e = e.parentElement, i++) sum.set(e, (sum.get(e) || 0) + n)
+    }
+    let best = null, top = 0
+    for (const [e, n] of sum) { const score = n < 300 || e.textContent.length > 30000 ? 0 : n / (1 + busy(e) * 60); if (score > top) { top = score; best = e } }
+    return best ? tx(best.innerHTML) : ''
+  }
   const sel = String(getSelection()).trim(), h = location.hostname, sp = new URLSearchParams(location.search)
+  // Job sites rename the parts of their pages often. What a page calls itself changes far less: "Title | Company | LinkedIn",
+  // "Company hiring Title in Place", "Title at Company". That is the fallback when no part of the page is recognised.
+  const named = (() => {
+    for (const raw of [(document.querySelector('meta[property="og:title"]') || {}).content, document.title]) {
+      const t = String(raw || '').replace(/^\(\d+\+?\)\s*/, '').trim(), parts = t.split(' | ').map((x) => x.trim())
+      let m
+      if (parts.length >= 3 && /linkedin/i.test(parts[parts.length - 1])) return [parts[0], parts[1]]
+      if ((m = t.match(/^(.+?) hiring (.+?)(?: in .+?)?(?: [|\-\u2013] .+)?$/))) return [m[2], m[1]]
+      if ((m = t.match(/^(.+?) (?:at|@) (.+?)(?: [|\-\u2013\u00b7] .+)?$/))) return [m[1], m[2]]
+    }
+    return ['', '']
+  })()
   const job = {
-    title: q('.job-details-jobs-unified-top-card__job-title|.jobs-unified-top-card__job-title|.top-card-layout__title|[data-testid="jobsearch-JobInfoHeader-title"]|.jobsearch-JobInfoHeader-title') || (ld && ld.title) || q('h1') || document.title,
-    company: q('.job-details-jobs-unified-top-card__company-name|.jobs-unified-top-card__company-name|.topcard__org-name-link|[data-testid="inlineHeader-companyName"]|[data-company-name]') || (ld && ld.hiringOrganization && ld.hiringOrganization.name) || '',
+    title: q('.job-details-jobs-unified-top-card__job-title|.jobs-unified-top-card__job-title|.top-card-layout__title|[data-testid="jobsearch-JobInfoHeader-title"]|.jobsearch-JobInfoHeader-title') || (ld && ld.title) || named[0] || q('h1') || document.title,
+    company: q('.job-details-jobs-unified-top-card__company-name|.jobs-unified-top-card__company-name|.topcard__org-name-link|[data-testid="inlineHeader-companyName"]|[data-company-name]') || (ld && ld.hiringOrganization && ld.hiringOrganization.name) || named[1]
+      || q('[class*="top-card"] a[href*="/company/"]|[class*="jobs-details"] a[href*="/company/"]|main a[href*="/company/"]|[itemprop="hiringOrganization"]|[data-testid*="company" i]|[class*="company-name" i]|[class*="companyName"]|[class*="company_name" i]|[class*="employer-name" i]'),
     location: q('.job-details-jobs-unified-top-card__primary-description-container .tvm__text|.job-details-jobs-unified-top-card__bullet|.topcard__flavor--bullet|[data-testid="inlineHeader-companyLocation"]|[data-testid="job-location"]')
       || (ld ? [ld.jobLocationType === 'TELECOMMUTE' ? 'Remote' : ld.jobLocationType, ...[ld.applicantLocationRequirements].flat().map((x) => x && (x.name || x)),
         ...[ld.jobLocation].flat().map((l) => l && l.address && l.address.addressCountry && (l.address.addressCountry.name || l.address.addressCountry))].filter((x) => typeof x === 'string' && x).join(', ') : ''),
-    description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text') || tx(ld && ld.description),
+    description: sel.length > 200 ? sel : q('#job-details|.jobs-description__content|.jobs-box__html-content|.show-more-less-html__markup|#jobDescriptionText|.description__text', 1) || tx(ld && ld.description)
+      || q('[class*="jobs-description" i]|[class*="job-description" i]|[class*="jobDescription"]|[id*="job-description" i]|[data-testid*="description" i]', 1) || prose(),
     posted: (ld && ld.datePosted) || '', url: location.href,
   }
   const li = location.href.match(/currentJobId=(\d+)|\/jobs\/view\/(\d+)/)
@@ -2051,7 +2438,7 @@ function grabJob(D) {
   window.open(D + '/#save=' + encodeURIComponent(JSON.stringify(job)), '_blank')
 }
 const bookmarklet = () => 'javascript:' + encodeURIComponent(`(${grabJob})(${JSON.stringify(location.origin)})`)
-let pendingSave = null
+let pendingSave = null, tailorSaved = false // the job waiting in the Add dialog; whether its resume is tailored once it is added
 function takeSave() { // the bookmark opens this page with the job after #save=; check it in a dialog, never add it silently
   if (!location.hash.startsWith('#save=')) return false
   let j = null
@@ -2060,6 +2447,7 @@ function takeSave() { // the bookmark opens this page with the job after #save=;
   lastHash = location.hash
   if (!j || typeof j !== 'object') { toast('That saved job could not be read. Click the bookmark again on the job page.'); return true }
   const v = (k, n) => String(j[k] || '').slice(0, n).trim()
+  tailorSaved = false
   pendingSave = { url: v('url', 1000), posted: v('posted', 30) }
   $('svTitle').value = v('title', 200); $('svCompany').value = v('company', 120); $('svLocation').value = v('location', 200); $('svText').value = v('description', 40000)
   let host = ''
@@ -2073,12 +2461,54 @@ $('saveForm').addEventListener('submit', async (e) => {
   try {
     const r = await api('/api/addjob', { title: $('svTitle').value, company: $('svCompany').value, location: $('svLocation').value, description: $('svText').value, ...pendingSave })
     $('saveDlg').close()
-    toast(r.existed ? 'That job is already in your list.' : 'Added. The free script check is reading it now.')
-    location.hash = '#jobs/all'
-    await refresh(true)
-    goto(r.id)
+    await showAdded(r, tailorSaved)
   } catch (err) { toast(err.message) }
 })
+// A job you brought yourself is shown where it now sits in your list, before anything else happens to it.
+async function showAdded(r, tailor) {
+  await refresh(true)
+  const j = S.jobs.find((x) => x.id === r.id), tab = j && TABS.some(([k]) => k === j.status) && !j.notFit ? j.status : 'all'
+  location.hash = `#jobs/${tab}`
+  render(true); goto(r.id)
+  if (tailor && j && !hasResume(j)) return start('apply', r.id).then((ok) => { if (ok) toast(`${r.existed ? 'Already in your list' : 'Added to your list'}. Tailoring its resume now: it moves to Ready to apply when done.`) })
+  toast(r.existed ? 'That job is already in your list.' : 'Added. The free script check is reading it now.')
+}
+// A pasted link: the server reads the page and lists the job at once. A site that will not be read (LinkedIn and
+// Indeed often will not) gets the same dialog as the bookmark, for you to fill in what the page hid.
+async function addLink(url, btn) {
+  btn.disabled = true
+  try {
+    const r = await api('/api/addlink', { url })
+    $('addUrl').value = ''
+    if (!r.needs) return await showAdded(r, true)
+    let host = ''
+    try { host = new URL(url).hostname.replace(/^www\./, '') } catch {}
+    tailorSaved = true; pendingSave = { url, posted: r.posted || '' }
+    $('svTitle').value = r.title || ''; $('svCompany').value = r.company || ''; $('svLocation').value = r.location || ''; $('svText').value = r.description || ''
+    $('saveHint').textContent = `${host || 'That site'} did not let Jhunt read the page. Type the job title and company, and paste the posting's text if you can: the job is added and its resume tailored. Next time, the Save to Jhunt bookmark fills this in for you.`
+    $('saveDlg').showModal(); $('svTitle').focus()
+  } catch (err) { toast(err.message) } finally { btn.disabled = false }
+}
+async function followupDo(what, btn) {
+  const j = S.jobs.find((x) => x.id === FU?.id), text = $('fuText').value; if (!j) return
+  const [, subject = `Following up on my ${j.title} application`, body = text] = text.match(/^Subject:\s*(.*)\n+([\s\S]*)$/) || []
+  if (what === 'copy') return navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Could not copy. Select the text and copy it by hand.'))
+  if (what === 'mail') { location.href = `mailto:${encodeURIComponent(FU.to?.email || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.trim())}`; return }
+  if (what === 'sent') return api('/api/job', { id: j.id, followedUp: true }).then(() => { $('fuDlg').close(); toast(`Noted. Jhunt reminds you again in a week if ${j.company} stays quiet.`); refresh(true) }, (err) => toast(err.message))
+  if (what === 'ai') {
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Writing…'
+    try { $('fuText').value = (await api('/api/answer', { mode: 'followup', id: j.id, to: FU.to?.name || '' })).text } catch (err) { toast(err.message) }
+    btn.disabled = false; btn.textContent = 'Write it with AI'
+  }
+}
+// ---- Profile > Backup and export: your data in the formats other tools read. Every one is a download.
+const EXPORTS = [['backup.tar.gz', 'archive', 'Full backup', 'Everything: the database, every resume, cover letter and PDF. This is the one to keep, and the one that can be put back.', 'Download backup'],
+  ['jobs.csv', 'table', 'Jobs as a spreadsheet', 'One row per job with its status, dates, fit, pay, link, notes and contacts. Opens in Excel, Numbers and Google Sheets.', 'Download CSV'],
+  ['data.json', 'braces', 'Everything as JSON', 'Jobs, profile, documents and history as one plain file, for your own scripts or another tool.', 'Download JSON'],
+  ['jhunt.db', 'database', 'The SQLite database', 'One consistent copy of the database file, to query with any SQLite tool.', 'Download database']]
+const backupHtml = () => `<p class="hint">Your data is yours: take it out whenever you like. Nothing here changes anything, and a saved API key is never in a download.</p>
+  <div class="docs">${EXPORTS.map(([file, ic, t, d, b]) => `<article class="doc card"><header><div class="tile">${icon(ic, 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><a class="btn" href="/api/export/${file}" download>${icon('download', 16)}${b}</a></div></article>`).join('')}</div>
+  <p class="hint" style="margin-top:18px"><b>To put a full backup back:</b> stop Jhunt, then in its folder run <code>npm run restore -- path/to/jhunt-backup.tar.gz</code> and start it again. The data you had is moved aside, not deleted.</p>`
 // ---- Profile > Sources
 const COST = { free: ['ok', 'Free'], extras: ['dot', 'Free, paid extras'], paid: ['warn', 'Paid to apply'] }
 const KIND = { fetch: 'Free fetch: read every day, no AI', bookmark: 'Save to Jhunt bookmark, and the AI search', ai: 'AI search only' }
@@ -2181,14 +2611,33 @@ function passes(j, skip) { // skip: one filter to ignore, so a chip can count wh
 const SORTS = { fit: (a, b) => (b.fit ?? -1) - (a.fit ?? -1), new: (a, b) => String(b.posted || '').localeCompare(String(a.posted || '')),
   pay: (a, b) => (payOf(b.salary)?.[1] ?? -1) - (payOf(a.salary)?.[1] ?? -1), found: (a, b) => String(b.found || '').localeCompare(String(a.found || '')) }
 function jobsBody(tab) { // the part that redraws when a filter changes; the filter controls themselves stay put
-  const inTabJobs = S.jobs.filter((j) => inTab(j, tab)), shown = inTabJobs.filter((j) => passes(j)).sort(SORTS[jf.sort] || SORTS.fit)
+  if (jview === 'board') tab = 'all' // the board's columns are the stages
+  // A remembered filter for a role or a source that no job has any more would hide every job, with nothing on the
+  // page to show why: its menu no longer lists it. Such a filter is dropped.
+  if (jf.cat && !cats().some(([k]) => k === jf.cat)) { jf.cat = ''; saveJf() }
+  if (jf.source && !S.jobs.some((j) => (j.source || 'Added by hand') === jf.source)) { jf.source = ''; saveJf() }
+  const inTabJobs = S.jobs.filter((j) => inTab(j, tab) || jview === 'board'), shown = inTabJobs.filter((j) => passes(j)).sort(SORTS[jf.sort] || SORTS.fit)
   const chips = cats().map(([k, l]) => [k, l, inTabJobs.filter((j) => passes(j, 'cat') && catsOf(j).includes(k)).length]).filter(([k, , n]) => n || jf.cat === k)
   const any = Object.entries(JF0).some(([k, v]) => k !== 'sort' && jf[k] !== v)
   return { chips: !cats().length ? '' : `<button type="button" class="jcat" data-jcat="" aria-pressed="${!jf.cat}">All roles<span class="n">${inTabJobs.filter((j) => passes(j, 'cat')).length}</span></button>${chips.map(([k, l, n]) =>
       `<button type="button" class="jcat" data-jcat="${esc(k)}" aria-pressed="${jf.cat === k}">${esc(l)}<span class="n">${n}</span></button>`).join('')}`,
     count: `${shown.length === inTabJobs.length ? plural(shown.length, 'job') : `${shown.length} of ${plural(inTabJobs.length, 'job')}`}${any ? ' <button type="button" class="btn quiet" data-jclear>Clear filters</button>' : ''}`,
-    list: shown.length ? (tab === 'notfit' ? '<p class="hint" style="margin:0 0 16px">Set aside automatically: a read of the posting found you cannot apply, the posting closed, or AI scored the fit 3 or less. Each one says why. Put one back if the check got it wrong.</p>' : '') + shown.map((j) => jobCard(j, shown.length <= 3)).join('')
+    list: jview === 'board' && S.jobs.length ? boardHtml(shown) : shown.length ? (tab === 'notfit' ? '<p class="hint" style="margin:0 0 16px">Set aside automatically: a read of the posting found you cannot apply, the posting closed, or AI scored the fit 3 or less. Each one says why. Put one back if the check got it wrong.</p>' : '') + shown.map((j) => jobCard(j, shown.length <= 3)).join('')
       : empty(S.jobs.length ? 'No jobs match these filters' : 'No jobs yet', S.jobs.length ? (any ? 'Loosen a filter, or press Clear filters.' : 'Pick another list above.') : 'Press Fetch new jobs. It pulls fresh postings from the job boards, filters out the ones that do not fit you, and ranks the rest.') }
+}
+// ---- Board: the same jobs as columns, one per stage. Drag a card to move it, or use its menu.
+const BOARD = ['recommended', 'ready', 'applied', 'interview', 'offer', 'rejected'], BOARD_MAX = 25
+let jview = (() => { try { return localStorage.getItem('jobsView') === 'board' ? 'board' : 'list' } catch { return 'list' } })()
+function boardHtml(jobs) {
+  const card = (j) => `<article class="kcard card" draggable="true" data-kid="${esc(j.id)}" id="job-${esc(j.id)}">
+    <a href="#apply/${esc(j.id)}"><b>${esc(j.title)}</b></a><div class="meta small">${esc(j.company)}${typeof j.fit === 'number' ? ` <span class="kfit ${byKeywords(j) ? 'none' : fitClass(j.fit)}">${j.fit}/10</span>` : ''}</div>
+    ${j.status === 'applied' && j.appliedAt ? `<div class="meta small">Applied ${sinceDay(j.appliedAt)}${quietDays(j) >= 7 ? ` <button type="button" class="linkish" data-followup="${esc(j.id)}">Follow up</button>` : ''}</div>` : ''}
+    <select data-status="${esc(j.id)}" aria-label="Move ${esc(j.title)} at ${esc(j.company)}">${S.statuses.map((s) => `<option value="${s}" data-icon="${STATUS_ICON[s] || 'dot'}" ${s === j.status ? 'selected' : ''}>${LABEL[s] || s}</option>`).join('')}</select></article>`
+  const col = (s) => { const list = jobs.filter((j) => j.status === s && !j.notFit).sort(SORTS[jf.sort] || SORTS.fit)
+    return `<section class="kcol" data-kcol="${s}" aria-label="${LABEL[s]}"><h3>${icon(STATUS_ICON[s], 16)}${LABEL[s]}<span class="n">${list.length}</span></h3>
+      ${list.slice(0, BOARD_MAX).map(card).join('') || '<p class="kempty">Nothing here yet</p>'}${list.length > BOARD_MAX ? `<a class="kmore" href="#jobs/${s}" data-jview="list">${list.length - BOARD_MAX} more in the list</a>` : ''}</section>` }
+  const away = jobs.filter((j) => j.status === 'skipped' || j.notFit).length
+  return `<div class="kanban" role="group" aria-label="Jobs by stage">${BOARD.map(col).join('')}</div>${away ? `<p class="hint">${plural(away, 'job')} you skipped or that ${away === 1 ? 'was' : 'were'} set aside ${away === 1 ? 'is' : 'are'} in the list view, under Closed and Not a fit.</p>` : ''}`
 }
 function drawJobs() {
   const b = jobsBody(route()[1])
@@ -2412,7 +2861,8 @@ const pages = {
     const sources = [...new Set(S.jobs.map((j) => j.source || 'Added by hand'))].sort()
     const sel = (key, opts, label = opts[0][1]) => `<select data-jf="${key}" data-icon="${FILTER_ICON[key]}" aria-label="${esc(label)}" class="${jf[key] && key !== 'sort' ? 'on' : ''}">${opts.map(([v, l, ic]) => `<option value="${esc(v)}" ${ic ? `data-icon="${ic}"` : ''} ${String(jf[key]) === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
     const nOn = Object.entries(JF0).filter(([k, v]) => !['q', 'cat', 'sort'].includes(k) && jf[k] !== v).length, nMore = MORE.filter((k) => jf[k]).length
-    return `<div class="bar"><div class="tabs" role="navigation" aria-label="Jobs by status">${TABS.map(([k, l]) => `<a href="#jobs/${k}" ${k === tab ? 'aria-current="true"' : ''}>${icon(TAB_ICON[k], 15)}${l}<span class="n">${count(k)}</span></a>`).join('')}</div>
+    const views = `<div class="tabs viewsw" role="group" aria-label="View">${[['list', 'list', 'List'], ['board', 'board', 'Board']].map(([k, ic, l]) => `<button type="button" data-jview="${k}" aria-pressed="${jview === k}">${icon(ic, 15)}${l}</button>`).join('')}</div>`
+    return `<div class="bar">${views}<div class="tabs" role="navigation" aria-label="Jobs by status" ${jview === 'board' ? 'hidden' : ''}>${TABS.map(([k, l]) => `<a href="#jobs/${k}" ${k === tab ? 'aria-current="true"' : ''}>${icon(TAB_ICON[k], 15)}${l}<span class="n">${count(k)}</span></a>`).join('')}</div>
         <span class="row" style="margin-left:auto">${['all', 'recommended'].includes(tab) ? checkAll() + scoreTop() : ''}${can || S.clean.undo ? `<button class="btn" data-clean>${icon('broom', 16)}Clean up</button>` : ''}</span></div>
       <section class="deck card" aria-label="Narrow this list">
       <div class="deckrow"><div class="jcats" id="jcats" role="group" aria-label="Role">${b.chips}</div>
@@ -2424,12 +2874,15 @@ const pages = {
           <button type="button" class="btn quiet jmore" data-jmore aria-expanded="${jfMore || !!nMore}">${jfMore || nMore ? 'Fewer filters' : 'More filters'}${nMore ? ` (${nMore})` : ''}</button></div>
         <div class="jsel jsel2">${JSELS.filter(([k]) => MORE.includes(k)).map(([k, opts]) => sel(k, opts)).join('')}${sel('source', [['', 'Source'], ...sources.map((x) => [x, x])])}</div>
         <span class="jsort">${sel('sort', [['fit', 'Best fit first'], ['new', 'Newest posted first'], ['pay', 'Highest pay first'], ['found', 'Recently found first']], 'Sort')}</span></div></section>
+      <h2 class="sr">${jview === 'board' ? 'Jobs by stage' : `Jobs: ${TABS.find(([k]) => k === tab)?.[1] || 'All'}`}</h2>
       <div id="jobList">${b.list}</div>
       <div class="stack" style="margin-top:30px">
         <section><h2 class="sec">${icon('plus', 18)}Found a job yourself?</h2>
-          <form class="row" id="addForm"><input class="grow" id="addUrl" type="url" placeholder="Paste the link to the posting" aria-label="Job link" required><button class="btn">${icon('wand', 16)}Tailor resume for this link</button></form>
+          <form class="row" id="addForm"><input class="grow" id="addUrl" type="url" placeholder="Paste the link to the posting" aria-label="Job link" required><button class="btn">${icon('wand', 16)}Add and tailor a resume</button></form>
+          <div class="saver"><button type="button" class="btn primary" data-extdlg>${icon('puzzle', 16)}Get the browser extension</button>
+            <div><p><b>Best: the Jhunt button on LinkedIn, Indeed and other job sites.</b> It puts a Save to Jhunt button on the job you are reading, then shows its fit score and tailors its resume from there. For Chrome, Edge, Brave and Arc.</p></div></div>
           <div class="saver"><a class="btn" href="${esc(bookmarklet())}" data-bm title="Drag this to your bookmarks bar">${icon('plus', 16)}Save to Jhunt</a>
-            <div><p><b>For LinkedIn, Indeed and any other job page.</b> Drag this button to your browser's bookmarks bar once.</p>
+            <div><p><b>Or a bookmark, for any browser.</b> Nothing to install: drag this button to your bookmarks bar once.</p>
               <ol><li>Open a job on LinkedIn or Indeed. On LinkedIn, filter by your location, or by Remote, to see roles open to you.</li>
                 <li>Click the bookmark. The job opens here with its full text, for you to check and add.</li>
                 <li>The free script check scores it, and tailoring works too, even where the page needs your login.</li></ol></div></div></section>
@@ -2450,7 +2903,7 @@ const pages = {
         <div class="row">${S.archive.map((f) => `<a class="btn" target="_blank" href="/archive/${encodeURIComponent(f)}">${icon('resumes', 16)}${esc(f)}</a>`).join('')}</div></section>` : ''}</div>`
   },
   profile() {
-    const tabs = [...PROFILE.map(([k, t]) => [k, t]), ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['docs', 'Documents']]
+    const tabs = [...PROFILE.map(([k, t]) => [k, t]), ['github', 'GitHub'], ['linkedin', 'LinkedIn'], ['docs', 'Documents'], ['backup', 'Backup and export']]
     tabs.splice(tabs.findIndex(([k]) => k === 'search') + 1, 0, ['sources', 'Sources'])
     const label = Object.fromEntries(tabs)
     return `${profileHead()}<div class="pgrid"><nav class="prail card" id="ptabs" aria-label="Profile sections">${PGROUPS.map(([g, keys]) => `<div class="pgroup" role="tablist" aria-label="${g}"><p>${g}</p>${keys.filter((k) => label[k]).map((k) => { const [c, todo] = pcount(k)
@@ -2463,7 +2916,8 @@ const pages = {
       <section class="psec" data-sec="github" hidden>${githubHtml()}</section>
       <section class="psec" data-sec="linkedin" hidden>${linkedinHtml()}</section>
       <section class="psec" data-sec="docs" hidden><p class="hint">Longer text files the agents also read.</p>
-        <div class="docs">${Object.entries(DOCS).map(([k, [t, d]]) => `<article class="doc card"><header><div class="tile">${icon(k === 'preferences' ? 'search' : 'resumes', 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><button class="btn" data-edit="${k}">Edit ${t.toLowerCase()}</button></div></article>`).join('')}</div></section></div></div>`
+        <div class="docs">${Object.entries(DOCS).map(([k, [t, d]]) => `<article class="doc card"><header><div class="tile">${icon(k === 'preferences' ? 'search' : 'resumes', 22)}</div><h3>${t}</h3></header><div class="meta small">${d}</div><div class="row"><button class="btn" data-edit="${k}">Edit ${t.toLowerCase()}</button></div></article>`).join('')}</div></section>
+      <section class="psec" data-sec="backup" hidden>${backupHtml()}</section></div></div>`
   },
   history: historyPage,
   ai: aiPage,
@@ -2481,6 +2935,7 @@ function stepText(r) {
   const last = [...(r.log || [])].reverse().find((l) => l.trim())
   if (!r.running && r.code && (r.log || []).some((l) => /failed to authenticate|oauth|not logged in|please run \/login/i.test(l)))
     return `Your ${AGENT_NAMES[r.agent] || 'AI agent'} sign-in has expired. Open Terminal, ${(AGENT_INFO[r.agent] || AGENT_INFO.claude).signin}, then press the button again.`
+  if (!r.running && !r.code && r.action === 'apply') { const t = tailored(S.jobs.find((j) => j.id === r.arg)); if (!t.made) return t.say }
   if (!r.running) return r.code ? (last || 'It stopped before finishing.') : r.agent === 'script' ? (last || 'Done.') : "Done. Details has the agent's full report."
   if (!last) return 'Starting…'
   const m = last.match(/^> (\w+) ?(.*)/)
@@ -2576,26 +3031,28 @@ function render(force) {
   const aj = page === 'apply' && S.jobs.find((j) => j.id === sub)
   const heading = page === 'master' ? 'Master resume' : page === 'apply' ? (aj ? aj.company : 'Application') : PAGES.find(([k]) => k === page)[1]
   ensureTemplates()
-  $('brand').innerHTML = `${icon('mark', 26)}<span>Jhunt</span>`
-  $('nav').innerHTML = sideNav(page)
-  $('title').innerHTML = `${esc(heading)}<small>${page === 'master' ? 'Your base resume. Every tailored resume starts from a copy of it.' : page === 'apply' ? esc(aj?.title || '') : subtitle[page]}</small>`
+  put($('brand'), `${icon('mark', 26)}<span>Jhunt</span><button type="button" class="keyhint" data-keys aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><kbd>?</kbd></button>`)
+  let navHtml = sideNav(page) + profileCard(page === 'profile') // Profile sits at the foot of the side bar, as a card
+  let titleHtml = `${esc(heading)}<small>${page === 'master' ? 'Your base resume. Every tailored resume starts from a copy of it.' : page === 'apply' ? esc(aj?.title || '') : subtitle[page]}</small>`
   document.title = `${heading} - Jhunt`
-  $('nav').insertAdjacentHTML('beforeend', profileCard(page === 'profile')) // Profile sits at the foot of the side bar, as a card
   // Until your profile is ready the page is the setup. While you check the profile, its two editors are open too.
   const setup = inSetup(), editing = setup && S.onboarding.built && ['profile', 'master'].includes(page)
-  if (setup) $('nav').innerHTML = setupNav() + (editing ? `<a href="#overview">${icon('first', 18)}<span>Back to setup</span></a>` : '')
-  if (setup && !editing) { $('title').innerHTML = 'Set up<small>A few steps, then your dashboard. You can stop and come back: your place is kept.</small>'; document.title = 'Set up - Jhunt' }
+  if (setup) navHtml = setupNav() + (editing ? `<a href="#overview">${icon('first', 18)}<span>Back to setup</span></a>` : '')
+  if (setup && !editing) { titleHtml = 'Set up<small>A few steps, then your dashboard. You can stop and come back: your place is kept.</small>'; document.title = 'Set up - Jhunt' }
+  put($('nav'), navHtml); put($('title'), titleHtml)
   $('fetchBtn').hidden = setup
+  drawNotices()
 
   $('fetchBtn').disabled = !!qstate('fetch')
-  $('fetchBtn').innerHTML = qstate('fetch') === 'now' ? `<span class="spin"></span>Fetching…` : qstate('fetch') ? `${icon('history', 18)}Fetch queued #${qstate('fetch')}` : `${icon('search', 18)}Fetch new jobs`
+  put($('fetchBtn'), qstate('fetch') === 'now' ? `<span class="spin"></span>Fetching…` : qstate('fetch') ? `${icon('history', 18)}Fetch queued #${qstate('fetch')}` : `${icon('search', 18)}Fetch new jobs`)
   $('run').hidden = (hidden || !r.action) && !(S.queue || []).length
   $('spin').hidden = $('stopBtn').hidden = !r.running
   $('hideBtn').hidden = r.running
-  $('runTitle').textContent = runLabel(r.action, r.arg, r.auto) + (r.running ? '…' : r.code ? ': stopped' : ': finished')
+  $('runTitle').textContent = runLabel(r.action, r.arg, r.auto) + (r.running ? '…' : r.code ? ': stopped' : r.action === 'apply' ? ': ' + tailored(S.jobs.find((j) => j.id === r.arg)).title : ': finished')
   drawQueue()
   $('runStep').textContent = stepText(r)
-  $('runLog').textContent = (r.log || []).join('\n')
+  const logText = (r.log || []).join('\n')
+  if ($('runLog').textContent !== logText) $('runLog').textContent = logText
   drawTime()
   if (r.startedAt !== shownRun) { if (shownRun !== 'unset' && r.running) slideIn($('run').firstElementChild); shownRun = r.startedAt }
 
@@ -2611,35 +3068,77 @@ function render(force) {
     return
   }
   // Background refreshes must not wipe what is being typed: the profile form, the resume editor, or a focused note.
-  const key = page + '/' + sub, typing = $('page').contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)
-  if (!force && key === drawn && (['profile', 'apply', 'master'].includes(page) || typing || csOpen)) return
+  // Nor redraw a page nothing has changed on: that would close what you opened and take the focus from what you are on.
+  const key = page + '/' + sub
+  if (!force && key === drawn && (stateSig === drawnSig || ['profile', 'apply', 'master'].includes(page) || typing() || csOpen)) return
   closeCs()
+  const kept = key === drawn ? KEEP.map((id) => [id, $(id)?.value]) : [] // what you had typed in the page's own boxes outlives a redraw
   $('page').innerHTML = pages[page](sub)
-  drawn = key
+  for (const [id, v] of kept) if (v && $(id) && !$(id).value) { $(id).value = v; if (id === 'histFilter') $(id).dispatchEvent(new Event('input', { bubbles: true })) }
+  drawn = key; drawnSig = stateSig; redrawDue = false
   if (page === 'profile') showPtab()
   if (['apply', 'master'].includes(page) && $('sheet')) showAtab()
+  if (page === 'jobs' && ksel) document.getElementById(`job-${ksel}`)?.classList.add('ksel') // the job the j and k keys are on stays marked across a redraw
 }
 
+const KEEP = ['askQ', 'reviseText', 'focus', 'addUrl', 'histFilter']
+const typing = () => { const a = document.activeElement; return !!a && $('page').contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) }
+// The bars under the page title: the server cannot be reached, and a newer Jhunt is out.
+let toldUpdated = false
+function drawNotices() {
+  const u = S.update || {}, seen = (() => { try { return localStorage.getItem('updateSeen') } catch { return '' } })()
+  const just = !!u.current && (() => { try { return localStorage.getItem('updatedTo') } catch { return '' } })() === u.current // this page came back from an update
+  $('offline').hidden = !down
+  const stale = document.documentElement.dataset.jhuntExtensionStale || '' // set by the extension's own script on this page
+  $('extbar').hidden = !stale
+  if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Add the Jhunt extension again.</b> This browser's copy was added from a download, so reloading cannot give it the new version. Remove it on your extensions page, then add it again.</span><span class="row"><button type="button" class="btn" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extdlg>Add it again</button></span>`
+    : `${icon('puzzle', 18)}<span><b>${just ? 'Last step: reload the Jhunt extension.' : 'Reload the Jhunt extension.'}</b> ${just ? `Jhunt ${esc(u.current)} is installed, but this browser is still running the old extension.` : 'A newer version is in your Jhunt folder, but this browser is still running the old one.'} Reloading takes a second and reloads this page too.</span><span class="row"><button type="button" class="btn quiet" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extupdate>Reload extension</button></span>`)
+  $('update').hidden = !u.latest || seen === u.latest || inSetup()
+  if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. Updating takes about a minute, and your data stays as it is.</span>
+    <span class="row"><a class="btn" href="${esc(safeUrl(u.notes))}" target="_blank" rel="noopener">See what is new</a><button type="button" class="btn quiet" data-updateseen="${esc(u.latest)}">Not now</button><button type="button" class="btn primary" data-update>Update</button></span>`)
+  if (just && !toldUpdated) { toldUpdated = true; toast(`Jhunt ${u.current} is installed.`) }
+}
+let down = false
 async function refresh(force) {
-  try { S = await api('/api/state') } catch { return toast('The dashboard server is not running. Start it with: npm start') }
+  let next
+  try { next = await api('/api/state') } catch (e) {
+    // Keep asking: the page picks up by itself when the server is back, and never stays frozen on what it last knew.
+    down = true; clearTimeout(timer); timer = setTimeout(refresh, 5000)
+    $('offlineText').textContent = /older code/.test(e.message) ? e.message : 'Cannot reach the Jhunt server. In the Jhunt folder, start it with: npm start. This page picks up by itself when it is back.'
+    if (!loaded) put($('title'), 'Jhunt<small>Waiting for the server.</small>')
+    $('offline').hidden = false; $('fetchBtn').hidden = !loaded
+    return
+  }
+  S = next; down = false; loaded = true
+  stateSig = JSON.stringify({ ...S, run: { ...S.run, log: (S.run.log || []).length && 1 } }) // the run's own log is drawn apart from the page
   const list = S.finished || [], fresh = seenDone === null ? [] : list.filter((f) => f.at > seenDone)
   seenDone = Math.max(seenDone || 0, ...list.map((f) => f.at))
   const done = fresh.length > 0
   if (done) {
-    hidden = false; if (!dirty) APP = null; toast(doneText(fresh[0]))
+    hidden = false; if (!unsaved()) APP = null; toast(doneText(fresh[0]))
     // A tailored resume is what you were waiting for: open it, unless you are in the middle of something else.
     const f = fresh[0], made = f.action === 'apply' && !f.code && S.jobs.find((j) => j.id === f.arg && hasResume(j))
-    if (made && !dirty && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) location.hash = `#apply/${made.id}`
+    if (made && !unsaved() && !document.querySelector('dialog[open]') && !typing()) location.hash = `#apply/${made.id}`
   }
-  render(force || (done && !dirty))
-  clearTimeout(timer)
-  if (S.run.running || (S.queue || []).length) timer = setTimeout(refresh, 2000)
+  // A finished run redraws the page it worked on, but never while you are typing in it: that waits until you leave the box.
+  const redraw = done && !unsaved()
+  if (redraw && !force && typing()) redrawDue = true
+  try { render(force || (redraw && !typing())) }
+  finally { clearTimeout(timer); if (S.run.running || (S.queue || []).length) timer = setTimeout(refresh, 2000) } // whatever a draw does, the next check is booked
 }
+document.addEventListener('focusout', () => setTimeout(() => { if (loaded && !typing()) render(redrawDue && !unsaved()) }, 0))
 let seenDone = null // newest finished run already announced
+// What a tailoring run that ended without an error came to. The agent writes nothing when you cannot apply or the fit
+// is 3 or less (agent/commands/apply.md, step 3), and the job is set aside in Not a fit: say so, and why.
+function tailored(j) {
+  if (j && hasResume(j)) return { made: true, title: 'finished', say: `Resume ready for ${j.company}. It is in Ready to apply.` }
+  if (j?.notFit) return { made: false, title: 'stopped, not a fit', say: `No resume for ${j.company}: ${j.notFit.replace(/\.?$/, '.')} The job is in Not a fit.` }
+  return { made: false, title: 'finished with no resume', say: `No resume was made${j ? ` for ${j.company}` : ''}. Open Details to see why.` }
+}
 function doneText(f) {
   const co = S.jobs.find((j) => j.id === f.arg)?.company, job = S.jobs.find((j) => j.id === f.arg)
   if (f.code) return `${runLabel(f.action, f.arg)} stopped early. Open Details to see why.`
-  if (f.action === 'apply') return job && hasResume(job) ? `Resume ready for ${co}. It is in Ready to send.` : `No resume was made${co ? ` for ${co}` : ''}. Open Details to see why.`
+  if (f.action === 'apply') return tailored(job).say
   return ({ onboard: 'Your profile is ready to check', fetch: 'Fetch finished', github: 'GitHub numbers updated', rules: 'Script check done', find: 'Search finished', score: f.arg?.includes(' ') ? 'Jobs scored' : `${co || 'Job'} scored`, revise: 'Resume changed', prep: `Interview prep ready${co ? ` for ${co}` : ''}` }[f.action] || 'Done')
 }
 async function start(action, arg) {
@@ -2846,14 +3345,18 @@ $('fetchForm').addEventListener('submit', async (e) => {
 
 window.onhashchange = () => {
   if (takeSave()) { render(true); return }
-  if (dirty) {
+  if (unsaved()) {
     if (location.hash === lastHash) return // came back after cancelling: keep the page as typed
     if (!confirm('Leave without saving your changes?')) { location.hash = lastHash; return }
-    dirty = false
+    dirty = coverDirty = false
   }
+  const from = lastHash.slice(1).split('/')[0]
+  if (route()[0] === 'apply' && location.hash !== lastHash && !atabAsked) atab = 'send' // each job opens on Apply, whatever tab the last one was left on
+  atabAsked = false
   lastHash = location.hash; render(true); window.scrollTo(0, 0)
+  if (route()[0] !== (from || 'overview')) $('title').focus({ preventScroll: true }) // a new page: keyboard and screen reader start at its title
 }
-window.onbeforeunload = (e) => { if (dirty) e.preventDefault() }
+window.onbeforeunload = (e) => { if (unsaved()) e.preventDefault() }
 window.onresize = () => { if (['apply', 'master'].includes(route()[0]) && $('sheet')) showAtab() }
 document.addEventListener('input', (e) => {
   const t = e.target
@@ -2862,14 +3365,14 @@ document.addEventListener('input', (e) => {
   if (t.closest('#profileForm')) { setDirty(true); const en = t.closest('.entry'); if (en) en.querySelector('summary > span').innerHTML = entryHead(en.dataset.key, rowOf(en)) }
   if (t.closest('.editpane [data-pane=edit]') && t.id !== 'reviseText') {
     setDirty(true); liveUpdate()
-    if (t.classList.contains('st')) t.closest('.seccard').querySelector('summary').textContent = t.value || 'New section'
+    if (t.classList.contains('st')) t.closest('.seccard').querySelector('summary > span').textContent = t.value || 'New section'
   }
-  if (t.id === 'coverText') dirty = true
+  if (t.id === 'coverText') coverDirty = true
   if (t.id === 'histFilter') { const q = t.value.trim().toLowerCase(); document.querySelectorAll('.hday').forEach((g) => { let any = false; g.querySelectorAll('.hrow').forEach((r) => { r.hidden = !r.dataset.text.includes(q); any ||= !r.hidden }); g.hidden = !any }) }
   if (t.id === 'jobFilter') { jf.q = t.value.trim(); saveJf(); drawJobs() }
 })
 $('fetchBtn').onclick = () => fetchDialog()
-$('stopBtn').onclick = () => api('/api/stop', {}).then(() => refresh())
+$('stopBtn').onclick = () => api('/api/stop', {}).then(() => refresh(), (err) => toast(err.message))
 $('hideBtn').onclick = () => { hidden = true; render() }
 $('logBtn').onclick = () => { const p = $('runLog'); p.hidden = !p.hidden; $('logBtn').setAttribute('aria-expanded', !p.hidden); $('logBtn').textContent = p.hidden ? 'Details' : 'Hide details' }
 $('edSave').onclick = async () => {
@@ -2877,17 +3380,45 @@ $('edSave').onclick = async () => {
 }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
+  const t = e.target.closest('[data-update],[data-updgo],[data-extupdate],[data-extpage],[data-keys],[data-atsrun],[data-extauto],[data-extmanual],[data-extcheck],[data-extdlg],[data-followup],[data-fu],[data-addcontact],[data-rmcontact],[data-jview],[data-reload],[data-updateseen],[data-close],[data-clean],[data-cleanup],[data-atab],[data-pview],[data-prev],[data-move],[data-rmsec],[data-addsec],[data-saveres],[data-savecover],[data-copy],[data-applied],[data-apply],[data-score],[data-scoremany],[data-prep],[data-tab],[data-edit],[data-add],[data-remove],[data-goto],[data-ptab],[data-goptab],[data-github],[data-addrepo],[data-copytext],[data-copyall],[data-rules],[data-linkedin],[data-lih],[data-more],[data-unqueue],[data-qnext],[data-delres],[data-delarchive],[data-goal],[data-aitest],[data-keydel],[data-keepjob],[data-numore],[data-nukeep],[data-ptabgo],[data-blocksite],[data-bm],[data-tplpick],[data-jcat],[data-jclear],[data-jtoggle],[data-jmore],[data-hcat],[data-ask],[data-savebank],[data-humanize],[data-coverundo]')
   if (!t) return
   const d = t.dataset
   if ('close' in d) return t.closest('dialog').close()
+  if ('reload' in d) { APP = null; return render(true) }
+  if (d.jview) { jview = d.jview; try { localStorage.setItem('jobsView', jview) } catch {} if (t.tagName === 'BUTTON' || location.hash === t.getAttribute('href')) render(true); return } // a link changes the page itself, unless you are on it already
+  if ('extdlg' in d) { e.preventDefault(); return extDialog() }
+  if ('extcheck' in d) return extCheck('asked')
+  if ('atsrun' in d) return atsRun(t)
+  if ('keys' in d) return keysDialog()
+  if ('extupdate' in d) { if (unsaved() && !confirm('You have unsaved changes on this page. Reloading the extension reloads this page too. Go on?')) return; t.disabled = true; t.textContent = 'Reloading…'; dirty = coverDirty = false; return window.dispatchEvent(new Event('jhunt-extension-update')) }
+  if ('update' in d) return updateDialog()
+  if ('updgo' in d) return updateGo(t)
+  if ('extpage' in d) return extPage(t)
+  if ('extauto' in d) return extSetup(t)
+  if ('extmanual' in d) { extAuto = ''; extManual = true; return extDraw() }
+  if (d.followup) return followupDialog(d.followup)
+  if (d.fu) return followupDo(d.fu, t)
+  if (d.addcontact || d.rmcontact) {
+    const [id, at] = (d.addcontact || d.rmcontact).split(':'), j = S.jobs.find((x) => x.id === id), box = t.closest('.contacts'), v = (k) => box.querySelector(`[data-cf=${k}]`).value.trim()
+    let contacts = [...(j.contacts || [])]
+    if (d.rmcontact) contacts.splice(Number(at), 1)
+    else {
+      const reach = v('reach'), mail = /^[^\s@]+@[^\s@]+$/.test(reach)
+      if (!v('name') && !reach) { box.querySelector('[data-cf=name]').focus(); return toast('Type a name, or an email or profile link.') }
+      contacts.push({ name: v('name'), role: v('role'), email: mail ? reach : '', link: mail || !reach ? '' : /^https?:\/\//.test(reach) ? reach : `https://${reach}` })
+    }
+    return api('/api/job', { id, contacts }).then(async () => { toast(d.rmcontact ? 'Contact removed' : 'Contact saved'); await refresh(true); const det = document.querySelector(`#job-${CSS.escape(id)} details`); if (det) det.open = true }, (err) => toast(err.message))
+  }
+  if (d.updateseen) { try { localStorage.setItem('updateSeen', d.updateseen) } catch {} $('update').hidden = true; return } // asked again only when a newer one is out
   if ('clean' in d) return cleanDialog()
+  if (d.cleanup === 'history' && !confirm('Clear the whole history? This cannot be undone.')) return
   if (d.cleanup === 'files' && !confirm(`Move the tailored files of ${plural(S.clean.files, 'closed job')} to the Trash?`)) return
-  if (d.cleanup) return api('/api/cleanup', d.cleanup === 'jobs' ? { kinds: [...cleanPick] } : { kind: d.cleanup }).then(async (r) => { toast(d.cleanup === 'undo' ? 'Clean-up undone' : d.cleanup === 'history' ? 'History cleared' : d.cleanup === 'files' ? `Deleted the files of ${plural(r.removed, 'job')}` : `Removed ${plural(r.removed, 'job')}`); await refresh(true); cleanDialog() }, (err) => toast(err.message))
+  if (d.cleanup) return api('/api/cleanup', d.cleanup === 'jobs' ? { kinds: [...cleanPick] } : { kind: d.cleanup }).then(async (r) => { toast(d.cleanup === 'undo' ? 'Clean-up undone' : d.cleanup === 'history' ? 'History cleared' : d.cleanup === 'files' ? `Moved the files of ${plural(r.removed, 'job')} to the Trash` : `Removed ${plural(r.removed, 'job')}`); await refresh(true); cleanDialog() }, (err) => toast(err.message))
   if (d.atab) { atab = d.atab; return showAtab() }
   if (d.pview) { pview = d.pview; return showAtab() }
   if (d.ptab) { ptab = d.ptab; return showPtab() }
-  if (d.prev) return api('/api/appfile', { id: APP.id, name: d.prev }).then(() => { dirty = false; toast(d.prev === 'undo' ? 'Change undone' : 'Change kept'); return loadApp(APP.id) }, (err) => toast(err.message))
+  if (d.prev && unsaved() && !confirm('Your own unsaved edits on this page will be lost. Go on?')) return
+  if (d.prev) return api('/api/appfile', { id: APP.id, name: d.prev }).then(() => { dirty = coverDirty = false; toast(d.prev === 'undo' ? 'Change undone' : 'Change kept'); return loadApp(APP.id) }, (err) => toast(err.message))
   if (d.move) { const card = t.closest('.seccard'), other = d.move < 0 ? card.previousElementSibling : card.nextElementSibling; if (other) { d.move < 0 ? other.before(card) : other.after(card); setDirty(true); liveUpdate() } return }
   if ('rmsec' in d) { if (confirm('Remove this section from the resume?')) { t.closest('.seccard').remove(); setDirty(true); liveUpdate() } return }
   if ('addsec' in d) { $('secs').insertAdjacentHTML('beforeend', secCard({ title: '', body: '' })); const c = $('secs').lastElementChild; c.open = true; c.querySelector('.st').focus(); return setDirty(true) }
@@ -2902,7 +3433,7 @@ document.addEventListener('click', (e) => {
       toast(!r.pages ? 'Saved, but the PDF could not be built' : r.pages > 2 ? `Saved. The PDF is ${r.pages} pages: cut it to 2 before you send it.` : 'Saved and PDF rebuilt'); refresh()
     }, (err) => toast(err.message))
   }
-  if (d.savecover) return api('/api/appfile', { id: d.savecover, name: 'cover-letter.md', text: $('coverText').value }).then(() => { APP.cover = $('coverText').value; dirty = false; toast('Cover letter saved') }, (err) => toast(err.message))
+  if (d.savecover) return api('/api/appfile', { id: d.savecover, name: 'cover-letter.md', text: $('coverText').value }).then(() => { APP.cover = $('coverText').value; coverDirty = false; toast('Cover letter saved') }, (err) => toast(err.message))
   if (d.copytext) return navigator.clipboard.writeText(d.copytext).then(() => { t.classList.add('done'); toast(`Copied your ${d.copyname}`) }, () => toast('Could not copy. Select the text and copy it by hand.'))
   if ('copyall' in d) return navigator.clipboard.writeText(details().map((x) => `${x.label}: ${x.full}`).join('\n')).then(() => { document.querySelectorAll('.chip').forEach((c) => c.classList.add('done')); toast('Copied all your details') }, () => toast('Could not copy.'))
   if (d.ask) return ask(d.ask)
@@ -2914,15 +3445,15 @@ document.addEventListener('click', (e) => {
     const box = $('coverText'), before = box.value
     t.disabled = true; t.innerHTML = '<span class="spin"></span>Rewriting, about 30 seconds'
     return api('/api/answer', { id: APP.id, mode: 'cover', text: before })
-      .then((r) => { APP.coverPrev = before; box.value = r.text; dirty = true; document.querySelector('[data-coverundo]').hidden = false; toast('Rewritten in your voice. Read it, then save it.') }, (err) => toast(err.message))
+      .then((r) => { APP.coverPrev = before; box.value = r.text; coverDirty = true; document.querySelector('[data-coverundo]').hidden = false; toast('Rewritten in your voice. Read it, then save it.') }, (err) => toast(err.message))
       .finally(() => { t.disabled = false; t.innerHTML = `${icon('wand', 16)}Make it sound like me` })
   }
   if ('coverundo' in d) { $('coverText').value = APP.coverPrev; t.hidden = true; return toast('Back to the letter you had') }
   if (d.applied) {
     const j = S.jobs.find((x) => x.id === d.applied), open = (j.claims || []).filter((c) => !c.ok).length
-    if (dirty && !confirm('You have unsaved changes on this page. Mark applied anyway?')) return
+    if (unsaved() && !confirm('You have unsaved changes on this page. Mark applied anyway?')) return
     if (open && !confirm(`${open} flagged ${open === 1 ? 'claim is' : 'claims are'} not confirmed. Mark applied anyway?`)) return
-    return api('/api/job', { id: d.applied, status: 'applied' }).then(() => { dirty = false; toast('Marked applied'); if (route()[0] === 'apply') location.hash = '#jobs/applied'; refresh(true) }, (err) => toast(err.message))
+    return api('/api/job', { id: d.applied, status: 'applied' }).then(() => { dirty = coverDirty = false; toast('Marked applied'); if (route()[0] === 'apply') location.hash = '#jobs/applied'; refresh(true) }, (err) => toast(err.message))
   }
   if (d.score) return start('score', d.score)
   if (d.scoremany) return start('score', d.scoremany)
@@ -2965,7 +3496,7 @@ document.addEventListener('click', (e) => {
     return api('/api/delete-resume', { id: d.delres }).then(() => { toast(`Resume for ${j?.company || 'the job'} moved to the Trash`); refresh(true) }, (err) => toast(err.message))
   }
   if ('delarchive' in d) {
-    if (!confirm(`Move all ${plural(S.archive.length, 'older resume')} to the Trash? You can put them back from Finder until you empty it.`)) return
+    if (!confirm(`Move all ${plural(S.archive.length, 'older resume')} to the Trash? You can put them back from there until you empty it.`)) return
     return api('/api/delete-archive', {}).then((r) => { toast(`${plural(r.removed, 'older resume')} moved to the Trash`); refresh(true) }, (err) => toast(err.message))
   }
   if (d.unqueue) { // the card drops away first, then the rest close the gap
@@ -2975,11 +3506,11 @@ document.addEventListener('click', (e) => {
     qdrag = 'leaving'
     return Promise.all(cards.map((c, i) => c.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(10px) scale(.94)' }], { duration: 200, delay: i * 45, easing: 'ease-in', fill: 'forwards' }).finished)).then(() => { qdrag = null; go() })
   }
-  if (d.tab) { atab = d.tab; if (location.hash === t.getAttribute('href')) render(true); return } // the link itself opens the page
+  if (d.tab) { atab = d.tab; atabAsked = location.hash !== t.getAttribute('href'); if (!atabAsked) render(true); return } // the link itself opens the page
   if (d.apply) {
     const j = S.jobs.find((x) => x.id === d.apply)
     if (j && hasResume(j) && !confirm(`Replace the current resume and cover letter for ${j.company}?`)) return
-    return start('apply', d.apply).then((ok) => { if (ok === true) { atab = 'changes'; APP = null; location.hash = `#apply/${d.apply}`; render(true) } else if (ok) render(true) })
+    return start('apply', d.apply).then((ok) => { if (ok === true) { atab = 'changes'; atabAsked = location.hash !== `#apply/${d.apply}`; APP = null; location.hash = `#apply/${d.apply}`; render(true) } else if (ok) render(true) })
   }
   if (d.goto) return setTimeout(() => goto(d.goto), 50)
   if (d.edit) { editing = d.edit; $('edTitle').textContent = DOCS[editing][0]; $('edHint').textContent = DOCS[editing][1]; $('edText').value = S.docs[editing] || ''; return $('editor').showModal() }
@@ -3093,11 +3624,10 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault()
   const id = e.target.id
   if (id === 'aiForm') return start('find', $('focus').value.trim())
-  if (id === 'addForm') { if (await start('apply', $('addUrl').value.trim())) $('addUrl').value = ''; return }
+  if (id === 'addForm') return addLink($('addUrl').value.trim(), e.target.querySelector('button'))
   if (id === 'reviseForm') {
     if (dirty && !confirm('Your own unsaved edits will be lost. Send the request anyway?')) return
-    dirty = false
-    if (await start('revise', `${APP.id} :: ${$('reviseText').value.trim()}`)) $('reviseText').value = ''
+    if (await start('revise', `${APP.id} :: ${$('reviseText').value.trim()}`)) { $('reviseText').value = ''; dirty = false } // your edits count as given up only once the request is really on its way
     return
   }
   if (id !== 'profileForm') return
@@ -3105,25 +3635,104 @@ document.addEventListener('submit', async (e) => {
   document.querySelectorAll('#profileForm .psec').forEach((sec) => { body[sec.dataset.sec] = [...sec.querySelectorAll('.item')].map(rowOf) })
   try { await api('/api/profile', body); dirty = false; toast('Profile saved'); refresh(true) } catch (err) { toast(err.message) }
 })
+document.addEventListener('change', (e) => { // who the follow-up is written to
+  if (e.target.id !== 'fuWho') return
+  const j = S.jobs.find((x) => x.id === FU?.id); FU.to = j.contacts[e.target.value]; $('fuText').value = followupText(j, FU.to)
+})
+// A card that changes column on the board is seen to go: it slides from where it was to where it is now, and settles.
+const cardBox = (id) => document.querySelector(`.kcard[data-kid="${CSS.escape(id)}"]`)?.getBoundingClientRect() || null
+function landed(id, from) {
+  const card = document.querySelector(`.kcard[data-kid="${CSS.escape(id)}"]`)
+  if (!card) return
+  card.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (REDUCED()) return
+  const to = card.getBoundingClientRect(), dx = from ? from.left - to.left : 0, dy = from ? from.top - to.top : 0
+  card.style.zIndex = 5; card.style.position = 'relative'
+  card.animate([{ transform: `translate(${dx}px, ${dy}px) scale(1.03)`, boxShadow: '0 16px 34px rgba(36, 71, 249, .28)' }, { transform: 'none', boxShadow: '0 0 0 2px rgba(36, 71, 249, .5)', offset: 0.8 }, { transform: 'none' }],
+    { duration: from ? 520 : 380, easing: 'cubic-bezier(.2, .8, .2, 1)' })
+  setTimeout(() => { card.style.zIndex = ''; card.style.position = '' }, 600)
+}
+// ---- Keyboard shortcuts. Two keys go to a page (g then a letter); one key acts on the page you are on.
+const GO = { o: 'overview', j: 'jobs', r: 'resumes', p: 'profile', a: 'ai', h: 'history' }
+// Each group: its title, its icon, and its rows of [keys, what they do, icon, more]. "g o" is g then o; "1 to 7" a range.
+const KEYS = [['Go to a page', 'compass', [['g o', 'Overview', 'overview'], ['g j', 'Jobs', 'jobs'], ['g r', 'Resumes', 'resumes'], ['g p', 'Profile', 'profile'], ['g a', 'AI', 'ai'], ['g h', 'History', 'history']]],
+  ['Anywhere', 'spark', [['/', 'Search', 'search', 'Jobs, or the history on its page'], ['f', 'Fetch new jobs', 'inbox'], ['?', 'Show these shortcuts', 'keyboard'], ['Esc', 'Close a dialog or menu', 'x']]],
+  ['On the Jobs page', 'jobs', [['j', 'Next job', 'down'], ['k', 'Job before', 'up'], ['Enter', 'Open the job you are on', 'enter'], ['b', 'Switch list and board', 'board'], ['1 to 7', 'Pick a list', 'list', 'All, Recommended, Ready to apply, Applied, Interview, Closed, Not a fit']]]]
+const capsOf = (k) => { const p = k.split(' '); return p.includes('to') ? p.map((x) => (x === 'to' ? '<i>to</i>' : `<kbd>${esc(x)}</kbd>`)).join('') : p.map((x) => `<kbd>${esc(x)}</kbd>`).join('<i>then</i>') }
+function keysDialog() {
+  put($('keysTile'), icon('keyboard', 24)); put($('keysX'), icon('x'))
+  $('keysList').innerHTML = KEYS.map(([title, ic, rows], i) => `<section${i === 2 ? ' class="wide"' : ''}><h3>${icon(ic, 18)}${title}</h3><ul>${rows.map(([k, what, ri, more]) => `<li data-k="${esc(k)}"><span class="ki">${icon(ri, 17)}</span><span class="kdo">${what}${more ? `<small>${more}</small>` : ''}</span><span class="kc" aria-label="${esc(k.replace(' ', k.includes('to') ? ' ' : ' then '))}">${capsOf(k)}</span></li>`).join('')}</ul></section>`).join('')
+  if (!$('keysDlg').open) $('keysDlg').showModal()
+}
+// With the list open, a key you press lights up where it is in the list, and does nothing else.
+$('keysDlg').addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || ['Tab', 'Shift', 'Escape'].includes(e.key) || (e.key === 'Enter' && e.target.closest('button'))) return
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, num = /^[1-7]$/.test(k)
+  const caps = [...$('keysList').querySelectorAll('kbd')].filter((c) => c.textContent.toLowerCase() === k.toLowerCase() || (num && c.closest('[data-k="1 to 7"]')))
+  if (!caps.length) return
+  e.preventDefault()
+  for (const c of caps) { c.classList.add('down'); c.closest('li').classList.add('hit'); setTimeout(() => { c.classList.remove('down'); c.closest('li').classList.remove('hit') }, 420) }
+  caps[0].closest('li').scrollIntoView({ block: 'nearest' })
+})
+let goKey = 0, ksel = '' // when g was pressed; the job the j and k keys are on
+function stepJob(by) {
+  const cards = [...document.querySelectorAll('#jobList .job.card, #jobList .kcard')]
+  if (!cards.length) return
+  const at = cards.findIndex((c) => c.id === `job-${ksel}`), next = cards[Math.max(0, Math.min(cards.length - 1, at < 0 ? 0 : at + by))]
+  cards.forEach((c) => c.classList.toggle('ksel', c === next))
+  ksel = next.id.slice(4)
+  next.scrollIntoView({ block: 'center', inline: 'nearest', behavior: REDUCED() ? 'auto' : 'smooth' })
+}
+document.addEventListener('keydown', (e) => {
+  const t = e.target, typing = t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)
+  if (e.ctrlKey || e.metaKey || e.altKey || typing || inSetup() || !loaded) return
+  if (document.querySelector('dialog[open]') || csOpen) return // a dialog or an open menu has the keys
+  const k = e.key, page = route()[0], took = () => { e.preventDefault(); goKey = 0 }
+  if (Date.now() - goKey < 1200 && GO[k]) { took(); location.hash = `#${GO[k]}`; return }
+  if (k === 'g') { goKey = Date.now(); return }
+  if (k === '?') { took(); return keysDialog() }
+  if (k === 'f') { took(); return fetchDialog() }
+  if (k === '/') {
+    took()
+    if (page !== 'history' && page !== 'jobs') location.hash = '#jobs'
+    return setTimeout(() => ($('histFilter') || $('jobFilter'))?.focus(), 60)
+  }
+  if (page !== 'jobs') return
+  if (k === 'j' || k === 'k') { took(); return stepJob(k === 'j' ? 1 : -1) }
+  if (k === 'b') { took(); jview = jview === 'board' ? 'list' : 'board'; try { localStorage.setItem('jobsView', jview) } catch {} return render(true) }
+  if (/^[1-7]$/.test(k) && jview !== 'board') { took(); location.hash = `#jobs/${TABS[k - 1][0]}`; return }
+  if (k === 'Enter' && ksel && document.getElementById(`job-${ksel}`) && t === document.body) { took(); location.hash = `#apply/${ksel}` }
+})
+// Drag a card on the board to another stage.
+document.addEventListener('dragstart', (e) => { const c = e.target.closest?.('.kcard'); if (!c) return; e.dataTransfer.setData('text/jhunt-job', c.dataset.kid); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging') })
+document.addEventListener('dragend', (e) => { e.target.closest?.('.kcard')?.classList.remove('dragging'); document.querySelectorAll('.kcol.over').forEach((c) => c.classList.remove('over')) })
+document.addEventListener('dragover', (e) => { const c = e.target.closest?.('.kcol'); if (!c || !e.dataTransfer.types.includes('text/jhunt-job')) return; e.preventDefault(); document.querySelectorAll('.kcol.over').forEach((x) => x !== c && x.classList.remove('over')); c.classList.add('over') })
+document.addEventListener('drop', (e) => {
+  const c = e.target.closest?.('.kcol'), id = e.dataTransfer?.getData('text/jhunt-job'); if (!c || !id) return
+  e.preventDefault()
+  const j = S.jobs.find((x) => x.id === id), status = c.dataset.kcol
+  if (!j || j.status === status) return
+  const from = cardBox(id)
+  api('/api/job', { id, status }).then(async () => { toast(`${j.company} moved to ${LABEL[status]}`); await refresh(true); landed(id, from) }, (err) => toast(err.message))
+})
 $('page').addEventListener('change', async (e) => {
   const d = e.target.dataset
   if (e.target.id === 'diffBox') { showDiff = e.target.checked; return liveUpdate() }
   if (e.target.id === 'tplSel') return setTemplate(e.target.value)
   if (d.claim) {
     const j = S.jobs.find((x) => x.id === route()[1]); j.claims[d.claim].ok = e.target.checked
-    return api('/api/job', { id: j.id, claims: j.claims }).then(liveUpdate, (err) => toast(err.message))
+    return api('/api/job', { id: j.id, claims: j.claims }).then(liveUpdate, (err) => { j.claims[d.claim].ok = e.target.checked = !e.target.checked; toast(err.message) }) // not saved: the box goes back
   }
   if (!d.status && !d.notes) return
   try {
+    const from = d.status && cardBox(d.status)
     if (d.status) { await api('/api/job', { id: d.status, status: e.target.value }); toast(`Marked ${LABEL[e.target.value].toLowerCase()}`) }
     if (d.notes) { await api('/api/job', { id: d.notes, notes: e.target.value }); toast('Note saved') }
-    e.target.blur(); refresh(true)
+    e.target.blur(); await refresh(true)
+    if (d.status) landed(d.status, from)
   } catch (err) { toast(err.message) }
 })
-setInterval(() => {
-  if (S.run.running) return
-  api('/api/state').then((s) => { if (s.run.running || s.history[0]?.at !== S.history[0]?.at) refresh() }, () => {})
-}, 60000)
+setInterval(() => { if (!S.run.running && !down && !document.hidden) refresh() }, 60000) // a quiet page still notices what the server did by itself
 // ---- Themed drop-downs. Every <select> gets a button and a menu drawn in the dashboard's style; the select stays,
 // hidden, as the source of truth, so each page's own change handlers keep working untouched.
 // Keyboard: arrows or Enter or Space opens; arrows, Home and End move; Enter or Space picks; Escape closes; a letter jumps.
@@ -3223,7 +3832,8 @@ new MutationObserver(() => document.querySelectorAll('select:not([data-cs])').fo
 document.querySelectorAll('select').forEach(enhance)
 
 takeSave()
-refresh(true)
+refresh(true).then(() => extCheck())
+window.addEventListener('jhunt-extension-state', () => { if (loaded) render() }) // the extension says whether it is behind
 </script>
 </body>
 </html>

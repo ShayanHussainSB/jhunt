@@ -38,4 +38,13 @@ function tx(fn) {
 
 function close() { if (db) { db.close(); db = null } }
 
-module.exports = { open, tx, close, dataDir }
+// A complete, consistent copy of the database in one new file, safe to take while the dashboard runs. Saved API keys
+// are left out of the copy: a backup gets passed around and kept in other places, and a key is quick to paste again.
+function snapshot(file) {
+  open().exec(`VACUUM INTO '${String(file).replace(/'/g, "''")}'`)
+  const copy = new DatabaseSync(file)
+  try { copy.exec("DELETE FROM settings WHERE key = 'aiKeys'; VACUUM") } finally { copy.close() }
+  return file
+}
+
+module.exports = { open, tx, close, dataDir, snapshot }

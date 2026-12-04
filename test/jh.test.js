@@ -96,3 +96,14 @@ test('app-dir makes the folder with a copy of the master resume, for a known job
   assert.equal(run(['app-dir', 'no-such-job']).status, 1)
   assert.equal(run(['app-dir', '../../etc']).status, 1)
 })
+
+test('ats reads a job\'s keywords by script and says which the master resume has and lacks', () => {
+  assert.equal(run(['ats', 'city-clinic-staff-nurse']).out.keywords.length, 0) // no posting text saved yet: it says so instead of guessing
+  run(['job-update', 'city-clinic-staff-nurse', file('d.json', { description: '# Staff Nurse\nCity Clinic\nRequirements\n- Active RN licence with BLS and ACLS certification\n- Two years charting in Epic' })])
+  fs.mkdirSync(path.join(DATA, 'master'), { recursive: true })
+  fs.writeFileSync(path.join(DATA, 'master', 'resume.md'), '# Ada\n## Skills\n- RN, BLS\n')
+  const r = run(['ats', 'city-clinic-staff-nurse']).out
+  assert.deepEqual(r.keywords, ['RN', 'BLS', 'ACLS', 'Epic'])
+  assert.deepEqual(r.masterResume, { percent: 50, have: ['RN', 'BLS'], missing: ['ACLS', 'Epic'] })
+  assert.equal(run(['ats', 'no-such-job']).status, 1)
+})

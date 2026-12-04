@@ -1,6 +1,6 @@
 {
   "name": "jhunt",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "A local-first job search workspace: it finds jobs, scores your fit honestly, tailors ATS resumes with an AI agent you already have, and tracks every application. Your data never leaves your computer.",
   "keywords": [
@@ -42,7 +42,9 @@
     "score": "node tools/score_jobs.js",
     "github": "node tools/github_sync.js",
     "pdf": "python3 tools/resume_pdf.py",
-    "jh": "node tools/jh.js"
+    "jh": "node tools/jh.js",
+    "restore": "node tools/restore.js",
+    "extension": "node tools/build_extension.js"
   },
   "dependencies": {
     "express": "^5.3.0"

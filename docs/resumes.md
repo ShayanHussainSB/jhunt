@@ -30,17 +30,34 @@ Ten templates, defined in `tools/resume_templates.json` and shared by the PDF bu
 **Tailor resume** runs `agent/commands/apply.md`. In order, the agent:
 
 1. Reads the full posting, and saves its text on the job.
-2. Scores the fit if it has not been scored by AI, and stops if the fit is 3 or less or the posting excludes where you live.
-3. Lists the 15 to 30 keywords an ATS would look for in this posting, whether or not you have them.
+2. Scores the fit if it has not been scored by AI, and stops if the fit is 3 or less or the posting excludes where you live. A job it stops on gets no folder, no resume and no cover letter, and its page says why. When the AI fit is 3 or less, the job also moves to **Not a fit** and the run bar reads "stopped, not a fit".
+3. Runs `node tools/jh.js ats <id>`, the free script check of the posting's keywords (below), which says which of them your master resume has and lacks. It corrects that list into the 15 to 30 keywords an ATS would look for in this posting, whether or not you have them.
 4. Edits a copy of your master resume: the headline, the summary, the order of skills and bullets, and the posting's own spelling of things you have. One line is cut for every line added, so it stays at 2 pages.
 5. Adds each missing keyword your record supports, and leaves the rest out as gaps.
 6. Builds the PDF and checks the page count.
 7. Writes a cover letter under 250 words, following `agent/prompts/cover-letter-rules.md`.
-8. Saves, on the job: the keywords, a list of every change with its reason, any claims, and up to five tips.
+8. Saves, on the job: the keywords, a list of every change with its reason, any claims, and up to five tips. The job moves to **Ready to apply**.
 
-In the editor you then see what changed from the master and why (changed lines are marked on the page), how many of the keywords the resume covers, and anything to confirm.
+In the editor you then see what changed from the master and why (changed lines are marked on the page), the ATS keyword match, and anything to confirm.
 
 **Ask AI** in the editor makes one requested change (`agent/commands/revise-resume.md`). The previous text is kept beside it, the change is highlighted, and you choose Keep or Undo.
+
+## The ATS check
+
+Both parts are free and use no AI. They are in `tools/ats.js`.
+
+**Keyword match.** As soon as a job's posting text is known, a script reads the keywords an applicant tracking system is likely to filter on from the lines that say what the job needs: skills you have, words in your saved word list, common tools, and words written like names (PostgreSQL, CI/CD). `node tools/jh.js ats <id>` prints them for one job. Once a resume is tailored, the agent's list takes their place. The **Tips** tab shows the share of those keywords in your resume, the ones still missing, and how far it moved from your master resume, and it changes as you edit. Below it, a few checks of what an ATS needs to read a resume at all: standard Experience, Education and Skills headings, an email in the header, and keywords that are only listed, not used in a bullet. The extension's panel shows the same match against your master resume before you save a job.
+
+**Full ATS check.** **Run the full ATS check** on the Tips tab saves your edits, rebuilds the PDF if it is older than the resume, reads the PDF back as text with `tools/pdf_text.py` (the way an ATS reads it), and gives one score out of 100:
+
+| Part | Points | What earns them |
+|---|---|---|
+| Keywords | 60 | A required keyword counts double a nice-to-have. One used in a bullet of your work counts in full, one only listed counts for 6 tenths. |
+| The PDF reads cleanly | 20 | Your name, email, section headings and every keyword are still there as text, in 2 pages or fewer. |
+| Job title | 10 | The posting's title words are in your headline or summary. |
+| Years of experience | 10 | The years the posting asks for against the years your profile states. Left out when either is unknown. |
+
+A part that cannot be judged is left out and the rest are scaled to 100. The check lists what each part earned and what to fix first. It is what any ATS needs, not a promise about one company's system. Reading the PDF back needs `pypdf` (`pip3 install -r requirements.txt`).
 
 ## The honesty rules
 

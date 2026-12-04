@@ -17,8 +17,8 @@ router.post('/api/linkedin', json, async (req, res) => {
   let kit
   try { kit = JSON.parse(body.text.slice(body.text.indexOf('{'), body.text.lastIndexOf('}') + 1)) } catch { return res.status(502).json({ error: 'The AI answer was not in the expected shape. Try again.' }) }
   if (!Array.isArray(kit.headlines) || typeof kit.about !== 'string') return res.status(502).json({ error: 'The AI answer was missing parts. Try again.' })
-  const cur = store.snapshots.get('linkedinCurrent'), writtenAt = new Date().toISOString()
-  store.snapshots.set('linkedinKit', { writtenAt, ...kit, ...(cur && { current: { readAt: cur.readAt, headline: cur.headline, location: cur.location, openTo: cur.openTo } }) }, writtenAt)
+  const cur = linkedin.now(), writtenAt = new Date().toISOString() // what the export says the profile holds now, to show beside the rewrite
+  store.snapshots.set('linkedinKit', { writtenAt, ...kit, ...(cur && { current: { readAt: cur.readAt, headline: cur.headline } }) }, writtenAt)
   remember('LinkedIn kit written')
   res.json(store.snapshots.get('linkedinKit'))
 })

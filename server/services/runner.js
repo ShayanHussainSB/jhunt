@@ -19,6 +19,7 @@ const PROMPTS = {
 const SCRIPTS = { fetch: 'tools/fetch_jobs.js', github: 'tools/github_sync.js', rules: 'tools/score_jobs.js' }
 const NAMES = { find: 'AI search', fetch: 'Fetch', apply: 'Resume tailoring', score: 'AI scoring', revise: 'Resume change', prep: 'Interview prep', github: 'GitHub refresh', rules: 'Script check', onboard: 'Profile build' }
 
+const MAX_RUN_MS = 60 * 60e3 // a run still going after an hour is hung, and would hold up everything waiting behind it
 let run = { running: false, log: [] }
 let child = null
 let queue = store.queue.all()
@@ -33,7 +34,21 @@ function log(text) {
   run.log.push(...String(text).split('\n'))
   if (run.log.length > 500) run.log.splice(0, run.log.length - 500)
 }
-function nextRun() { if (run.running || !queue.length) return; const r = queue.shift(); saveQueue(); start(r.action, r.arg, r.agent) }
+// A waiting run that can no longer start (its resume was deleted, its agent is gone) is noted and passed over:
+// it must never take the server down with it.
+// While Jhunt updates itself, nothing new starts: what is asked for waits in the queue, which outlives the restart.
+let held = false
+const hold = (on) => { held = on; if (!on) nextRun() }
+function nextRun() {
+  if (held || run.running || !queue.length) return
+  const r = queue.shift()
+  saveQueue()
+  try { start(r.action, r.arg, r.agent) } catch (e) {
+    run = { running: false, log: [] }
+    remember(`${NAMES[r.action] || 'A run'} could not start: ${e.message}`)
+    setImmediate(nextRun)
+  }
+}
 
 function start(action, arg, agentName) {
   const script = SCRIPTS[action]
@@ -41,6 +56,8 @@ function start(action, arg, agentName) {
   const agent = script ? null : agents.AGENTS[agentName]
   const before = new Set(store.jobs.list().map((j) => j.id))
   const jobId = action === 'revise' ? arg.split(' :: ')[0] : arg
+  if (!script && !agent) throw new Error('its AI agent is not one this dashboard knows')
+  if (action === 'revise' && !hasResume(jobId)) throw new Error('its resume is no longer there')
   if (action === 'revise') fs.copyFileSync(path.join(store.appDir(jobId), 'resume.md'), path.join(store.appDir(jobId), 'resume.prev.md')) // so the change can be shown and undone
   const picked = script ? '' : agents.modelFor(agentName, action)
   run = { running: true, action, arg: jobId, rawArg: arg, agent: agentName, picked, startedAt: Date.now(), log: [] }
@@ -50,8 +67,11 @@ function start(action, arg, agentName) {
   const me = child = spawn(cmd, args, { cwd: ROOT, env: agents.childEnv(), stdio: ['ignore', 'pipe', 'pipe'] })
   const format = (l) => (agent?.formatLine ? agent.formatLine(l) : l)
   let buf = ''
+  // ponytail: one fixed limit for every kind of run; make it a setting if a real run ever needs longer
+  const cap = setTimeout(() => { log('Stopped: this run went on for over an hour.'); stop() }, MAX_RUN_MS)
   const finish = (code) => {
     if (!run.running || child !== me) return
+    clearTimeout(cap)
     run.running = false
     run.ms = Date.now() - run.startedAt
     if (!script) store.usage.add({ at: Date.now(), action, job: /^[a-z0-9-]+$/.test(jobId) ? jobId : '', agent: agentName, picked, model: run.model || '', ms: run.ms, ok: !code, signin: !!code && run.log.some((l) => agents.SIGNIN.test(l)), ...run.usage })
@@ -59,6 +79,7 @@ function start(action, arg, agentName) {
     setImmediate(nextRun) // after this run's bookkeeping, start the next one in the queue
     run.code = code
     for (const fn of listeners) fn({ action, arg: jobId, code })
+    if (action === 'fetch') store.settings.set('lastFetch', { at: new Date().toISOString(), failed: !!code })
     if (code) return remember(`${NAMES[action]} stopped early`)
     const jobs = store.jobs.list()
     if (action === 'find' || action === 'fetch') {
@@ -73,8 +94,10 @@ function start(action, arg, agentName) {
     if (action === 'score' && arg.includes(' ')) return remember(`AI scored ${arg.split(' ').length} jobs`)
     if (action === 'github') return remember('GitHub and npm numbers refreshed')
     const job = jobs.find((j) => j.id === jobId || j.url === arg)
+    if (action === 'apply' && job) dropUntouchedCopy(job.id)
     const verb = { score: 'AI scored', revise: 'Resume changed for', prep: 'Interview prep written for' }[action] || (hasResume(job?.id) ? 'Resume tailored for' : 'No resume made for')
-    remember(job ? `${verb} ${jobName(job)}` : `${NAMES[action]} finished`, job?.id)
+    const why = action === 'apply' && job && !hasResume(job.id) ? String(job.notFit || job.verdict || '').slice(0, 160) : '' // the reason, where the run gave one
+    remember(job ? `${verb} ${jobName(job)}${why ? `: ${why}` : ''}` : `${NAMES[action]} finished`, job?.id)
   }
   child.stdout.on('data', (d) => {
     const lines = (buf + d).split('\n')
@@ -89,6 +112,18 @@ function start(action, arg, agentName) {
     if (code) log(`${cmd} stopped with exit code ${code}`)
     finish(code ?? 1)
   })
+}
+
+// A tailoring run that decides the job is not for you stops before it writes anything. If it had already taken its
+// copy of the master resume, that untouched copy must not stay: the dashboard would show it as a tailored resume,
+// with no PDF and no cover letter. Only an exact copy with nothing else beside it is removed.
+function dropUntouchedCopy(id) {
+  const dir = store.appDir(id), read = (f) => { try { return fs.readFileSync(f, 'utf8') } catch { return null } }
+  let files = []
+  try { files = fs.readdirSync(dir).filter((f) => !f.startsWith('.')) } catch { return }
+  if (files.some((f) => !['resume.md', 'template.txt'].includes(f)) || !files.includes('resume.md')) return
+  const mine = read(path.join(dir, 'resume.md')), master = read(path.join(store.masterDir(), 'resume.md'))
+  if (mine !== null && mine === master) fs.rmSync(dir, { recursive: true, force: true })
 }
 
 // Starts the run now, or puts it in line once when something is already running or waiting.
@@ -106,7 +141,13 @@ function enqueue(action, arg, agent) {
   start(action, arg, agent)
   return { ok: true }
 }
-function stop() { if (child && run.running) child.kill() }
+// Asks the run to stop, and ends it for certain a few seconds later if it has not listened.
+function stop() {
+  if (!child || !run.running) return
+  const me = child
+  me.kill()
+  setTimeout(() => { if (child === me && run.running) me.kill('SIGKILL') }, 5000).unref()
+}
 function unqueue(id) { queue = id === 'all' ? [] : queue.filter((r) => r.id !== id); saveQueue() }
 function requeue(id, to) { // move a waiting run to another place in line
   const i = queue.findIndex((r) => r.id === id)
@@ -119,7 +160,14 @@ function requeue(id, to) { // move a waiting run to another place in line
 // Automatic fetch: while the server runs, fetch new jobs once the last one is older than the profile's
 // autoFetchHours (0 turns it off). A failed attempt is retried after an hour, not every check.
 const autoHours = () => Number(store.profile.read().search[0]?.autoFetchHours ?? 24)
-const lastFetch = () => { const e = store.history.findLast(/^Fetch (finished|stopped early)/); return e ? { at: e.at, failed: e.text.includes('stopped early') } : null }
+// Kept in the settings, so clearing the history does not make the next check fetch again. The history is read only
+// for a data folder from before the setting existed.
+const lastFetch = () => {
+  const s = store.settings.get('lastFetch')
+  if (s?.at) return s
+  const e = store.history.findLast(/^Fetch (finished|stopped early)/)
+  return e ? { at: e.at, failed: e.text.includes('stopped early') } : null
+}
 function nextFetchAt() {
   const hours = autoHours(), last = lastFetch()
   if (!(hours > 0)) return null
@@ -127,7 +175,7 @@ function nextFetchAt() {
 }
 function autoFetch() {
   const next = nextFetchAt()
-  if (next === null || run.running || queue.length || Date.now() < next) return
+  if (next === null || held || run.running || queue.length || Date.now() < next) return
   if (!store.settings.get('onboarding')?.done) return // nothing to match jobs against until the profile exists
   remember('Automatic daily fetch started')
   start('fetch', '', 'script')
@@ -153,4 +201,4 @@ function state() {
   }
 }
 
-module.exports = { PROMPTS, SCRIPTS, NAMES, onFinish, enqueue, stop, unqueue, requeue, resume, state }
+module.exports = { PROMPTS, SCRIPTS, NAMES, onFinish, enqueue, stop, unqueue, requeue, resume, state, hold }

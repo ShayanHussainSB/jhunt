@@ -28,6 +28,9 @@ test('Claude Code is allowed to write inside the data folder only, and to run on
   const given = store.dataDir() // on a Mac the temp folder is itself behind a link, so this differs from the real path here
   assert.ok(tools.includes(`Write(/${given}/**)`) && tools.includes(`Edit(/${given}/**)`), tools.join(' '))
   assert.ok(!tools.includes('Write') && !tools.includes('Edit')) // never the unrestricted form: it could rewrite the tools it is allowed to run
+  // nor an unrestricted read: with it a misled run could read any file on the computer and send it away with a web request
+  assert.ok(!tools.some((x) => ['Read', 'Glob', 'Grep'].includes(x)), tools.join(' '))
+  assert.ok(args[args.indexOf('--disallowedTools') + 1].split(',').includes(`Read(/${data}/jobhunt.db*)`)) // saved API keys are in that file
   assert.deepEqual(tools.filter((t) => t.startsWith('Bash')), ['Bash(node tools/jh.js:*)', 'Bash(python3 tools/resume_pdf.py:*)'])
   assert.equal(args[args.indexOf('--add-dir') + 1], data) // this test's data folder is outside the project, so it is named as a place the agent may work in
 })
@@ -146,4 +149,39 @@ test('a task can have its own model; every other task uses the main one', async 
   const used = (action) => store.usage.recent().findLast((e) => e.action === action).picked
   assert.deepEqual([used('prep'), used('find'), used('cover')], ['strong', 'main', 'quick'])
   assert.ok(store.history.recent().some((h) => h.text === 'Interview prep started with Fake (strong)'))
+})
+
+test('a waiting run that can no longer start is noted, and the next one still starts', async () => {
+  runner.enqueue('find', 'first', 'fake')
+  runner.enqueue('revise', 'gone-job :: make it shorter', 'fake') // its resume was deleted while it waited
+  runner.enqueue('find', 'third', 'fake')
+  await idle()
+  const texts = store.history.recent().map((h) => h.text)
+  assert.ok(texts.includes('Resume change could not start: its resume is no longer there'), texts.join(' | '))
+  assert.ok(texts.some((x) => /^AI search started with Fake.*focus: third$/.test(x)), texts.join(' | '))
+})
+
+test('the last fetch is remembered apart from the history, so clearing the history does not start another', async () => {
+  store.settings.set('lastFetch', { at: new Date().toISOString(), failed: false })
+  store.history.clear()
+  const { autoFetch } = runner.state()
+  assert.ok(autoFetch.last && (autoFetch.next === null || autoFetch.next > Date.now()))
+})
+
+test('a tailoring run that stops on a job leaves no untouched copy of the master resume behind', async () => {
+  fs.mkdirSync(store.masterDir(), { recursive: true })
+  fs.writeFileSync(path.join(store.masterDir(), 'resume.md'), '# Ada\n## Summary\nEngineer.\n')
+  const { id } = store.jobs.add({ title: 'Engineer', company: 'Farco', url: 'https://farco.example/jobs/a/1' })
+  store.jobs.update(id, { fit: 1, scoredBy: 'ai', verdict: 'Hiring in UTC-5 to UTC-2 only.' })
+  const dir = store.appDir(id)
+  fs.mkdirSync(dir, { recursive: true }); fs.copyFileSync(path.join(store.masterDir(), 'resume.md'), path.join(dir, 'resume.md')) // what app-dir leaves
+  runner.enqueue('apply', id, 'fake')
+  await idle()
+  assert.ok(!fs.existsSync(dir))
+  assert.ok(store.history.recent().some((h) => h.text === 'No resume made for Farco, Engineer: Hiring in UTC-5 to UTC-2 only.'), store.history.recent(3).map((h) => h.text).join(' | '))
+  // a copy that was worked on, or has its PDF beside it, is a resume and stays
+  fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'resume.md'), '# Ada\n## Summary\nEngineer for Farco.\n')
+  runner.enqueue('apply', id, 'fake')
+  await idle()
+  assert.ok(fs.existsSync(path.join(dir, 'resume.md')))
 })

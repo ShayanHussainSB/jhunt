@@ -72,3 +72,39 @@ test('the page and the fetch read pay the same way', () => {
   const { payOf } = require('../tools/fetch_jobs.js')
   for (const s of ['\$120k - \$160k', 'USD 90,000 to 110,000 per year', '\$50/hour', '\$8,000 per month', 'EUR 60,000', '', '\$95,000', '6-month contract, \$70k']) assert.deepEqual(payOf(s), page(s), s)
 })
+
+// The Save to Jhunt bookmark (in the page) and the browser extension read a job page with the same code.
+test('the bookmark and the browser extension read a job page the same way', () => {
+  const ext = fs.readFileSync(path.join(__dirname, '../extension/grab.js'), 'utf8')
+  const inPage = html.slice(html.indexOf('function grabJob(D) {\n') + 22, html.indexOf("  window.open(D + '/#save='"))
+  const inExt = ext.slice(ext.indexOf('function jhuntGrab() {\n') + 23, ext.indexOf('  return job\n}'))
+  assert.ok(inPage.length > 500)
+  assert.equal(inExt, inPage)
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../extension/manifest.json'), 'utf8'))
+  for (const f of [manifest.background.service_worker, ...manifest.content_scripts[0].js, ...Object.values(manifest.icons)]) assert.ok(fs.existsSync(path.join(__dirname, '../extension', f)), f)
+  // the server lets in the extension this manifest's key makes, and no other
+  const id = [...require('node:crypto').createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex').slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('')
+  assert.ok(fs.readFileSync(path.join(__dirname, '../server/services/extension.js'), 'utf8').includes(`'chrome-extension://${id}'`))
+  // the extension and the server fingerprint the same files, in the same order, to tell when the extension is behind
+  const listed = (src) => JSON.parse(src.match(/const FILES = (\[[^\]]+\])/)[1].replace(/'/g, '"'))
+  assert.deepEqual(listed(fs.readFileSync(path.join(__dirname, '../extension/background.js'), 'utf8')), require('../server/routes/extension.js').FILES)
+  // Firefox is built from the same source: its own background page and id, and none of the Chrome-only parts
+  const ff = require('../tools/build_extension.js').manifestFor('firefox')
+  assert.deepEqual([ff.background, ff.key, ff.web_accessible_resources.map((w) => w.resources.join()), ff.browser_specific_settings.gecko.id, ff.browser_specific_settings.gecko.data_collection_permissions], [{ scripts: ['background.js'] }, undefined, ['fonts/InterVariable.woff2'], 'jhunt@jhunt.local', { required: ['none'] }])
+  assert.equal(manifest.version, require('../package.json').version) // the extension is released with Jhunt, under the same number
+  assert.deepEqual(ff.content_scripts, manifest.content_scripts)
+})
+
+// A tailoring run can end well with no resume: the agent stops when you cannot apply or the fit is 3 or less, and the
+// job is set aside. The page must say that, and where the job went, not "finished".
+test('a tailoring run that stopped on a poor fit says why and where the job is', () => {
+  const hasResume = (j) => (j.files || []).includes('resume.md')
+  const tailored = new Function('hasResume', html.match(/function tailored\([\s\S]*?\n}\n/)[0] + '; return tailored')(hasResume)
+  const made = tailored({ company: 'Acme', files: ['resume.md'] })
+  assert.ok(made.made && /Ready to apply/.test(made.say) && made.title === 'finished')
+  const no = tailored({ company: 'Acme', files: [], notFit: 'On-site in Cologne, with no visa sponsorship.' })
+  assert.ok(!no.made && no.title !== 'finished' && no.say.includes('On-site in Cologne') && /Not a fit/.test(no.say))
+  assert.ok(!tailored({ company: 'Acme', files: [] }).made && /Details/.test(tailored(undefined).say))
+})
+
+test('no list is called Ready to send any more', () => assert.doesNotMatch(html, /Ready to send/))

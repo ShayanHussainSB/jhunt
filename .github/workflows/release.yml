@@ -1,0 +1,51 @@
+name: Release
+
+# Pushing a version tag (v1.1.0) makes the GitHub release for it: the changelog's section for that version as the
+# notes, and the browser extension built for Chrome and for Firefox as two zip files. Nothing is published anywhere
+# else. The tag must match the version in package.json and in the extension's manifest.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: npm ci
+      - run: npm test
+      - name: The tag, package.json and the extension agree on the version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          node -e 'const v = process.argv[1], p = require("./package.json").version, m = require("./extension/manifest.json").version; if (p !== v || m !== v) { console.error(`tag ${v}, package.json ${p}, manifest ${m}`); process.exit(1) }' "$v"
+      - run: node tools/build_extension.js
+      - run: npx --yes web-ext@8 lint --source-dir dist/firefox --output text --warnings-as-errors
+      - name: Notes from the changelog
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## " v "( |$)" { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+          cat >> notes.md <<'NOTES'
+
+          ### The browser extension
+          `jhunt-chrome-*.zip` is for Chrome, Edge, Brave and Arc, and `jhunt-firefox-*.zip` for Firefox. The extension is already in your Jhunt folder (`extension/`): added from there, it updates itself with one press after you update Jhunt. A copy added from one of these zips has to be removed and added again for each new version. The README's "The browser extension" section has the steps.
+          NOTES
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then gh release upload "$GITHUB_REF_NAME" dist/jhunt-*-"$v".zip --clobber
+          else gh release create "$GITHUB_REF_NAME" dist/jhunt-*-"$v".zip --title "Jhunt $v" --notes-file notes.md --verify-tag; fi

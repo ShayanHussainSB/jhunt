@@ -48,6 +48,16 @@
         "const fs=require('fs'),path=require('path'),T={'.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.js':'text/javascript; charset=utf-8'};require('http').createServer((q,s)=>{const f=path.join('docs',path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^(\\.\\.[\\/\\\\])+/,''));const t=fs.existsSync(f)&&fs.statSync(f).isDirectory()?path.join(f,'index.html'):f;fs.readFile(t,(e,b)=>{s.writeHead(e?404:200,{'Content-Type':T[path.extname(t)]||'text/plain'});s.end(e?'not found':b)})}).listen(4750,'127.0.0.1',()=>console.log('Landing page: http://127.0.0.1:4750'))"
       ],
       "port": 4750
+    },
+    {
+      "name": "jhunt-demo-extension",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=4747",
+        "node",
+        "tools/demo.js"
+      ],
+      "port": 4747
     }
   ]
 }

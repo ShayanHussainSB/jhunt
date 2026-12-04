@@ -151,3 +151,40 @@ test('the script check moves a job you cannot apply to out of Recommended, with 
   const j = store.jobs.get(id)
   assert.deepEqual([j.status, j.fit, j.notFit], ['skipped', 1, 'Not open to you: office or hybrid work.'])
 })
+
+test('ATS keywords are read from the posting with no AI: what it needs first, names kept whole', () => {
+  const { atsKeywords } = require('../tools/ats.js')
+  const posting = `# Senior Backend Engineer\nContoso, Remote\nAbout us\nContoso builds payment tools in Berlin.\nRequirements\n- 5+ years of experience with TypeScript and Node.js in production\n- Strong PostgreSQL knowledge, and experience running Kafka\n- You have deployed services on AWS (ECS, S3) with Terraform\n- Experience with CI/CD pipelines, ideally GitHub Actions\n- Bachelor's degree or equivalent, and fluent English\nNice to have\n- Experience with Kubernetes\n- Go or Rust\nBenefits\n- 30 days PTO and a MacBook Pro`
+  const kw = atsKeywords(posting, { company: 'Contoso', title: 'Senior Backend Engineer', known: ['TypeScript', 'Go', 'Rust', 'Kafka'] })
+  for (const k of ['TypeScript', 'Node.js', 'PostgreSQL', 'Kafka', 'AWS', 'S3', 'Terraform', 'CI/CD', 'GitHub Actions', 'Kubernetes', 'Go']) assert.ok(kw.includes(k), `${k} missing from ${kw.join(', ')}`)
+  for (const k of ['Contoso', 'Berlin', 'Bachelor', 'English', 'PTO', 'MacBook Pro', 'Node', 'GitHub', 'Senior']) assert.ok(!kw.includes(k), `${k} should not be a keyword`)
+  assert.ok(kw.indexOf('TypeScript') < kw.indexOf('Kubernetes')) // required before nice-to-have
+  assert.deepEqual(atsKeywords('# Registered Nurse\nSt Mary\nRequirements\n- Active RN licence with BLS and ACLS certification\n- Two years in a step-down unit using Epic for charting', { known: [] }), ['RN', 'BLS', 'ACLS', 'Epic'])
+  assert.deepEqual(atsKeywords('', {}), [])
+})
+
+test('the full ATS check weighs keywords by where they are, and reads the PDF back', () => {
+  const { atsReport } = require('../tools/ats.js')
+  const job = { title: 'Senior Backend Engineer', description: '# Senior Backend Engineer\nContoso\nRequirements\n- 5+ years with TypeScript and PostgreSQL\n- Experience with Kafka\nNice to have\n- Kubernetes' }
+  const resume = '# Ada Example\nBackend Engineer\nada@example.com\n## Summary\nBackend engineer who builds billing services.\n## Experience\n### Engineer, Fabrikam\n- Built billing services in TypeScript\n## Skills\n- PostgreSQL, Docker\n## Education\n- BSc'
+  const keywords = ['TypeScript', 'PostgreSQL', 'Kafka', 'Kubernetes']
+  const r = atsReport({ resume, pdfText: 'Ada Example\nBackend Engineer ada@example.com\nSummary\nBackend engineer who builds billing services.\nExperience\nEngineer, Fabrikam\nBuilt billing services in Type-\nscript\nSkills PostgreSQL, Docker\nEducation BSc', pages: 1, job, keywords, years: 6 })
+  assert.deepEqual(r.keywords.map((k) => [k.word, k.need, k.where]), [['TypeScript', true, 'bullet'], ['PostgreSQL', true, 'listed'], ['Kafka', true, 'missing'], ['Kubernetes', false, 'missing']])
+  const part = Object.fromEntries(r.parts.map((p) => [p.key, [p.got, p.of]]))
+  assert.deepEqual(part, { keywords: [27, 60], pdf: [20, 20], title: [10, 10], years: [10, 10] }) // (2*1 + 2*0.6) of 7 weighted; a word broken across lines in the PDF still reads
+  assert.equal(r.score, 67)
+  assert.ok(r.fixes[0].startsWith('Required and missing: Kafka.') && r.fixes[1].startsWith('Only listed, never shown in your work: PostgreSQL.'), r.fixes.join(' | '))
+  // a PDF that lost its text, and a posting that asks for more years than the profile states
+  const bad = atsReport({ resume, pdfText: 'Ada', pages: 3, job: { ...job, description: job.description.replace('5+', '10+') }, keywords, years: 6 })
+  assert.ok(bad.pdf.problems.length >= 4 && bad.fixes[0].includes('almost no text'), bad.pdf.problems.join(' | '))
+  assert.deepEqual(bad.parts.find((p) => p.key === 'years').got, 6)
+  assert.equal(atsReport({ resume, job, keywords, years: 0 }).parts.some((p) => p.key === 'pdf' || p.key === 'years'), false) // what is not known is left out, not counted against you
+})
+
+test('a strange posting cannot make the keyword reading think for ever', () => {
+  const { atsKeywords } = require('../tools/ats.js')
+  const t0 = Date.now()
+  atsKeywords('# Engineer\nCo\nRequirements\n- Experience with x' + '+'.repeat(400) + '_ and y' + '#'.repeat(400) + '_ and ' + 'A.b/'.repeat(300) + '_\n- ' + 'Aa'.repeat(2000) + '!', { known: [] })
+  assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`)
+  assert.ok(atsKeywords('# E\nCo\nRequirements\n- Experience with C++, C#, Node.js and CI/CD', { known: [] }).join().includes('Node.js')) // and the names it is for are still read
+})

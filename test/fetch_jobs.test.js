@@ -204,3 +204,7 @@ test('a posting that states pay below your floor is dropped; one that states non
   store.profile.write({ search: [{ titleInclude: ['nurse'], locationsOk: [] }] })
   assert.equal(reject(j('$60k - $80k')), '') // no floor set
 })
+
+test('character codes in a feed are read, not dropped', () => {
+  assert.equal(fetchJobs.text('<b>R&amp;D Engineer</b>, Men&#39;s Health &#x2013; caf&eacute; &lt;AI&gt;'), "R&D Engineer , Men's Health \u2013 caf <AI>")
+})
