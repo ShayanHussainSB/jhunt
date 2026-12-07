@@ -4,6 +4,8 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 ## Unreleased
 
+- A 76-second trailer at the top of the README (`docs/images/trailer.mp4`, 1080p with sound): why Jhunt never applies for you, then finding, scoring, tailoring and tracking, and the features around them.
+
 ## 1.1.0 - 2026-12-04
 
 - Tabs work from the keyboard and say what they are to a screen reader: each names the panel it shows, and the arrow keys, Home and End move between them. The two charts of dots on Overview have the same jobs as links in a table, for anyone who cannot hit a small dot. The Jobs page has its headings in order, and a tooltip goes away with Escape.
