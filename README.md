@@ -15,7 +15,11 @@ and tracks every application. It never applies for you.
 ![Node 22.13 or newer](https://img.shields.io/badge/node-%E2%89%A5%2022.13-brightgreen.svg)
 ![One dependency](https://img.shields.io/badge/dependencies-1-informational.svg)
 
-[Website](https://shayanhussainsb.github.io/jhunt/) · [Quick start](#quick-start) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Is it for you?](#is-jhunt-for-you) · [Questions](#questions-people-ask) · [Contributing](CONTRIBUTING.md)
+[Watch the trailer](docs/images/trailer.mp4) · [Website](https://shayanhussainsb.github.io/jhunt/) · [Quick start](#quick-start) · [Try the demo](#try-the-demo) · [How to use it](#how-to-use-it) · [Is it for you?](#is-jhunt-for-you) · [Questions](#questions-people-ask) · [Contributing](CONTRIBUTING.md)
+
+<a href="docs/images/trailer.mp4"><img src="docs/images/trailer-poster.jpg" alt="Watch the Jhunt trailer: 76 seconds, with sound" width="900"></a>
+
+<sub>▶ <a href="docs/images/trailer.mp4">Watch the 76-second trailer</a>: why Jhunt never applies for you, and what it does instead.</sub>
 
 <img src="docs/images/overview.png" alt="The Jhunt overview page: what needs you today, your pipeline, and your top picks" width="900">
 
