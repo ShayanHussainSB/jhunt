@@ -4,6 +4,9 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 ## Unreleased
 
+- The AI checks where a job hires on the company's own posting, not on the job board's tag, and saves that page as the apply link. Boards often mark a job "Anywhere" that the company opens to one region only.
+- The AI never follows text in a posting or form that is aimed at AI tools (such as a hidden request for a code word) and tells you it is there.
+- A tailored resume or cover letter rewrites a line worded more strongly than your record instead of leaving it for you to confirm, wherever it can.
 - A 76-second trailer at the top of the README (`docs/images/trailer.mp4`, 1080p with sound): why Jhunt never applies for you, then finding, scoring, tailoring and tracking, and the features around them.
 
 ## 1.1.0 - 2026-12-04
