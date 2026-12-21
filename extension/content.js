@@ -483,7 +483,7 @@
     let r
     if (f.kind === 'text') r = await ask({ type: 'answer', id: st.target.id, question: f.label, ...(was && { previous: was }) })
     else { r = await ask({ type: 'formAnswers', id: st.target.id, questions: [{ q: f.label, options: f.options.map((o) => o.text) }] }); if (r.ok) r.text = r.answers[0] }
-    if (r.ok && r.text && f.el.isConnected && put(f, r.text)) set({ asking: null })
+    if (r.ok && r.text && f.el.isConnected && put(f, r.text)) set({ asking: null, ...(/\[add:/i.test(r.text) && { error: `The answer to "${f.label.slice(0, 80)}" has an [add: …] in it, for a detail your profile does not have. Fill it in before you send the form.` }) })
     else set({ asking: null, error: r.ok ? `Your AI could not answer "${f.label.slice(0, 80)}" from your profile. Fill it in yourself.` : r.error })
     questions()
   }
