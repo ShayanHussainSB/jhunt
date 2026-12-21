@@ -8,6 +8,7 @@
 // own computer).
 const fs = require('node:fs')
 const path = require('node:path')
+const crypto = require('node:crypto')
 const { spawnSync } = require('node:child_process')
 
 const ROOT = path.resolve(__dirname, '..'), SRC = path.join(ROOT, 'extension')
@@ -19,12 +20,21 @@ function manifestFor(browser, m = JSON.parse(fs.readFileSync(path.join(SRC, 'man
   const fonts = web_accessible_resources.filter((w) => w.resources.some((r) => r.startsWith('fonts/'))).map(({ use_dynamic_url, ...w }) => w) // the page may load the panel's font, nothing else
   return { ...rest, web_accessible_resources: fonts, background: { scripts: [m.background.service_worker] }, browser_specific_settings: { gecko: { id: 'jhunt@jhunt.local', strict_min_version: '128.0', data_collection_permissions: { required: ['none'] } } } }
 }
-// One browser's extension as a folder, ready to load. Returns the folder.
+const skip = (f) => /\.DS_Store$|mark\.svg$/.test(f)
+// What the source is now: every file a build copies, by name and bytes.
+const sourceKey = (browser) => { const h = crypto.createHash('sha256').update(browser)
+  for (const f of fs.readdirSync(SRC, { recursive: true }).map(String).filter((f) => !skip(f) && fs.statSync(path.join(SRC, f)).isFile()).sort()) h.update(f).update('\0').update(fs.readFileSync(path.join(SRC, f))).update('\0')
+  return h.digest('hex') }
+// One browser's extension as a folder, ready to load. Returns the folder. A folder already built from the same source
+// is left as it is: the server asks for Firefox's copy every few seconds, and a browser may have it loaded.
 function build(browser, out = path.join(ROOT, 'dist', browser)) {
   if (!BROWSERS.includes(browser)) throw new Error(`Unknown browser: ${browser}`)
+  const key = sourceKey(browser), stamp = path.join(path.dirname(out), `.${path.basename(out)}.built`)
+  try { if (fs.readFileSync(stamp, 'utf8') === key && fs.existsSync(path.join(out, 'manifest.json'))) return out } catch {}
   fs.rmSync(out, { recursive: true, force: true })
-  fs.cpSync(SRC, out, { recursive: true, filter: (f) => !/\.DS_Store$|mark\.svg$/.test(f) })
+  fs.cpSync(SRC, out, { recursive: true, filter: (f) => !skip(f) })
   if (browser === 'firefox') fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifestFor(browser), null, 2) + '\n') // Chrome's copy is the source's own file, byte for byte
+  fs.writeFileSync(stamp, key)
   return out
 }
 

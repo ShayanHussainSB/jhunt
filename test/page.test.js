@@ -93,6 +93,12 @@ test('the bookmark and the browser extension read a job page the same way', () =
   assert.deepEqual([ff.background, ff.key, ff.web_accessible_resources.map((w) => w.resources.join()), ff.browser_specific_settings.gecko.id, ff.browser_specific_settings.gecko.data_collection_permissions], [{ scripts: ['background.js'] }, undefined, ['fonts/InterVariable.woff2'], 'jhunt@jhunt.local', { required: ['none'] }])
   assert.equal(manifest.version, require('../package.json').version) // the extension is released with Jhunt, under the same number
   assert.deepEqual(ff.content_scripts, manifest.content_scripts)
+  // a build from the same source is left as it is (a browser may have it loaded), and one from changed source is redone
+  const { build } = require('../tools/build_extension.js'), out = path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'jhunt-ext-')), 'firefox')
+  build('firefox', out); fs.writeFileSync(path.join(out, 'marker'), 'x'); build('firefox', out)
+  assert.ok(fs.existsSync(path.join(out, 'marker')))
+  fs.writeFileSync(path.join(path.dirname(out), '.firefox.built'), 'older source'); build('firefox', out)
+  assert.ok(!fs.existsSync(path.join(out, 'marker')) && fs.existsSync(path.join(out, 'manifest.json')))
 })
 
 // A tailoring run can end well with no resume: the agent stops when you cannot apply or the fit is 3 or less, and the

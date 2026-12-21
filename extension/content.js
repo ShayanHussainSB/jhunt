@@ -191,7 +191,7 @@
       ${L ? (L.status === 'applied' || st.did === 'applied' ? '<div class="m">Marked applied in Jhunt.</div>' : `<button class="btn primary wide" data-do="applied">${svg(P.ok)}Mark applied in Jhunt</button>`) : ''}`
   }
   // A newer extension is on this computer: one press reloads it, and this page with it.
-  const updateBar = () => st.stale === 'manual' ? `<div class="note bad">${svg(P.warn)}<div><b>Add the Jhunt extension again</b>This copy was added from a download, so reloading cannot give it the new version. The Extension card in Jhunt shows how.</div></div>`
+  const updateBar = () => st.stale === 'manual' ? `<div class="note bad">${svg(P.warn)}<div><b>Add the Jhunt extension again</b>This browser's copy was added from another folder or a download, so reloading cannot update it. Remove it on your extensions page and add the extension folder of the Jhunt you are running. The Extension card in Jhunt shows how.</div></div>`
     : st.stale ? `<div class="note good">${svg(P.ok)}<div><b>Reload the Jhunt extension</b>A newer version is in your Jhunt folder. Reloading also reloads this page, so finish what you are typing first.<br><button class="link" data-do="update">Reload extension</button></div></div>` : ''
 
   // ---- The panel on a job's posting.
