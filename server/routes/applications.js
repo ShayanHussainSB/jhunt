@@ -161,12 +161,28 @@ router.post('/api/addlink', json, async (req, res) => {
 // Quick answers for application forms: one short agent call with every tool turned off, so it can only write text.
 router.post('/api/answer', json, async (req, res) => {
   const b = req.body, q = String(b.question || '').trim().slice(0, 2000), letter = String(b.text || '').trim().slice(0, 6000)
+  if (b.mode === 'form') { const [code, body] = await formAnswers(b); return res.status(code).json(body) }
   if (b.mode === 'followup' && !(typeof b.id === 'string' && store.jobs.get(b.id))) return res.status(404).json({ error: 'No such job.' })
   if (b.mode === 'followup' ? false : b.mode === 'cover' ? !letter : !q) return res.status(400).json({ error: b.mode === 'cover' ? 'Write or paste a cover letter first.' : 'Paste a question first.' })
   if (b.id && !/^[a-z0-9-]+$/.test(b.id)) return res.status(400).json({ error: 'Unknown job.' })
   const [code, body] = await agents.oneShot(answerPrompt(b, q, letter), { action: b.mode === 'cover' ? 'cover' : 'answer' })
   res.status(code).json(body)
 })
+
+// Every question on one application form, answered in one call. Each comes back as text, "" where the facts do not
+// say: the box is left for you. An answer to a question with options must be one of its options.
+async function formAnswers(b) {
+  const qs = (Array.isArray(b.questions) ? b.questions : []).slice(0, 40).map((x) => ({ q: String(x?.q || '').replace(/\s+/g, ' ').trim().slice(0, 500),
+    ...(Array.isArray(x?.options) && x.options.length && { options: x.options.slice(0, 40).map((o) => String(o).replace(/\s+/g, ' ').trim().slice(0, 200)) }) }))
+  if (!qs.length || qs.some((x) => !x.q)) return [400, { error: 'No questions to answer.' }]
+  if (b.id && !(typeof b.id === 'string' && /^[a-z0-9-]+$/.test(b.id) && store.jobs.get(b.id))) return [404, { error: 'No such job.' }]
+  const [code, body] = await agents.oneShot(answerPrompt({ mode: 'form', id: b.id, questions: qs }), { action: 'answer', ms: 180e3 })
+  if (code !== 200) return [code, body]
+  let list = null
+  try { list = JSON.parse(String(body.text).replace(/^[^[]*/, '').replace(/[^\]]*$/, '')) } catch {}
+  if (!Array.isArray(list)) return [502, { error: 'The AI did not answer in the expected shape. Try again.' }]
+  return [200, { answers: qs.map((x, i) => { const a = String(list[i] ?? '').trim(); return !x.options || x.options.includes(a) ? a : (x.options.find((o) => o.toLowerCase() === a.toLowerCase()) || '') }) }]
+}
 
 // A quick edit of one piece of your text (shorter, stronger, fix the wording, or a change you ask for). No tools: text in, text out.
 router.post('/api/assist', json, async (req, res) => {

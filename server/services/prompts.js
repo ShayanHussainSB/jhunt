@@ -34,6 +34,19 @@ ${VOICE}
 ${text}`
   }
   if (b.mode === 'cover') return `Rewrite this cover letter so it reads like ${who} wrote it personally, in their own voice. Keep every fact and add none. Under 250 words, plain paragraphs, start with "Dear ${job?.company || 'hiring'} team," and end with ${name ? `"${name}"` : 'their name'}. Write only the letter.\n\n${VOICE}\n\n${text}\n\nThe letter:\n"""\n${letter}\n"""`
+  // A whole form at once: every question it asks, answered in one call, as a JSON list in the same order.
+  if (b.mode === 'form') return `You fill in ${who}'s job application form. Answer each question below from the facts only.
+Return only a JSON array of strings, one per question, in the same order, with no markdown fence.
+- A question with options: the answer is exactly one of its options, copied as written, or "" when the facts do not decide it.
+- A fact question (years, notice, salary, visa, start date, a yes or no): one short line, or "" when the facts do not say. Never guess and never write a placeholder.
+- An open question (why this job, tell us about): 2 to 4 sentences.
+
+${VOICE.replace(/\n- Honest:.*$/s, '\n- Honest: use only the facts below. Never invent employers, dates, numbers or experience.')}
+
+${text}
+
+The questions (JSON):
+${JSON.stringify(b.questions)}`
   const again = b.previous ? `\nYour last answer was:\n"""\n${String(b.previous).slice(0, 3000)}\n"""\nWrite ${b.ask === 'shorter' ? 'a shorter version: at most two sentences, under 40 words' : 'a different answer, with a different example'}.\n` : ''
   return `You write answers for ${who}'s job application forms. Write only the answer text: no preamble, no quotes. Keep it short: 2 to 4 sentences unless the question asks for more; a fact or yes/no question gets one line.\n\n${VOICE}\n\n${text}\n\nThe question from the form:\n"""\n${question}\n"""\n${again}`
 }

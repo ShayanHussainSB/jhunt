@@ -4,6 +4,10 @@ What changed in each release, newest first. Versions follow [semantic versioning
 
 ## Unreleased
 
+- The extension's panel, rethought for application forms. **Fill this form** fills the whole form in one press: your details, the resume, the cover letter, and the form's questions (text boxes, drop-downs and radio buttons), from your saved answers and then one call to your AI for the rest. What it could not fill is listed, and each item takes you to its box. Boxes you filled yourself, tick boxes and the site's own search box are left alone, and it never sends the form.
+- Picking the job a form is for: the panel always says which job it is filling for and how it knows, marks a guess as a guess, and **Change** lists all your jobs with a search box (it was the top 40 open ones, with no search). A guess is no longer remembered as that form's job: only a job you pick or fill for is, and picking another takes the address off the job it was wrongly kept for. A form that spans several pages keeps its job from step to step, and the next job at the same company is not given the last one's.
+- Fewer glitches: the panel sits at the bottom right and grows upwards, is no longer drawn again each time you click a box on the form, keeps its scroll and what you type, and plays no animation again. It shows on a form even when it cannot tell the job (it used to stay hidden), comes back when a page removes it, and after an update the panels on open tabs are replaced instead of going dead. It runs on more hiring systems (iCIMS, Jobvite, Taleo, SuccessFactors, Oracle, JazzHR, Paylocity, UKG, ADP, Rippling, Personio, Pinpoint and others), and Alt+Shift+J shows it on any page.
+
 - A 76-second trailer at the top of the README (`docs/images/trailer.mp4`, 1080p with sound): why Jhunt never applies for you, then finding, scoring, tailoring and tracking, and the features around them.
 
 ## 1.1.0 - 2026-12-04

@@ -11,7 +11,7 @@
     "128": "icons/128.png"
   },
   "action": {
-    "default_title": "Save this job to Jhunt",
+    "default_title": "Jhunt: show the panel on this page (Alt+Shift+J)",
     "default_icon": {
       "16": "icons/16.png",
       "32": "icons/32.png"
@@ -51,7 +51,31 @@
         "https://weworkremotely.com/*",
         "https://himalayas.app/*",
         "https://jobicy.com/*",
-        "https://www.workingnomads.com/*"
+        "https://www.workingnomads.com/*",
+        "https://*.icims.com/*",
+        "https://*.jobvite.com/*",
+        "https://*.taleo.net/*",
+        "https://*.successfactors.com/*",
+        "https://*.successfactors.eu/*",
+        "https://*.oraclecloud.com/*",
+        "https://*.myworkdaysite.com/*",
+        "https://*.applytojob.com/*",
+        "https://*.jazzhr.com/*",
+        "https://*.paylocity.com/*",
+        "https://recruiting.ultipro.com/*",
+        "https://recruiting2.ultipro.com/*",
+        "https://workforcenow.adp.com/*",
+        "https://myjobs.adp.com/*",
+        "https://ats.rippling.com/*",
+        "https://*.jobs.personio.de/*",
+        "https://*.jobs.personio.com/*",
+        "https://*.pinpointhq.com/*",
+        "https://www.comeet.com/*",
+        "https://jobs.gem.com/*",
+        "https://app.dover.com/*",
+        "https://*.trinethire.com/*",
+        "https://*.jobscore.com/*",
+        "https://*.homerun.co/*"
       ],
       "js": [
         "grab.js",
@@ -76,28 +100,60 @@
         "fonts/InterVariable.woff2"
       ],
       "matches": [
+        "https://*.applytojob.com/*",
         "https://*.bamboohr.com/*",
         "https://*.breezy.hr/*",
         "https://*.glassdoor.com/*",
         "https://*.greenhouse.io/*",
+        "https://*.homerun.co/*",
+        "https://*.icims.com/*",
         "https://*.indeed.com/*",
+        "https://*.jazzhr.com/*",
+        "https://*.jobs.personio.com/*",
+        "https://*.jobs.personio.de/*",
+        "https://*.jobscore.com/*",
+        "https://*.jobvite.com/*",
         "https://*.linkedin.com/*",
         "https://*.myworkdayjobs.com/*",
+        "https://*.myworkdaysite.com/*",
+        "https://*.oraclecloud.com/*",
+        "https://*.paylocity.com/*",
+        "https://*.pinpointhq.com/*",
         "https://*.recruitee.com/*",
         "https://*.smartrecruiters.com/*",
+        "https://*.successfactors.com/*",
+        "https://*.successfactors.eu/*",
+        "https://*.taleo.net/*",
         "https://*.teamtailor.com/*",
+        "https://*.trinethire.com/*",
         "https://*.workable.com/*",
+        "https://app.dover.com/*",
+        "https://ats.rippling.com/*",
         "https://himalayas.app/*",
         "https://jobicy.com/*",
         "https://jobs.ashbyhq.com/*",
+        "https://jobs.gem.com/*",
         "https://jobs.lever.co/*",
+        "https://myjobs.adp.com/*",
+        "https://recruiting.ultipro.com/*",
+        "https://recruiting2.ultipro.com/*",
         "https://remoteok.com/*",
         "https://remotive.com/*",
         "https://wellfound.com/*",
         "https://weworkremotely.com/*",
+        "https://workforcenow.adp.com/*",
+        "https://www.comeet.com/*",
         "https://www.workingnomads.com/*"
       ],
       "use_dynamic_url": true
     }
-  ]
+  ],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+J"
+      },
+      "description": "Show Jhunt on this page"
+    }
+  }
 }

@@ -24,6 +24,7 @@ const ASK = {
   link: (m) => call('/api/ext/link', { id: m.id, url: m.url }),
   applied: (m) => call('/api/ext/applied', { id: m.id }),
   answer: (m) => call('/api/answer', { id: m.id, question: m.question }),
+  formAnswers: (m) => call('/api/answer', { mode: 'form', id: m.id, questions: m.questions }), // every question on the form, in one AI call
   // The tailored resume itself, as text a page script can turn back into a file (a message cannot carry a file).
   file: async (m) => {
     if (!/^\/files\/[a-z0-9-]+\/[^/]+\.pdf$/i.test(m.path || '')) return { ok: false, error: 'Not a resume file.' }
@@ -69,10 +70,12 @@ chrome.action.onClicked.addListener(async (tab) => {
   } catch {} // a page the browser lets no extension into (its own settings pages, the web store)
 })
 
-// Just installed, or updated: a dashboard that is already open learns of it at once, without a reload.
+// Just installed, or updated: a dashboard that is already open learns of it at once, and job pages and forms that are
+// already open get the panel back, without a reload (the old panel on them was cut off by the update).
 chrome.runtime.onInstalled.addListener(async () => {
   try {
     for (const tab of await chrome.tabs.query({ url: [`${JHUNT}/*`, 'http://localhost:4747/*'] })) chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['dash.js'] }).catch(() => {})
+    for (const tab of await chrome.tabs.query({ url: chrome.runtime.getManifest().content_scripts[0].matches })) chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['grab.js', 'content.js'] }).catch(() => {})
   } catch {}
 })
 
