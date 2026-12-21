@@ -73,7 +73,7 @@
     .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font-size: 13px; text-align: left; }
     .sec { display: grid; gap: 8px; } .sec > h4 { margin: 0; font: 600 14px/1.2 var(--display); display: flex; align-items: center; gap: 7px; } .sec > h4 svg { color: var(--accent); }
     .for { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; box-shadow: var(--raised-sm); } .for small { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-    .for .top { display: flex; gap: 10px; align-items: flex-start; } .for .top > div { flex: 1; min-width: 0; } .for b { display: block; font: 600 15px/1.3 var(--display); } .for .guess { color: var(--try); }
+    .for .top { display: flex; gap: 10px; align-items: flex-start; } .for .top > div { flex: 1; min-width: 0; } .for b { display: block; font: 600 15px/1.3 var(--display); }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chipb { border: 1px solid rgba(255, 255, 255, .9); background: #F1F4F9; border-radius: 10px; padding: 5px 10px; cursor: pointer; box-shadow: var(--raised-sm); max-width: 100%; text-align: left; display: grid; }
     .chipb small { font-size: 11.5px; letter-spacing: 0; color: var(--muted); line-height: 1.2; } .chipb span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chipb:hover span { color: var(--accent); } .chipb:active { box-shadow: var(--inset); }
     textarea { font: inherit; font-size: 13px; line-height: 1.5; background: var(--ground); border: 0; border-radius: 11px; padding: 9px 12px; box-shadow: var(--inset); width: 100%; resize: vertical; min-height: 84px; color: var(--ink); }
@@ -81,6 +81,8 @@
     .find { position: relative; } .find svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; } .find input { padding-left: 34px; }
     .pick { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; padding: 3px; overscroll-behavior: contain; } .pick button { text-align: left; border: 1px solid rgba(255, 255, 255, .9); background: #F1F4F9; border-radius: 11px; padding: 8px 11px; cursor: pointer; box-shadow: var(--raised-sm); display: grid; }
     .pick button:hover b { color: var(--accent); } .pick button[aria-current=true] { border-color: var(--accent); } .pick b { font: 600 14px/1.3 var(--display); } .pick span { font-size: 13px; color: var(--muted); }
+    .qs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-height: 320px; overflow-y: auto; padding: 3px; overscroll-behavior: contain; } .qrow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 11px; box-shadow: var(--inset); }
+    .qrow > div { flex: 1; min-width: 0; } .qrow .btn { flex: none; } .qrow b { display: block; font-size: 13px; font-weight: 600; line-height: 1.35; } .qrow span { display: block; font-size: 12.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .guess { color: var(--try); }
     .left { display: grid; gap: 4px; } .left button { text-align: left; background: none; border: 0; border-radius: 9px; padding: 6px 9px; cursor: pointer; font-size: 13px; color: var(--ink); box-shadow: var(--inset); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .left button:hover { color: var(--accent); }
     .tab { margin: 0; border-radius: 16px 0 0 16px; border: 1px solid rgba(255, 255, 255, .9); border-right: 0; padding: 12px 10px 10px; display: grid; justify-items: center; gap: 5px; cursor: pointer; background: var(--ground); color: var(--accent); box-shadow: -8px 10px 30px rgba(20, 33, 61, .3); }
     .tab b { font: 700 16px/1 var(--display); letter-spacing: -.011em; font-variant-numeric: tabular-nums; } .tab small { font: 600 11.5px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -163,6 +165,7 @@
         ${R.filled.length ? `<details><summary>What Jhunt filled<span class="n">${R.filled.length}</span>${svg(P.chev, 16)}</summary><div class="lists"><ul class="filled">${R.filled.map((x) => `<li><div>${esc(x.label)}<span>${esc(x.value)}</span></div></li>`).join('')}</ul></div></details>` : ''}` : ''}
       ${st.error ? `<div class="note bad" role="alert">${svg(P.warn)}<div>${esc(st.error)}</div></div>` : ''}
       ${goodNote(st.note)}
+      ${qsBody()}
       <div class="sec"><h4>${svg(P.file, 16)}Resume</h4>${K.pdf ? `<div class="m">${esc(K.pdfName)}</div><div class="row"><button class="btn sm" data-do="attach" ${fileInput() ? '' : 'disabled title="This page has no upload box"'}>${st.did === 'attach' ? 'Attached' : 'Attach to form'}</button><button class="btn sm" data-do="download">Download</button></div>`
         : `<div class="m">No tailored resume for this job yet.</div>${st.tailoring ? '<button class="btn sm" disabled>Tailoring…</button>' : `<button class="btn sm" data-do="tailor">${svg(P.wand, 16)}Tailor resume</button>`}`}</div>
       <details data-keep="jhuntOne" ${mem('jhuntOne') === '1' ? 'open' : ''}><summary>One box at a time${svg(P.chev, 16)}</summary><div class="lists">
@@ -173,6 +176,14 @@
           : `<button class="btn sm" data-do="answer" ${st.busy ? 'disabled' : ''}>${st.busy ? `<span class="spin"></span>${esc(st.busy)}` : `${svg(P.chat, 16)}Answer the question I clicked`}</button>`}
       </div></details>
       ${done ? '<div class="m">Marked applied in Jhunt.</div>' : `<button class="btn wide" data-do="applied">${svg(P.ok)}I sent it: mark applied</button>`}`
+  }
+  function qsBody() {
+    const Q = st.qs || [], empty = Q.filter((x) => !x.value).length
+    if (!Q.length) return ''
+    return `<div class="sec"><h4>${svg(P.chat, 16)}Questions on this form<span class="m" style="font-weight:500">${Q.length}</span></h4>
+      <button class="btn sm" data-do="askempty" ${empty && !st.filling && st.asking == null ? '' : 'disabled'}>${svg(P.wand, 16)}${empty ? `Answer the ${empty} empty with AI` : 'All answered'}</button>
+      <div class="qs">${Q.map((x, i) => `<div class="qrow"><div><b>${esc(x.label)}</b><span class="${x.value ? 'm' : 'm guess'}">${x.value ? esc(x.value.slice(0, 110)) : 'Empty'}</span></div>
+        <button class="btn sm" data-do="askone" data-i="${i}" ${st.asking != null || st.filling ? 'disabled' : ''} title="${x.value && !x.pick ? 'Have your AI write a different answer' : 'Have your AI answer it'}">${st.asking === i ? '<span class="spin"></span>' : x.value && !x.pick ? 'Rewrite' : 'Answer'}</button></div>`).join('')}</div></div>`
   }
   function doneBody() {
     const L = st.target || st.listed
@@ -228,14 +239,14 @@
     const now = !st.on ? '' : st.open ? 'card' : 'tab', make = (f) => !st.on ? '' : st.open ? card(f) : tab(f)
     const plain = make('')
     if (plain === drawn) return
-    const scroll = now === shape ? root.querySelector('.body, .pick') && [...root.querySelectorAll('.body, .pick')].map((e) => e.scrollTop) : null
+    const scroll = now === shape ? root.querySelector('.body, .pick, .qs') && [...root.querySelectorAll('.body, .pick, .qs')].map((e) => e.scrollTop) : null
     const act = root.activeElement, f = act?.dataset?.f, at = f && act.selectionStart != null ? [act.selectionStart, act.selectionEnd] : null
     const html = now !== shape ? make(' fresh') : plain // it slides in when it appears, not on every change inside it
     drawn = plain; shape = now
     // Parsed into nodes rather than set as innerHTML: every value in it went through esc() already, and this is the
     // way Mozilla's add-on checks accept. A parsed page runs no script.
     frame.replaceChildren(...new DOMParser().parseFromString(html, 'text/html').body.childNodes)
-    if (scroll) root.querySelectorAll('.body, .pick').forEach((e, i) => { e.scrollTop = scroll[i] || 0 })
+    if (scroll) root.querySelectorAll('.body, .pick, .qs').forEach((e, i) => { e.scrollTop = scroll[i] || 0 })
     const back = f && root.querySelector(`[data-f="${f}"]`)
     if (back) { back.focus({ preventScroll: true }); if (at) try { back.setSelectionRange(...at) } catch {} }
     after()
@@ -304,8 +315,9 @@
     return best
   }
   function pageKind() {
-    const all = boxes(), named = all.filter((e) => /name|e-?mail|phone|resume|\bcv\b|cover|linkedin/i.test(words(e))).length
-    if ((all.some((e) => e.type === 'file') && named >= 1) || named >= 3) return 'form'
+    // by the words in its code and the label you see: many forms name their boxes with made-up codes ("input-23")
+    const all = boxes(), named = all.slice(0, 40).filter((e) => e.type !== 'hidden' && /name|e-?mail|phone|resume|\bcv\b|cover|linkedin/i.test(`${words(e)} ${e.type === 'file' || /text|email|tel|url|^$/.test(e.type) ? fieldName(e).slice(0, 60) : ''}`)).length
+    if ((all.some((e) => e.type === 'file') && named >= 1) || named >= 3 || (named >= 2 && all.some((e) => e.tagName === 'TEXTAREA'))) return 'form'
     if (all.length < 2 && (page === 'form' || doneLooks++ < 5) && /thank(s| you) for applying|application (has been |was |is )?(submitted|received|sent|complete)|we(.ve| have) received your application|successfully applied/i.test((document.body?.innerText || '').slice(0, 5000))) return 'done'
     return ''
   }
@@ -357,8 +369,9 @@
       || opts.map((o) => [o, overlap(o.text, ans)]).filter(([, n]) => n >= 0.5).sort((x, y) => y[1] - x[1])[0]?.[0] || null
   }
   const PLACEHOLDER = /^(select|choose|please|pick|--|—|-$|none selected)/i
-  // Every box on the form that is still empty, as { kind, el, label, options }. A row of radio buttons is one box.
-  function scan() {
+  // Every box on the form that is still empty (with all, the filled ones too), as { kind, el, label, options }. A row
+  // of radio buttons is one box.
+  function scan(all) {
     const out = [], done = new Set(), where = scope(), resume = fileInput()
     for (const e of boxes(where)) {
       if (done.has(e) || e.disabled) continue
@@ -366,7 +379,7 @@
       if (t === 'file') { out.push({ kind: 'file', el: e, label: fieldName(e) || 'A file upload', resume: e === resume }); continue }
       if (t === 'radio') {
         const g = boxes(where).filter((r) => r.type === 'radio' && (e.name ? r.name === e.name : r === e)); g.forEach((r) => done.add(r))
-        if (g.some((r) => r.checked)) continue
+        if (!all && g.some((r) => r.checked)) continue
         let common = e.parentElement; while (common && !g.every((r) => common.contains(r))) common = common.parentElement
         const label = (common?.closest('fieldset')?.querySelector('legend')?.innerText || fieldName(common) || '').replace(/\s+/g, ' ').trim()
         out.push({ kind: 'radio', el: e, label, options: g.map((r) => ({ el: r, text: fieldName(r) || r.value })) }); continue
@@ -374,11 +387,10 @@
       if (t === 'checkbox') continue // a box to tick (terms, consent) is yours to tick
       if (e.tagName === 'SELECT') {
         const opts = [...e.options].filter((o) => o.value && !o.disabled && !PLACEHOLDER.test(o.text.trim()))
-        if (e.selectedIndex > 0 && !PLACEHOLDER.test(e.selectedOptions[0]?.text.trim() || '')) continue
-        if (opts.length && e.selectedIndex === 0 && !PLACEHOLDER.test(e.options[0]?.text.trim() || '') && e.options[0].value) continue
+        if (!all && valueOf({ kind: 'select', el: e })) continue
         out.push({ kind: 'select', el: e, label: fieldName(e), options: opts.map((o) => ({ el: o, text: o.text.trim() })) }); continue
       }
-      if (!isBox(e) || e.readOnly || (e.value || e.textContent || '').trim() || /date|time|month|week|color|range/.test(t)) continue
+      if (!isBox(e) || e.readOnly || (!all && valueOf({ kind: 'text', el: e })) || /date|time|month|week|color|range/.test(t)) continue
       out.push({ kind: 'text', el: e, label: fieldName(e) })
     }
     return out.filter((f) => f.label)
@@ -389,9 +401,17 @@
     ['website', /website|portfolio|personal (site|url|page)|\bblog\b/i, /website|portfolio|site|blog/i], ['location', /^(current )?(location|city)\b|where are you (located|based)|^city|^address/i, /location|city|address|based/i],
     ['name', /^(your |full |legal |candidate.?s? )?name$|^full.?name/i, /^(full |legal |your )?name$/i]]
   const AUTO = { 'given-name': 'first', 'family-name': 'last', name: 'name', email: 'email', tel: 'phone', url: 'website', 'address-level2': 'location' }
+  const detailOf = (f) => f.kind !== 'text' || f.label.length > 140 ? '' : AUTO[f.el.autocomplete] || ABOUT.find(([, re]) => re.test(f.label))?.[0] || (f.el.type === 'email' ? 'email' : f.el.type === 'tel' ? 'phone' : '')
+  // What is in a box now, as text: '' when it is empty or a drop-down still shows its "Select…".
+  function valueOf(f) {
+    if (f.kind === 'radio') return f.options.find((o) => o.el.checked)?.text || ''
+    if (f.kind === 'select') { const o = f.el.selectedOptions[0]; return o && o.value && !PLACEHOLDER.test(o.text.trim()) ? o.text.trim() : '' }
+    return (f.el.value ?? f.el.textContent ?? '').trim()
+  }
+  const COVER = /cover.?letter|covering letter|motivation(al)? letter/i
   function fromDetails(f, K) {
     if (f.kind !== 'text' || f.label.length > 140) return ''
-    const what = AUTO[f.el.autocomplete] || ABOUT.find(([, re]) => re.test(f.label))?.[0] || (f.el.type === 'email' ? 'email' : f.el.type === 'tel' ? 'phone' : '')
+    const what = detailOf(f)
     const get = (k) => { const re = ABOUT.find(([w]) => w === k)[2]; return K.details.find((d) => re.test(d.label)) }
     const name = (get('name') || K.details.find((d) => /name/i.test(d.label) && !/user|company|employer/i.test(d.label)))?.value.trim().split(/\s+/) || []
     if (what === 'skip') return ''
@@ -421,22 +441,60 @@
     let attached = false
     for (const f of fields) {
       if (f.kind === 'file') { if (f.resume && K.pdf && !attached && (attached = await attach(f.el))) continue; left.push(f); continue }
-      if (/cover.?letter|covering letter|motivation(al)? letter/i.test(f.label) && f.el.tagName === 'TEXTAREA' && K.cover) { mark(f, st.cover ?? K.cover); continue }
+      if (COVER.test(f.label) && f.el.tagName === 'TEXTAREA' && K.cover) { mark(f, st.cover ?? K.cover); continue }
       const d = fromDetails(f, K)
       if (d) { mark(f, d); continue }
       const saved = K.answers.map((a) => [a, overlap(f.label, a.question)]).sort((x, y) => y[1] - x[1])[0]
       if (saved && saved[1] >= 0.6 && put(f, saved[0].answer)) { filled.push({ label: f.label, value: saved[0].answer.slice(0, 120) }); continue }
       asks.push(f)
     }
-    let aiError = ''
-    if (asks.length) {
-      set({ filling: `Writing ${asks.length} answer${asks.length === 1 ? '' : 's'} with your AI…` })
-      const r = await ask({ type: 'formAnswers', id: T.id, questions: asks.map((f) => ({ q: f.label, ...(f.options && { options: f.options.map((o) => o.text) }) })) })
-      if (!r.ok) aiError = r.error
-      asks.forEach((f, i) => (f.el.isConnected ? mark(f, r.ok ? r.answers[i] : '') : null))
-    }
+    const aiError = await withAi(asks, mark)
     refs = left.map((f) => f.el)
     set({ filling: '', result: { filled, left: left.map((f) => f.label), attached, aiError }, did: attached ? 'attach' : st.did })
+    questions()
+  }
+  // The form's questions answered by your AI in one call, each put in its box by mark(box, answer). Returns what went wrong, or ''.
+  async function withAi(asks, mark) {
+    if (!asks.length) return ''
+    set({ filling: `Writing ${asks.length} answer${asks.length === 1 ? '' : 's'} with your AI…` })
+    const r = await ask({ type: 'formAnswers', id: st.target.id, questions: asks.map((f) => ({ q: f.label, ...(f.options && { options: f.options.map((o) => o.text) }) })) })
+    asks.forEach((f, i) => (f.el.isConnected ? mark(f, r.ok ? r.answers[i] : '') : null))
+    return r.ok ? '' : r.error
+  }
+
+  // ---- The form's questions, one by one: every question it asks (not your details, the cover letter or an upload),
+  // what its box holds now, and a press that has your AI answer it, or write it again. Looked at again each second,
+  // and drawn only when a question or an answer changed.
+  let qrefs = [], qsig = ''
+  function questions() {
+    if (!st.kit || st.view !== 'apply' || st.picking || st.filling) return
+    const list = scan(true).filter((f) => f.kind !== 'file' && !detailOf(f) && !COVER.test(f.label))
+    const now = list.map((f) => `${f.label}\u0001${valueOf(f)}`).join('\u0002')
+    if (now === qsig) return
+    qsig = now; qrefs = list
+    set({ qs: list.map((f) => ({ label: f.label, value: valueOf(f), pick: f.kind !== 'text' })) })
+  }
+  async function answerQ(i) {
+    const f = qrefs[i]
+    if (!f?.el.isConnected) return questions()
+    remember(st.target)
+    set({ asking: i, error: '', note: '' })
+    const was = valueOf(f)
+    let r
+    if (f.kind === 'text') r = await ask({ type: 'answer', id: st.target.id, question: f.label, ...(was && { previous: was }) })
+    else { r = await ask({ type: 'formAnswers', id: st.target.id, questions: [{ q: f.label, options: f.options.map((o) => o.text) }] }); if (r.ok) r.text = r.answers[0] }
+    if (r.ok && r.text && f.el.isConnected && put(f, r.text)) set({ asking: null })
+    else set({ asking: null, error: r.ok ? `Your AI could not answer "${f.label.slice(0, 80)}" from your profile. Fill it in yourself.` : r.error })
+    questions()
+  }
+  async function answerEmpty() {
+    if (st.filling) return
+    remember(st.target)
+    const asks = qrefs.filter((f) => f.el.isConnected && !valueOf(f)), missed = []
+    set({ error: '', note: '' })
+    const aiError = await withAi(asks, (f, v) => (v && put(f, v) ? null : missed.push(f.label)))
+    set({ filling: '', error: aiError, note: aiError ? '' : missed.length ? `${asks.length - missed.length} answered. Your AI had no answer for ${missed.length}: those are yours to fill.` : `${asks.length} answered. Read each before you send the form.` })
+    questions()
   }
 
   // ---- Which job a form is for
@@ -456,6 +514,7 @@
     const r = await ask({ type: 'kit', id: job.id })
     if (mine !== kitTurn) return
     set(r.ok ? { kit: r, target: r.job } : { error: r.error })
+    qsig = ''; questions()
   }
   async function pickJob() {
     q = ''
@@ -513,6 +572,8 @@
     const d = b.dataset.do, T = st.target
     if (d === 'view') { userView = true; set({ view: b.dataset.v, note: '' }); if (b.dataset.v === 'apply' && !st.target && !st.picking) whichJob() }
     if (d === 'fillall') fillAll()
+    if (d === 'askone') answerQ(+b.dataset.i)
+    if (d === 'askempty') answerEmpty()
     if (d === 'goto') { const el = refs[b.dataset.i]; if (el?.isConnected) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => el.focus({ preventScroll: true }), 300) } }
     if (d === 'change') pickJob()
     if (d === 'unpick') set({ picking: false })
@@ -576,9 +637,9 @@
     const reset = { job: had?.job || null, ins: had, listed: had?.listed || null, error: '', note: '', form: false, busy: '', tailoring: false, result: null, answer: undefined, did: '' }
     if (stay) { page = pending = 'form'; set(reset); if (!st.kit) useJob(st.target, st.how) }
     else {
-      page = ''; pending = ''; kitTurn++
+      page = ''; pending = ''; kitTurn++; qsig = ''; qrefs = []
       // the frame goes up at once on a job's address; elsewhere nothing shows until the page proves to hold a job or a form
-      set({ ...reset, isForm: false, target: null, how: '', picking: false, kit: null, cover: undefined, view: 'job', ...(likely ? { on: true, open: openNow() } : { on: false }) })
+      set({ ...reset, isForm: false, target: null, how: '', picking: false, kit: null, qs: null, asking: null, cover: undefined, view: 'job', ...(likely ? { on: true, open: openNow() } : { on: false }) })
       if (!forced) userView = false
     }
     setTimeout(watchPage, 300); setTimeout(watchPage, 650)
@@ -628,7 +689,7 @@
   rt.onMessage.addListener(onShow)
   // The address is the first thing to change when another job is opened: the panel clears the moment it does. A page
   // that takes the panel off (some rebuild the whole document) gets it back.
-  check(); every(() => { check(); if (st.on) place() }, 100); every(heal, 1500); every(watchPage, 1000)
+  check(); every(() => { check(); if (st.on) place() }, 100); every(heal, 1500); every(() => { watchPage(); questions() }, 1000)
   try { window.navigation.addEventListener('currententrychange', onNav) } catch {} // told at once, where the browser can tell
   window.addEventListener('popstate', onNav)
 })()

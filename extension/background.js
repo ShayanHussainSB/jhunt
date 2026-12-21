@@ -23,7 +23,7 @@ const ASK = {
   jobs: () => call('/api/ext/jobs', {}),
   link: (m) => call('/api/ext/link', { id: m.id, url: m.url }),
   applied: (m) => call('/api/ext/applied', { id: m.id }),
-  answer: (m) => call('/api/answer', { id: m.id, question: m.question }),
+  answer: (m) => call('/api/answer', { id: m.id, question: m.question, previous: m.previous }), // with previous: write a different answer
   formAnswers: (m) => call('/api/answer', { mode: 'form', id: m.id, questions: m.questions }), // every question on the form, in one AI call
   // The tailored resume itself, as text a page script can turn back into a file (a message cannot carry a file).
   file: async (m) => {
