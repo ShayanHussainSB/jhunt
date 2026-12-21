@@ -48,4 +48,4 @@ function findJob({ url, title, company } = {}) {
 const parts = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? { at: `${x.hostname.replace(/^www\./, '').toLowerCase()}${x.pathname.replace(/\/+$/, '')}`, query: [...x.searchParams] } : null } catch { return null } }
 const sameForm = (saved, here) => !!saved && saved.at === here.at && saved.query.every(([k, v]) => here.query.some(([k2, v2]) => k2 === k && v2 === v))
 
-module.exports = { ORIGIN, MAY, token, allowed, isExtension, findJob }
+module.exports = { ORIGIN, MAY, token, allowed, isExtension, findJob, parts, sameForm }

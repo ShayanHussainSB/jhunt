@@ -33,10 +33,10 @@ Ten templates, defined in `tools/resume_templates.json` and shared by the PDF bu
 2. Scores the fit if it has not been scored by AI, and stops if the fit is 3 or less or the posting excludes where you live. A job it stops on gets no folder, no resume and no cover letter, and its page says why. When the AI fit is 3 or less, the job also moves to **Not a fit** and the run bar reads "stopped, not a fit".
 3. Runs `node tools/jh.js ats <id>`, the free script check of the posting's keywords (below), which says which of them your master resume has and lacks. It corrects that list into the 15 to 30 keywords an ATS would look for in this posting, whether or not you have them.
 4. Edits a copy of your master resume: the headline, the summary, the order of skills and bullets, and the posting's own spelling of things you have. One line is cut for every line added, so it stays at 2 pages.
-5. Adds each missing keyword your record supports, and leaves the rest out as gaps.
+5. Adds each missing keyword your record supports, and leaves the rest out as gaps. Then checks every line it added or reworded against your master resume and profile, and puts back or rewrites any line that says more than they do.
 6. Builds the PDF and checks the page count.
-7. Writes a cover letter under 250 words, following `agent/prompts/cover-letter-rules.md`.
-8. Saves, on the job: the keywords, a list of every change with its reason, any claims, and up to five tips. The job moves to **Ready to apply**.
+7. Writes a cover letter of 180 to 250 words, following `agent/prompts/cover-letter-rules.md` and the voice in `agent/prompts/voice.md` (the same voice as the dashboard's form answers).
+8. Saves, on the job: the keywords, a list of every change with its reason, any claims, and up to five tips (only ones worth acting on). The job moves to **Ready to apply**.
 
 In the editor you then see what changed from the master and why (changed lines are marked on the page), the ATS keyword match, and anything to confirm.
 

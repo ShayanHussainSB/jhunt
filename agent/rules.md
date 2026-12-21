@@ -21,7 +21,7 @@ Where the profile and an older document differ, the profile wins.
 - Everything you write about the person comes only from the context and their master resume. Never invent experience, numbers, employers, dates or stories.
 - A requirement they have only nearby experience in is a gap. Name it as a gap; never write it into a resume or cover letter.
 - Quote GitHub and npm numbers with the month they were read, for example "about 8.3K npm downloads a month (Dec 2026)". Never name a private repository that belongs to an employer or a client.
-- Where a good answer needs a detail they have not written down, put `(add: what is missing)` for them to fill in.
+- Where a good answer needs a detail they have not written down, put `[add: what is missing]` for them to fill in (the same mark the dashboard's form answers use).
 
 ## Where they can work
 

@@ -66,3 +66,13 @@ test('the LinkedIn kit is given the positions the data export holds', () => {
   fs.writeFileSync(path.join(store.linkedinDir(), 'Positions.csv'), 'Company Name,Title,Description,Started On,Finished On\nFabrikam,Engineer,"Built billing, and ran it",Jan 2022,\n')
   assert.ok(linkedinPrompt().includes('[{"company":"Fabrikam","title":"Engineer","dates":"Jan 2022 to Present","description":"Built billing, and ran it"}]'))
 })
+
+// One voice for everything written in the person's words: the one-shot prompts read agent/prompts/voice.md, which the
+// tailoring run's cover letter rules point to. Two prompts change a line of it, so those lines must stay as they are.
+test('the one-shot prompts take their voice from agent/prompts/voice.md', () => {
+  const { VOICE } = require('../server/services/prompts.js')
+  assert.match(VOICE, /^How it should sound:\n- /)
+  assert.match(VOICE, /No em dashes, no semicolons, no bullet points, /) // the LinkedIn kit drops "no bullet points, "
+  assert.match(VOICE, /\n- Honest: [^\n]*\[add: what is missing\][^\n]*$/) // last, so the form-filling prompt can replace it
+  assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname, '../agent/prompts/cover-letter-rules.md'), 'utf8').includes('agent/prompts/voice.md'))
+})

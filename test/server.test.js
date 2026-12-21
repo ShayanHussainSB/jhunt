@@ -236,6 +236,8 @@ test('quick answers need a question and take a plain job id only', async () => {
   assert.equal(await status(post('/api/answer', { question: '  ' })), 400)
   assert.equal(await status(post('/api/answer', { question: 'Why us?', id: '../inputs' })), 400)
   assert.equal(await status(post('/api/answer', { mode: 'cover', text: '' })), 400)
+  assert.equal(await status(post('/api/answer', { mode: 'form', questions: [] })), 400) // a whole form needs its questions
+  assert.equal(await status(post('/api/answer', { mode: 'form', questions: [{ q: 'Why us?' }], id: 'no-such-job' })), 404)
   assert.equal(await status(post('/api/answer', { question: 'Why us?' }, { Origin: 'https://evil.example' })), 403)
 })
 
@@ -294,6 +296,11 @@ test('a job saved from a job page is added once, keeps its text, and gets the sc
   assert.equal(await status(post('/api/ext/link', { id: 'initech-data-analyst', url: 'https://apply.example/form/resume?jk=aaa' }, ext)), 200)
   assert.equal((await (await post('/api/lookup', { url: 'https://apply.example/form/resume?jk=aaa&step=2' }, ext)).json()).how, 'address')
   assert.deepEqual(await (await post('/api/lookup', { url: 'https://apply.example/form/resume?jk=bbb' }, ext)).json(), { job: null, how: '' })
+  // you said the form is another job's: the address is that job's now, and no longer the first's
+  await post('/api/addjob', { title: 'Report Writer', company: 'Initech', url: 'https://initech.example/jobs/2' }, ext)
+  assert.equal(await status(post('/api/ext/link', { id: 'initech-report-writer', url: form }, ext)), 200)
+  assert.equal((await (await post('/api/lookup', { url: form }, ext)).json()).job.id, 'initech-report-writer')
+  assert.ok(!store.jobs.get('initech-data-analyst').links.includes(form))
   // what an extension may ask for holds for reading too: it may read a job's resume PDF and nothing else
   assert.equal(await status(fetch(`${base}/api/state`, { headers: ext })), 403)
   assert.equal(await status(fetch(`${base}/api/export/data.json`, { headers: ext })), 403)

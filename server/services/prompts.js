@@ -1,15 +1,12 @@
 // The prompts for one-shot agent calls: answers for application forms, a cover letter in your own voice, and the
 // LinkedIn kit. Every fact in them comes from the profile; the agent reads nothing else and has no tools.
+const fs = require('node:fs')
+const path = require('node:path')
 const store = require('../../store')
 const linkedin = require('./linkedin.js') // what the LinkedIn data export says the profile holds now
 
-const VOICE = `How it should sound:
-- Like a person typing into a form box: first person, plain everyday words, contractions (I've, I'm, it's), mostly short sentences with the odd longer one.
-- Specific: one or two real details from the facts (a project, a number), never a list of skills.
-- Never use these: passionate, excited to, thrilled, leverage, synergy, delve, robust, seamless, cutting-edge, "I am confident that", "in today's fast-paced world". No em dashes, no semicolons, no bullet points, no exclamation marks, no markdown.
-- Numbers: copy each one exactly as the facts give it and keep it with the thing it belongs to (one project's figure is not the total for all of them).
-- No stretching: no "for years", "always" or "expert" unless the facts say so, and nothing about the company beyond what the job description says.
-- Honest: use only the facts below. Never invent employers, dates, numbers or experience. Where the answer needs something the facts do not say (a salary, a start date, visa status), write [add: what is missing] in its place.`
+// How the text should sound: the list in agent/prompts/voice.md, which the tailoring run's cover letter follows too.
+const VOICE = `How it should sound:\n${fs.readFileSync(path.join(__dirname, '../../agent/prompts/voice.md'), 'utf8').split('\n').filter((l) => l.startsWith('- ')).join('\n')}`
 
 // The person's name as the profile gives it; prompts fall back to "the candidate".
 const nameOf = (p = store.profile.read()) => (p.fields.find((f) => /name/i.test(f.label || ''))?.value || '').trim()
@@ -34,6 +31,19 @@ ${VOICE}
 ${text}`
   }
   if (b.mode === 'cover') return `Rewrite this cover letter so it reads like ${who} wrote it personally, in their own voice. Keep every fact and add none. Under 250 words, plain paragraphs, start with "Dear ${job?.company || 'hiring'} team," and end with ${name ? `"${name}"` : 'their name'}. Write only the letter.\n\n${VOICE}\n\n${text}\n\nThe letter:\n"""\n${letter}\n"""`
+  // A whole form at once: every question it asks, answered in one call, as a JSON list in the same order.
+  if (b.mode === 'form') return `You fill in ${who}'s job application form. Answer each question below from the facts only.
+Return only a JSON array of strings, one per question, in the same order, with no markdown fence.
+- A question with options: the answer is exactly one of its options, copied as written, or "" when the facts do not decide it.
+- A fact question (years, notice, salary, visa, start date, a yes or no): one short line, or "" when the facts do not say. Never guess and never write a placeholder.
+- An open question (why this job, tell us about): 2 to 4 sentences.
+
+${VOICE.replace(/\n- Honest:.*$/s, '\n- Honest: use only the facts below. Never invent employers, dates, numbers or experience.')}
+
+${text}
+
+The questions (JSON):
+${JSON.stringify(b.questions)}`
   const again = b.previous ? `\nYour last answer was:\n"""\n${String(b.previous).slice(0, 3000)}\n"""\nWrite ${b.ask === 'shorter' ? 'a shorter version: at most two sentences, under 40 words' : 'a different answer, with a different example'}.\n` : ''
   return `You write answers for ${who}'s job application forms. Write only the answer text: no preamble, no quotes. Keep it short: 2 to 4 sentences unless the question asks for more; a fact or yes/no question gets one line.\n\n${VOICE}\n\n${text}\n\nThe question from the form:\n"""\n${question}\n"""\n${again}`
 }

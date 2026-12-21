@@ -23,7 +23,8 @@ const ASK = {
   jobs: () => call('/api/ext/jobs', {}),
   link: (m) => call('/api/ext/link', { id: m.id, url: m.url }),
   applied: (m) => call('/api/ext/applied', { id: m.id }),
-  answer: (m) => call('/api/answer', { id: m.id, question: m.question }),
+  answer: (m) => call('/api/answer', { id: m.id, question: m.question, previous: m.previous }), // with previous: write a different answer
+  formAnswers: (m) => call('/api/answer', { mode: 'form', id: m.id, questions: m.questions }), // every question on the form, in one AI call
   // The tailored resume itself, as text a page script can turn back into a file (a message cannot carry a file).
   file: async (m) => {
     if (!/^\/files\/[a-z0-9-]+\/[^/]+\.pdf$/i.test(m.path || '')) return { ok: false, error: 'Not a resume file.' }
@@ -69,10 +70,12 @@ chrome.action.onClicked.addListener(async (tab) => {
   } catch {} // a page the browser lets no extension into (its own settings pages, the web store)
 })
 
-// Just installed, or updated: a dashboard that is already open learns of it at once, without a reload.
+// Just installed, or updated: a dashboard that is already open learns of it at once, and job pages and forms that are
+// already open get the panel back, without a reload (the old panel on them was cut off by the update).
 chrome.runtime.onInstalled.addListener(async () => {
   try {
     for (const tab of await chrome.tabs.query({ url: [`${JHUNT}/*`, 'http://localhost:4747/*'] })) chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['dash.js'] }).catch(() => {})
+    for (const tab of await chrome.tabs.query({ url: chrome.runtime.getManifest().content_scripts[0].matches })) chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['grab.js', 'content.js'] }).catch(() => {})
   } catch {}
 })
 
@@ -97,7 +100,9 @@ async function ownHash() {
   for (const p of parts) { all.set(p, at); at += p.length }
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', all))].map((x) => x.toString(16).padStart(2, '0')).join('')
 }
-// Taken once for each time the browser loads the extension, and kept while the browser stays open.
+// Taken once for each time the browser loads the extension, and kept while the browser stays open. The browser wakes
+// this script as it starts (onStartup), so the files are read before an update can change them on disk.
+chrome.runtime.onStartup.addListener(() => {})
 const loadedHash = (async () => { const { extHash } = await chrome.storage.session.get('extHash'); if (extHash) return extHash; const h = await ownHash(); await chrome.storage.session.set({ extHash: h }); return h })()
 let lastLook = { at: 0, state: { ok: true, stale: false, manual: false } }
 async function freshness(now) {
@@ -105,8 +110,9 @@ async function freshness(now) {
   const mine = await loadedHash.catch(() => ''), r = await call('/api/ext/version', { browser: FIREFOX ? 'firefox' : 'chrome' })
   if (!r.ok || !r.hash || !mine) return { ok: true, stale: false, manual: false }
   const { triedHash } = await chrome.storage.local.get('triedHash')
-  // Reloading was tried for these very files and nothing changed: this copy was added from a download, not from
-  // Jhunt's own folder, so it has to be added again.
+  // Reloading was tried for these very files and nothing changed: this copy was added from another folder (another
+  // Jhunt folder, dist/, or a download), not from the extension folder of the Jhunt that is running, so it has to be
+  // added again from that folder.
   const state = { ok: true, stale: r.hash !== mine, manual: r.hash !== mine && triedHash === r.hash, theirs: r.hash }
   lastLook = { at: Date.now(), state }
   return state

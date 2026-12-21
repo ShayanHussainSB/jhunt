@@ -1570,7 +1570,7 @@ function extDraw() {
   $('extAgain').hidden = extOn
   $('extSay').innerHTML = extOn ? `<span class="xdot on"></span>Connected in this browser` : `<span class="xdot"></span>Waiting for the extension. This turns green by itself.`
   $('extBody').innerHTML = extOn
-    ? `<div class="xdone"><span class="xcheck">${icon('ok', 34)}</span><h3>You're connected</h3><p>The extension is in this browser and talking to Jhunt. Open a job and the Jhunt panel appears at the right edge, with its fit and a Save to Jhunt button.</p>
+    ? `<div class="xdone"><span class="xcheck">${icon('ok', 34)}</span><h3>You're connected</h3><p>The extension is in this browser and talking to Jhunt. Open a job and the Jhunt panel appears at the bottom right, with its fit and a Save to Jhunt button.</p>
         <div class="row" style="justify-content:center"><a class="btn primary" href="https://www.linkedin.com/jobs/" target="_blank" rel="noopener">${icon('open', 16)}Open LinkedIn jobs</a><a class="btn" href="https://www.indeed.com/" target="_blank" rel="noopener">${icon('open', 16)}Open Indeed</a></div></div>
       <ul class="xfeat"><li>${icon('plus', 18)}<span><b>Know before you save</b>Fit, gaps and ATS keywords, read from the posting.</span></li>
         <li>${icon('target', 18)}<span><b>Save in one press</b>The job lands in Recommended with its full text.</span></li>
@@ -3091,7 +3091,7 @@ function drawNotices() {
   $('offline').hidden = !down
   const stale = document.documentElement.dataset.jhuntExtensionStale || '' // set by the extension's own script on this page
   $('extbar').hidden = !stale
-  if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Add the Jhunt extension again.</b> This browser's copy was added from a download, so reloading cannot give it the new version. Remove it on your extensions page, then add it again.</span><span class="row"><button type="button" class="btn" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extdlg>Add it again</button></span>`
+  if (stale) put($('extbar'), stale === 'manual' ? `${icon('puzzle', 18)}<span><b>Add the Jhunt extension again.</b> This browser's copy was added from another folder or a download, so reloading cannot update it. Remove it on your extensions page, then add <code>${esc(S.extension || 'extension')}</code>, the extension folder of this Jhunt.</span><span class="row"><button type="button" class="btn" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extdlg>Add it again</button></span>`
     : `${icon('puzzle', 18)}<span><b>${just ? 'Last step: reload the Jhunt extension.' : 'Reload the Jhunt extension.'}</b> ${just ? `Jhunt ${esc(u.current)} is installed, but this browser is still running the old extension.` : 'A newer version is in your Jhunt folder, but this browser is still running the old one.'} Reloading takes a second and reloads this page too.</span><span class="row"><button type="button" class="btn quiet" data-extpage>Open extensions page</button><button type="button" class="btn primary" data-extupdate>Reload extension</button></span>`)
   $('update').hidden = !u.latest || seen === u.latest || inSetup()
   if (!$('update').hidden) put($('update'), `${icon('bell', 18)}<span><b>Jhunt ${esc(u.latest)} is out.</b> You have ${esc(u.current)}. Updating takes about a minute, and your data stays as it is.</span>
@@ -3833,7 +3833,7 @@ document.querySelectorAll('select').forEach(enhance)
 
 takeSave()
 refresh(true).then(() => extCheck())
-window.addEventListener('jhunt-extension-state', () => { if (loaded) render() }) // the extension says whether it is behind
+window.addEventListener('jhunt-extension-state', () => { if (loaded) { extCheck(); render() } }) // the extension says whether it is behind, and that it is there (a reloaded extension comes back without the page reloading)
 </script>
 </body>
 </html>

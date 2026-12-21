@@ -58,10 +58,11 @@ router.post('/api/ext/kit', json, (req, res) => {
     details: p.fields.filter((f) => (f.value || '').trim()).map((f) => { const v = f.value.trim(); return { label: f.label, value: v, full: linkish(v) ? `https://${v}` : v } }),
     answers: p.answers.filter((x) => (x.question || '').trim() && (x.answer || '').trim()).map((x) => ({ question: x.question, answer: x.answer })) })
 })
-// Your open jobs, the ones with a resume ready first: for picking the job a form belongs to when the page does not say.
+// Your jobs to pick the one a form belongs to, the ones with a resume ready first. Every job is there, so the one you
+// are applying to can always be found by typing its name; jobs you set aside come last.
 router.post('/api/ext/jobs', json, (req, res) => {
-  const rank = { ready: 0, recommended: 1, applied: 2, interview: 3 }
-  res.json({ jobs: store.jobs.list().filter((j) => j.status in rank && !j.notFit).sort((x, y) => rank[x.status] - rank[y.status] || (y.fit ?? 0) - (x.fit ?? 0)).slice(0, 40).map(brief) })
+  const rank = { ready: 0, recommended: 1, interview: 2, applied: 3, offer: 4 }, r = (j) => rank[j.status] ?? 9
+  res.json({ jobs: store.jobs.list().sort((x, y) => r(x) - r(y) || (y.fit ?? 0) - (x.fit ?? 0)).slice(0, 500).map(brief) })
 })
 // "This address is that job's": remembered, so the form is recognised the next time without asking.
 router.post('/api/ext/link', json, (req, res) => {
@@ -70,6 +71,13 @@ router.post('/api/ext/link', json, (req, res) => {
   if (!/^https?:\/\//.test(url) || !URL.canParse(url)) return res.status(400).json({ error: 'Not a web address.' })
   const links = [...new Set([...(Array.isArray(j.links) ? j.links : []), url])].filter((u) => u !== j.url).slice(-10)
   store.jobs.update(j.id, { links })
+  // a form is one job's: an address once remembered for another job (a wrong guess you have now corrected) is let go
+  const here = extension.parts(url)
+  for (const o of store.jobs.list()) {
+    if (o.id === j.id || !Array.isArray(o.links)) continue
+    const keep = o.links.filter((l) => !extension.sameForm(extension.parts(l), here) && !extension.sameForm(here, extension.parts(l)))
+    if (keep.length !== o.links.length) store.jobs.update(o.id, { links: keep })
+  }
   res.json({ ok: true })
 })
 router.post('/api/ext/applied', json, (req, res) => {
